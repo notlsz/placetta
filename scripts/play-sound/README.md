@@ -1,5 +1,9 @@
 # The music
 
+**Off since 2026-12-31** (`MUSIC` in `scripts/seo/ask-page.mjs` and `demo/src/main.ts`). The founder asked for a violin: Mendelssohn's concerto in E minor, Op. 64, by Soojin Han, Seokwon Hong and the Hankyung Arte Philharmonic
+(Seoul, September 23, 2022), CC BY 3.0 on Wikimedia Commons, first and last movements. `src/site/ask-sound.ts` is written for it; what's missing is the recording, which couldn't be fetched that night, and its map
+(`ask-sound.json`: where every note is). When it's in: the file, the map, both credits, both switches. What follows is how the track before it was made; its file is no longer served.
+
 **"Vanguard" by Scott Buckley, released under CC-BY 4.0. www.scottbuckley.com.au.** It is what `/ask`, `/demo` and both films play. We shorten it, play it 81/80 as
 fast (a fifth of a semitone up, so its bar is 32 twelfths of a second and falls on the films' frames), and cut it on its bar lines. Nothing else is done to it.
 

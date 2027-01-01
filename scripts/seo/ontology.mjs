@@ -91,8 +91,10 @@ const T = {
     toolK: "Ontology Toolchain", toolH: `Your own agents<span class="m">can query it today.</span>`,
     tool: "The ontology is open to outside agents over the Model Context Protocol. Claude, ChatGPT or an agent you built can ask what an opening requires and get structured answers, with the source on each one.", toolA: ["/assistants", "Connect an agent"], ask: "Request", got: "Response", more: "and the rest of the plan.",
     cost: "The price is public", endK: "Executive briefing", endH: `Bring one location.<span class="m">Leave with the sequence.</span>`,
-    end: "In a working session we resolve your next location with you, live: the authorities over it, their obligations and fees, and the order to act in. Programs are scoped to your footprint.",
-    form: { email: "Work email", company: "Company", next: "Next location", nextPh: "City or country", scale: "Locations in the next 12 months", scale0: "Choose", scales: ["1 to 5", "6 to 25", "26 to 100", "More than 100"], send: "Request a briefing", note: "We'll only use this to reply. We never sell it.", done: "Thank you. We'll write to <b></b> to set the time." },
+    end: "Say where you're going next. The briefing writes itself: the authorities over it, their obligations and fees, and the order to act in. Programs are scoped to your footprint.",
+    form: { email: "Work email", next: "Your next location", nextPh: "A warehouse in Dallas", ex: "Restaurant in Los Angeles", send: "Get the briefing", note: "The PDF downloads now. We'll only use your email to reply. We never sell it.", done: "Your briefing is in your downloads. We'll write to <b></b> to walk through it with you.", when: "When suits you?", many: "How many locations this year?", scales: ["1", "2 to 5", "6 to 25", "26 to 100", "More"] },
+    bf: { one: ["{n} authority.", "{n} permission."], many: ["{n} authorities.", "{n} permissions."], fees: "in published fees", ready: "{f} in published fees.", forYou: "Prepared for you", forC: "Prepared for {c}", more: "And {n} more in the briefing.", confirm: "{by}, to confirm", none: "Add a city or a country, and what you're opening there.", open: "Open a restaurant in {p}", days: [], parts: ["morning", "afternoon"], free: "Free", src: "Each line comes from the agency's own page.",
+      pdf: { kind: "Executive briefing", you: "Prepared for you", for: "Prepared for {c}", a: "authorities", a1: "authority", p: "permissions", p1: "permission", fees: "in published fees", seq: "The sequence", seqP: "In the order to act in. Fees are the ones each agency publishes; what an agency hasn't confirmed says so.", confirm: "to confirm", takes: "Takes", nextH: "What happens next", next: "We walk through this with you, line by line, and answer for your exact address. If you go ahead, Placetta prepares each filing for you to approve. Nothing is filed, paid or sent before you say yes.", law: "This briefing is information read from public sources, not legal advice. Agencies change their rules; check the linked page before you rely on a fee or a deadline.", vendor: "Placetta Inc., support@placetta.com" } },
   },
   zh: {
     eye: "快哉平台", h1: "准入本体",
@@ -130,8 +132,9 @@ const T = {
     toolK: "本体工具链", toolH: `您自己的智能体，<span class="m">今天就能查询。</span>`,
     tool: "本体通过模型上下文协议（MCP）向外部智能体开放。Claude、ChatGPT 或您自建的智能体，都能查询一次开业需要什么，得到结构化的答案，每一条都附出处。", toolA: ["/assistants", "接入智能体"], ask: "请求", got: "响应", more: "以及清单上的其余各项。",
     cost: "价格是公开的", endK: "管理层简报", endH: `带来一个地点，<span class="m">带走整套顺序。</span>`,
-    end: "我们在工作会议上与您现场推演下一个地点：哪些机构有管辖权、各自的义务和规费，以及行动的先后。多地点项目，按您的布局量身定案。",
-    form: { email: "工作邮箱", company: "公司名称", next: "下一个地点", nextPh: "城市或国家", scale: "未来 12 个月的开设数量", scale0: "请选择", scales: ["1 至 5 处", "6 至 25 处", "26 至 100 处", "100 处以上"], send: "预约简报", note: "这些信息只用于回信，绝不出售。", done: "谢谢。我们会写信到 <b></b>，与您约定时间。" },
+    end: "说出您的下一站，简报会自己写好：哪些机构有管辖权、各自的义务和规费，以及行动的先后。多地点项目，按您的布局量身定制。",
+    form: { email: "工作邮箱", next: "下一个地点", nextPh: "在达拉斯开仓库", ex: "在洛杉矶开餐厅", send: "领取简报", note: "点按后即可存为 PDF。邮箱只用来回复您，绝不出售。", done: "简报已经打开，可以存为 PDF。我们会写信到 <b></b>，陪您逐项过一遍。", when: "什么时间方便？", many: "今年打算开几家？", scales: ["1", "2 至 5", "6 至 25", "26 至 100", "更多"] },
+    bf: { one: ["{n} 个机构。", "{n} 项许可。"], many: ["{n} 个机构。", "{n} 项许可。"], fees: "官网公布的规费", ready: "官网公布的规费共 {f}。", forYou: "为您准备", forC: "为 {c} 准备", more: "简报里还有 {n} 项。", confirm: "{by}，待确认", none: "请写上城市或国家，以及要开什么。", open: "在{p}开餐厅", days: [], parts: ["上午", "下午"], free: "免费", src: "每一项都来自主管机构的官网。", pdf: {} },
   },
 };
 
@@ -168,6 +171,20 @@ const nation = (() => { let made = null; return () => {
   const side = r => { const p = ring(r).map(q => eye(q)), T = 13; let s = ""; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][0] < p[j][0]) s += `${KIT.line([p[j], p[i]])}v${T}L${Math.round(p[j][0] * 10) / 10} ${Math.round((p[j][1] + T) * 10) / 10}Z`; return s; };
   const svg = `<path class="as" d="${geo.nation.map(side).join("")}"/><path class="at" d="${geo.nation.map(r => path(r) + "Z").join("")}"/><path class="al" d="${geo.lines.map(r => path(r)).join("")}"/>`;
   made = { svg, kinds, us, at: us.map(x => { const p = geo.cities[x[0]]; return eye(to(p[3], p[4])).map(v => Math.round(v * 10) / 10); }) }; return made; }; })();
+
+/** The executive briefing (2026-12-31): a line, the paper it writes, and that city behind it. What is here is the page's own example, whole without
+ *  JavaScript; src/site/briefing.ts writes the next ones. The first paper's rows go with the page, so nothing is fetched before somebody types. */
+function briefing(l, t, rows, chev) {
+  const f = t.form, w = t.bf, put = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? String(o[k]) : m)), L = rows.map(r => ({ name: r.name, by: r.agency, fee: r.fee, takes: r.time, sure: true, url: r.url, read: r.read })), by = new Set(L.map(r => r.by)).size, fee = L.reduce((a, r) => a + (Number((/\$(\d[\d,]*)/.exec(r.fee) ?? [])[1]?.replace(/,/g, "")) || 0), 0), sum = fee ? `$${fee.toLocaleString("en-US")}` : "", bare = s => s.replace(/^\{n\}\s*/, "").replace(/[.。]$/, ""), today = new Date(`${new Date().toISOString().slice(0, 10)}T12:00:00Z`);
+  const nums = [[by, bare(w.many[0])], [L.length, bare(w.many[1])], ...(sum ? [[sum, w.fees]] : [])], chips = (q, h, list) => `<fieldset data-bf-q="${q}"><legend>${h}</legend><div>${list.map(x => `<button type="button" class="bf-chip" data-bf-pick="${esc(x)}" aria-pressed="false">${x}</button>`).join("")}</div></fieldset>`;
+  void today; return `<section class="on-sec on-bf" id="briefing" data-bf data-bfw="${esc(JSON.stringify(w))}" data-bfr="${esc(JSON.stringify(L))}" data-bfp="${esc(JSON.stringify({ en: "Los Angeles", zh: "洛杉矶", big: 4000 }))}"><canvas class="bf-sky" data-bf-sky aria-hidden="true"></canvas>
+<div class="gv-w"><form class="bf" data-brief novalidate><div class="bf-say"><p class="gv-eye">${t.endK}</p><h2>${t.endH}</h2><p class="on-big">${t.end}</p></div>
+<div class="bf-ask"><label class="bf-line"><span>${f.next}</span><input name="next" value="${esc(f.ex)}" placeholder="${esc(f.nextPh)}" maxlength="200" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="go"></label><p class="bf-sum" data-bf-sum role="status">${put(w.many[0], { n: by })} ${put(w.many[1], { n: L.length })}${sum ? ` ${put(w.ready, { f: sum })}` : ""}</p></div>
+<div class="bf-gap" data-bf-gap aria-hidden="true"></div>
+<figure class="bf-paper" data-bf-paper><p class="bf-hd"><span>${t.endK}</span><span data-bf-for>${w.forYou}</span></p><h3 data-bf-t>${f.ex}</h3><dl data-bf-n>${nums.map(([n, x]) => `<div><dd>${n}</dd><dt>${x}</dt></div>`).join("")}</dl><ol data-bf-rows>${L.slice(0, 6).map((r, i) => `<li style="--i:${i}"><div><b>${esc(r.name)}</b><span>${esc(r.by)}</span></div><i>${esc(r.fee)}</i></li>`).join("")}</ol><p class="bf-more" data-bf-more>${L.length > 6 ? put(w.more, { n: L.length - 6 }) : ""}</p><figcaption>${w.src}</figcaption></figure>
+<div class="bf-get"><div class="bf-mail"><label><span>${f.email}</span><input name="email" type="email" autocomplete="email" required maxlength="320" placeholder="you@company.com"></label><button type="submit" class="gv-btn">${f.send}</button></div><p class="on-note"><span data-say role="status"></span>${f.note}</p>
+<div class="bf-done" data-done hidden tabindex="-1"><p>${f.done}</p>${chips("when", f.when, [])}${chips("many", f.many, f.scales)}</div><p class="on-links"><a class="gv-link" href="${l === "zh" ? "/zh" : ""}/pricing">${t.cost}${chev}</a></p></div></form></div></section>`;
+}
 
 export function ontoBody(l) {
   const t = T[l], L = l === "zh" ? 1 : 0, w = WORDS[l], c = ontoCounts(), n = { ...Object.fromEntries(Object.entries(c).map(([k, v]) => [k, typeof v === "number" ? num(v) : v])), f0: FORM.before, f1: FORM.after, fn: FORM.known }, say = s => put(s, n);
@@ -223,11 +240,7 @@ ${tags.map((h, i) => `<p class="on-tag" data-tag="${i}"${i < 3 ? ` style="right:
 <div class="on-code" translate="no"><p>${t.ask}</p><pre>plan_preview({
 ${lines(CALL.args, "  ")}})</pre><p>${t.got}</p><pre>{
 ${lines(CALL.permit, "  ")}}</pre><p class="on-more">${t.more}</p></div></div></section>
-<section class="on-sec" id="briefing"><div class="gv-w on-two"><div><p class="gv-eye">${t.endK}</p><h2>${t.endH}</h2><p class="on-big">${t.end}</p><p class="on-links"><a class="gv-link" href="${l === "zh" ? "/zh" : ""}/pricing">${t.cost}${chev}</a></p></div>
-<form class="on-form" data-brief novalidate><div class="on-in">${box("email", f.email, 'type="email" autocomplete="email" required maxlength="320"')}${box("company", f.company, 'autocomplete="organization" maxlength="300"')}${box("next", f.next, `placeholder="${esc(f.nextPh)}" maxlength="300"`)}
-<label><span>${f.scale}</span><select name="scale"><option value="">${f.scale0}</option>${f.scales.map(x => `<option>${x}</option>`).join("")}</select></label></div>
-<button type="submit" class="gv-btn">${f.send}</button><p class="on-note"><span data-say role="status"></span>${f.note}</p>
-<p class="on-done" data-done hidden tabindex="-1">${f.done}</p></form></div></section>`;
+${briefing(l, t, rows, chev)}`;
 }
 
 export const ONTO_CSS = `/* /permission-ontology, built by scripts/seo/ontology.mjs: don't edit here. On the government page's type and buttons
@@ -254,12 +267,11 @@ html[lang^="zh"] .gv .on-top h1{font-size:clamp(42px,4.8vw,62px);line-height:1.1
 .on-pick{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 .gv .on-play{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .on-play path{fill:currentColor}.on-play .st,.on-play[aria-pressed="true"] .go{display:none}.on-play[aria-pressed="true"] .st{display:block}
-.on-pick label,.on-form label{display:grid;gap:6px;min-width:0}
-.on-pick label span,.on-form label span{font-size:14px;line-height:20px;font-weight:500;color:var(--fg)}
-.on-pick select,.on-form input,.on-form select{width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,26,.18);font:500 16px/1.2 var(--sans);color:var(--fg);-webkit-appearance:none;appearance:none}
-.on-form input::placeholder{color:var(--fg3);font-weight:400;opacity:1}
-.on-pick select,.on-form select{padding-right:40px;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234D5866' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center;text-overflow:ellipsis;cursor:pointer}
-.on-pick select:focus-visible,.on-form :is(input,select):focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.on-pick label{display:grid;gap:6px;min-width:0}
+.on-pick label span{font-size:14px;line-height:20px;font-weight:500;color:var(--fg)}
+.on-pick select{width:100%;height:48px;padding:0 16px;border:0;border-radius:10px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(14,19,26,.18);font:500 16px/1.2 var(--sans);color:var(--fg);-webkit-appearance:none;appearance:none}
+.on-pick select{padding-right:40px;background:#FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234D5866' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center;text-overflow:ellipsis;cursor:pointer}
+.on-pick select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
 .gv .on-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;font-size:16px;line-height:24px;color:var(--fg2);font-variant-numeric:tabular-nums}
 .on-sum span{min-height:24px}
 .gv .on-check{margin-top:40px}
@@ -420,12 +432,35 @@ html .gv .on-log li{position:relative;display:grid;grid-template-columns:104px m
 .on-code pre{margin:6px 0 0;font:400 14px/23px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere}
 .on-code pre+p{margin-top:16px}.on-code pre+.on-more{margin-top:4px;font-weight:400;color:var(--fg3)}
 .on-code pre i{font-style:normal;color:var(--ac)}
-.on-form{display:grid;gap:18px;align-content:start;justify-items:start;padding:28px 24px;border-radius:20px;background:var(--cool)}
-.on-in{display:grid;gap:16px;width:100%;grid-template-columns:minmax(0,1fr)}
-.on-form input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px #B3261E}
+/* the executive briefing: a line, the paper it writes, and that city behind it (src/site/briefing.ts) */
+.on-sec.on-bf{position:relative;isolation:isolate;overflow:hidden;background:#03050B;color:#FFFFFF;padding-block:0}
+.bf-sky{position:absolute;z-index:-1;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity 1.1s}.bf-sky.on{opacity:1}
+.gv .on-bf h2{color:#FFFFFF}.gv .on-bf .gv-eye{color:#9FC1E8}.on-bf .on-big{color:#C3D2E4}.gv .on-bf .gv-link{color:#FFFFFF}
+.bf{display:grid;gap:0;padding-block:80px 72px;grid-template-columns:minmax(0,1fr)}
+.bf label{display:grid;gap:9px;min-width:0}.bf label span,.bf legend{font-size:15px;line-height:20px;font-weight:500;color:#C3D2E4}
+.bf input{width:100%;height:56px;padding:0 20px;border:0;border-radius:14px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#FFFFFF;font:500 17px/1.2 var(--sans);outline:0;transition:background-color .2s}
+.bf input:hover{background:rgba(255,255,255,.16)}.bf input:focus-visible{background:rgba(255,255,255,.18);box-shadow:0 0 0 2px #FFFFFF}.bf input::placeholder{color:rgba(255,255,255,.58);opacity:1}.bf input[aria-invalid="true"]{box-shadow:0 0 0 2px #FF9C8A}
+.bf-ask{margin-top:28px}.bf-line input{height:72px;font:400 clamp(23px,2.35vw,31px)/1.2 var(--serif);letter-spacing:-.015em;caret-color:#FFC98A}
+.bf-sum{margin-top:18px;min-height:30px;font-size:19px;line-height:30px;color:#FFD3A0}.busy .bf-sum{opacity:.55}
+.bf-gap{height:250px}
+.bf-paper{margin:0;padding:28px 26px 26px;border-radius:5px;background:#FBFAF7;color:#0E131A;box-shadow:0 50px 120px rgba(0,0,0,.62),0 4px 18px rgba(0,0,0,.34)}
+.bf-hd{display:flex;justify-content:space-between;gap:18px;font-size:14px;line-height:20px;color:#5B6470}.bf-hd span:last-child{text-align:right;overflow-wrap:anywhere}
+.gv .bf-paper h3{margin-top:22px;font:400 clamp(27px,2.5vw,33px)/1.12 var(--serif);letter-spacing:-.02em;color:#0E131A;text-wrap:balance;overflow-wrap:anywhere}
+.bf-paper dl{display:flex;flex-wrap:wrap;gap:14px 34px;margin:24px 0 0}.bf-paper dl div{display:flex;flex-direction:column}.bf-paper dd{margin:0;font:400 38px/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}.bf-paper dt{margin-top:7px;font-size:14px;line-height:19px;color:#5B6470}
+.bf-paper ol{list-style:none;counter-reset:r;margin:28px 0 0;padding:0;display:grid;gap:15px}.bf-paper li{counter-increment:r;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 8px;align-items:baseline}.bf-paper li::before{content:counter(r);font:400 17px/20px var(--serif);color:#7A828D;font-variant-numeric:lining-nums}
+.bf-paper li b{display:block;font-size:15.5px;line-height:20px;font-weight:600;text-wrap:pretty}.bf-paper li span{display:block;margin-top:2px;font-size:14px;line-height:19px;color:#5B6470}.bf-paper li i{font-style:normal;font-size:15px;line-height:20px;font-variant-numeric:tabular-nums;max-width:8.5em;text-align:right}
+.bf-more{margin-top:20px;min-height:20px;font-size:15px;line-height:20px;color:#1F4E86;font-weight:500}.bf-paper figcaption{margin-top:6px;font-size:14px;line-height:20px;color:#5B6470}
+.bf-get{margin-top:24px}.bf-mail{display:grid;gap:12px}.gv .on-bf .gv-btn{height:56px;padding:0 28px;border-radius:14px;background:#FFFFFF;color:#0E131A;font-size:17px;font-weight:600}.gv .on-bf .gv-btn:hover{background:#FFD9AE}.gv .on-bf .gv-btn:focus-visible{outline-color:#FFFFFF}
+.on-bf .on-note{margin-top:14px;color:#B6C6DA}.on-bf .on-note [data-say]:not(:empty){color:#FFD3A0}.on-bf .on-links{margin-top:14px}
+.bf.sent .bf-mail,.bf.sent .on-note{display:none}.bf-done{outline:0}.bf-done>p{font-size:20px;line-height:30px;overflow-wrap:anywhere}.on-bf .bf-done b{font-weight:600;color:#FFFFFF}
+.bf fieldset{margin:24px 0 0;padding:0;border:0;min-width:0}.bf legend{padding:0;margin-bottom:11px}.bf fieldset div{display:flex;flex-wrap:wrap;gap:8px}.bf-chip{height:44px;padding:0 17px;border:0;border-radius:12px;background:rgba(255,255,255,.13);color:#FFFFFF;font:500 15px/1 var(--sans);cursor:pointer;transition:background-color .2s}.bf-chip:hover{background:rgba(255,255,255,.22)}.bf-chip[aria-pressed="true"]{background:#FFFFFF;color:#0E131A}.bf-chip:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.bf-paper.go li{animation:bf-in .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.12s + var(--i)*85ms)}@keyframes bf-in{from{opacity:0;transform:translateY(12px)}}}
+@media (max-width:639px){.bf-hd span:first-child{display:none}.bf-hd span:last-child{text-align:left}.bf-paper dl{flex-wrap:nowrap;gap:20px}.bf-paper dd{font-size:33px}.bf fieldset div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.bf fieldset[data-bf-q="many"] div{grid-template-columns:repeat(5,minmax(0,auto))}.bf-chip{padding:0 8px;font-size:14.5px}}
+@media (min-width:640px){.bf-mail{grid-template-columns:minmax(0,1fr) auto;align-items:end}.bf-paper{padding:36px 38px 32px}}
+@media (min-width:1000px){.bf{grid-template-columns:minmax(0,1fr) minmax(0,456px);column-gap:clamp(48px,7vw,112px);padding-block:88px 40px;grid-template-areas:"say paper" "ask paper" "get paper" "gap paper";grid-template-rows:auto auto auto minmax(250px,1fr)}.bf-say{grid-area:say}.bf-ask{grid-area:ask}.bf-get{grid-area:get}.bf-gap{grid-area:gap;height:auto}.bf-paper{grid-area:paper;align-self:start}}
+@media print{html.bf-print body>*:not(main),html.bf-print main>*:not(.on-bf),html.bf-print .bf>*:not(.bf-paper),html.bf-print .bf-sky{display:none!important}html.bf-print .bf-paper{box-shadow:none;padding:0}html.bf-print .on-bf{background:#FFFFFF}}
 .on-note{font-size:14px;line-height:21px;color:var(--fg2)}
 .on-note [data-say]:not(:empty){display:block;font-weight:500;color:var(--fg)}
-.on-form.sent>:not(.on-done){display:none}
 .on-done{font-size:20px;line-height:30px;color:var(--fg);outline:none;overflow-wrap:anywhere}
 .on-done b{font-weight:600}
 @media (max-width:639px){

@@ -46,6 +46,9 @@ site/desk-pdf.js
 site/any.js
 site/ask.js
 site/ask-engine.js
+site/ask-ear.js
+site/briefing.js
+site/media/ask/ear.wasm
 dist-single/
 leads/
 .claude/worktrees/

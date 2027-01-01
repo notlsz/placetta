@@ -18382,3 +18382,35 @@ month, which the re-read did catch, since the row's sentence carried the number.
 **Rule.** A sentence that stands on a page that says the office has stopped is not a reading. The re-read now looks on every page it finds a sentence on for the page's own words that the service has ended (`stopped`, scripts/eval/proof-read.py)
 and lists those rows by themselves. A row's sentence is the one that carries the fact a person acts on (who must apply, to whom, the number), not a detail lower on the page that outlives it. When a re-read says an agency "changed a
 sentence", read that agency's other pages the same day: three rows gone led to the fourth.
+## 2026-12-31: one piece of the page threw, and the page never answered again (live since December 30; found by leaving /ask alone without 3D)
+
+/ask plays an example by itself when nobody types. On a computer with no 3D (an office machine that forbids it, an old one)
+that example had no planet to land its lights on, and one line read the landing times of nothing. Everything that moves on the
+page is a piece in one loop, and the error ended the loop: whoever typed after two seconds on the page got no answer, with
+nothing on the screen to say so. `test:ask-page` checks "no WebGL" too, but it types at once, before the example begins.
+
+Rules:
+- A loop that runs everything runs each piece by itself. One that fails is one that is missing (`safely`, src/site/ask.ts), and its
+  error still reaches the console, where the tests see it.
+- "Without X" is tested the way people meet it: also left alone for as long as it takes the page to begin by itself.
+- 3D can also be taken away in the middle (a phone does that to a page in the background). The answer stays, and the planet comes
+  back on a canvas of its own (`again`, src/site/ask.ts).
+
+## 2026-12-31: black specks in the cloud (caught before it was live, by looking at a phone's picture twice)
+
+Flying up out of the city a few pixels were black in front of a blue cloud. They weren't dark, they weren't numbers: in the
+buildings' shader a wall seen exactly edge-on has no place between its pixels, and what is worked out from that place runs off
+to infinity. Anything mixed with such a pixel is one too, so a full cloud over it stays black, and the glow would spread it.
+The first guess (a power of a number just under nought) was wrong; leaving out one layer at a time found it.
+
+Rules:
+- A shader that works something out from a position ends by asking whether the sum is a number, before it writes it.
+- The pass that reads the whole picture asks again, so one broken pixel is one dark pixel and never a square of them.
+- The test reads the picture as numbers, not as colours: `npm run test:ask-city` counts the broken ones on the way up.
+
+## 2026-12-31: "Listening." stayed on the page after the microphone was refused (caught before it was live, by its own test)
+
+The way back from listening undid what listening had set, one thing at a time, and had forgotten two.
+
+Rule:
+- A way out of a mode goes through the same door as an empty page (`quit`, src/site/ask.ts): it doesn't list what to put back.
