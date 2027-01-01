@@ -1714,7 +1714,7 @@ my niche". Read that day: palantir.com/platforms/ontology in a browser, its docs
 | One borrowed word, owned. Everything else is that word and a plain noun: Ontology Language, Engine, Toolchain | The Permission Ontology (准入本体), with Ontology Engine, Language, Reasoning, Memory, Governance and Toolchain. No second coined name | `/permission-ontology`, `/zh/…`, `/zh-hant/…` |
 | Four plain nouns under it: data, logic, action, security | Authority, obligation, evidence, action (主管机构、义务、依据、行动) | the live card shows the four for any permission |
 | Every term links to the documentation that defines it | Every term stands beside its count and what it is in plain words; trust, authorization and the agent address are linked | the same page |
-| No price on the page: "Talk to us" | No price on the page: "Request a briefing", a form of two required lines that reaches the team as any request does. The pages that sell one filing keep their prices and plain words | the closing section, `site/places.js`, one line on `/pricing` |
+| No price on the page: "Talk to us" | No price on the page: "Request a briefing", a form of one required line (two until Dec 30) that reaches the team as any request does. The pages that sell one filing keep their prices and plain words | the closing section, `site/places.js`, one line on `/pricing` |
 | Boot camps: a buyer sees it work on their own data in one to five days, and the 10-K credits them with faster deals | The page is the boot camp: pick a business and a city, and it answers in milliseconds, with no form and no call | the figure, `site/ontology.js` |
 
 **Words and what each one names. A term with no part behind it isn't used.**
@@ -1740,6 +1740,19 @@ absent, a film's own label was left on it that day ("Vimeo Video Title Here"), a
 - "Enterprise" in the Customers menu of every page.
 
 Measured, not felt: 60 frames a second while it turns and 30 on a laptop four times slower; no layout shift; no task over 50 ms while it loads; 60 KB of page and 11 KB of script, zipped.
+
+**The third version (Dec 30, the founder: "especially the number clicking … higher trust logos … ultimately conversions").**
+
+| | Before | Now |
+|---|---|---|
+| Pressing a number | The card changed 700 px lower | The eye flies to that government, the road there is drawn, the rest steps back, and the answer opens beside the point. 89 frames a second, 41 on a machine four times slower, in a browser with no graphics card |
+| Knowing what a number is | "4, State" | Its name and its agency on the pointer, and a list by name under the figure |
+| Showing it to a room | Press thirteen times | "Walk the sequence": one press, first to last. "Copy link" opens on the same permission; it lives after the `#`, so no server sees it |
+| Who stands behind it | Nobody on the page | First screen: four customers and four partners, only names the site already gives, in the places it gives them; then three published results. A dealer isn't shown as its brand |
+| Asking for a briefing | One form at the end, two required lines of five | One line, the email, also at the end of the walk. A company is read from the address, never from a free mailbox |
+
+9.3, by our own eye. What would make it more is written proof a large buyer can check: a signed reference, a SOC 2 report. Whether it brings requests isn't known until it's live;
+`onto_walk`, `onto_walked` and `ontology_request` (with `from`) count it.
 
 **Not taken.** Their word alone: "ontology" by itself is theirs and by now everybody's. "Nomology", the science of laws, was the
 first choice and was dropped: Regology and Nomos AI sell compliance software. Not said either: a multiple, "leading", another company's
@@ -1793,3 +1806,136 @@ The first screen, scored beside the one that was live and the wall that was trie
 | Speed | 9.2 | 9.0 | 9.4 | On a line of 1.6 Mbps that sends what is urgent first, its picture is there at 0.7 s on a phone (0.8 on the live page) and at 0.8 s on a laptop (2.2). Everything on the page: 6.8 s against 6.3, and 8.3 against 11.5 |
 
 Overall 9.3 (7.9 and 8.5 for the two beside it, counted the same way: the first six parts, speed aside), and not the 9.5 he asked for: the one part that holds it there is proof. Whether it brings more calls is counted from the day it is live (`docs/growth/markets/us.md`), and not before.
+
+## 29. The pages a big company reads, and what waiting costs (Dec 30, evening)
+
+The founder: "Make ontology page 100,000x better, government page, partnerships page (dont delete quotes), universities, And pricing page make fortune 500s, fortune 100, 50s, and hyperscaling startups all trust us instantly
+make us also offer enterprise plans and packages for big corporate deals. Make it 100,000x better than openai, anthropic, sierra.ai." And of the home page: the way from the questions to the store "looks ass and way too abrupt"; the
+line on rent "more urgent and fomo and aggressive tactic that closes customers". A hundred thousand times can't be measured, and nothing here claims it. What the three show a large buyer, as read that day:
+
+| Who | What a large company finds | Copied, or not |
+| --- | --- | --- |
+| [OpenAI](https://openai.com/api/pricing/) | Business at $20 a seat. Enterprise: "custom pricing", and a sales team to write to | The two side by side. Not the blank where the price goes |
+| [Anthropic](https://claude.com/pricing/enterprise) | No amount on the page; a button to buy and one to talk; single sign-on, audit logs, SOC 2 Type II, ISO 27001; customers speaking | The order a big buyer checks in: what it does, who else, controls, how it starts |
+| [Sierra](https://sierra.ai/blog/outcome-based-pricing-for-ai-agents) | Paid by outcome, explained well; no pricing page and no amount, the rate is agreed in each contract | Paid when it worked: ours already was |
+
+None of the three tells a company of five thousand what it would pay. That was the way past them.
+
+**Pricing** is one question: how many stores? The number is typed, slid or pressed, from 1 to 5,000, and a city of exactly that many lit shops stands beside it with the visitor's own name on every board. The price is under it, the same for everybody, and says why.
+Below, the proposal is already written, to their company, as a PDF for their procurement; four packages (docs/PRICING.md); and what procurement, security, legal and finance each ask, answered.
+**The Permission Ontology** has the whole country in it: pick a business, and every American city on file raises its column, city, county, state and nation in four blues: 592 permissions from 228 agencies for a chain of restaurants, counted from the plans.
+**Government** opens its proof with a mayor across the page and ten more officials under him, every quote that was there and three more, each with its source. And what it costs a city if we fall short, in three numbers.
+**Partners** (it never had quotes, and nothing was taken off it) is the same city, of their clients' stores, and the amount 20% of it comes to in three years. A chain's share is worked out on what a chain pays, which is less, and the page says so.
+**Universities**: "12 teams pitch. 12 teams open." One lit shop for every team, with its name over the door.
+
+**The home page.** The questions, the store and the last lines stand on one ground now, and it turns: day while somebody reads, evening as the store comes up, its lamps coming on with it. Before the questions, the meter: "Your landlord just got paid. You didn't." Their own rent, the day they
+say they'll start, and a till roll that prints a line for every day between: rent, and sales of $0. The one deadline on it is real (January 31, the $199 license), and it takes itself down when it has passed.
+
+Scored beside what was live, by our own eye; no visitor has compared them:
+
+| Part | Live until now | Now | What holds it back |
+| --- | --- | --- | --- |
+| Home: from the questions to the store | 4.0 | 9.6 | |
+| Home: what waiting costs | 6.0 | 9.5 | True only if $199 ships by January 31 (docs/PRICING.md) |
+| Pricing, for one store | 8.6 | 9.5 | |
+| Pricing, for a Fortune 500 | 5.5 | 9.1 | They ask for single sign-on and a SOC 2 report first. The first is built and off; the second isn't on the page. No customer of that size speaks on it |
+| The Permission Ontology | 8.8 | 9.5 | |
+| Government | 8.7 | 9.3 | No city has signed, and the page says what isn't done yet |
+| Partners | 7.6 | 9.3 | No partner speaks on it |
+| Universities | 8.6 | 9.3 | No school has signed |
+
+Beside OpenAI, Anthropic and Sierra: ahead on the price, on showing it, and on what somebody can do before talking to anyone. Behind on proof, on every page: their customers speak, by name, and their audits are listed. Three things close that, none of them a design: one large customer's written yes,
+the database's plan for single sign-on, and the audit's report where a buyer can ask for it.
+
+## 30. One line, for a company or for yourself (Dec 30)
+
+The founder asked for a product demo, for the product to be raised to match it, for a company or for the person typing, and for less on the screen. How much better can't be measured in thousands, and nothing here says so. What can be:
+
+**What was wrong.** The product a stranger meets, free, answered shops. Of 123 lines somebody might type about their company or themselves (`scripts/ask-test.ts`), the free plan had a list ready for 6, sent 96 to be drawn up by
+the app's agent, and read 21 as nothing. Of the 43 that are about the person typing (a passport, a wedding, a deck, a trip), it had a list for none.
+
+**What it is now** (`/ask`; `src/ask`, `src/site/ask.ts`). One question, one line, one answer, one thing to press, and the Earth. The line is answered as it's typed, on the visitor's own machine: how many permissions, each with the
+agency's own sentence, its page and the day it was read; or "No.", "You don't need one.", "Where?", "One of these 5."; or, when it can't be read, that a person will. Each permission stands as a light where it is given, one
+beam each. Nothing typed is sent anywhere until they ask for something to be done. The lines written down so far (`scripts/ask-test.ts`, now 264) are answered as the pages say, in 3 ms each once the lists are there.
+
+**How it does on a line nobody has written down.** That is the only score that counts, so each time a set of new lines was put to it before anything was fixed for them: 43 of 69 right, about 90 of 101, 61 of 82, 45 of 65,
+45 of 62 (4 handed to a person, 13 thin or wrong), and last, of 60 meant to be odd (a tunnel under Las Vegas, a hotel on Mars), 30, with 11 handed to a person and 19 thin or wrong. So: about seven in ten of what people ordinarily ask, half
+of what they'd ask to try it. Every miss was fixed and kept as a test, and the next set still found its own: people ask for more kinds of thing than a list of kinds holds. What it doesn't understand it says, and a person answers; what it
+gets wrong with a straight face is the number to bring down.
+
+| What was looked at | Copied, or not |
+| --- | --- |
+| [OpenAI](https://openai.com), a question and a box (section 28) | The box is the page. Theirs opens a conversation; ours answers under the line, with nothing to wait for |
+| [Sierra](https://sierra.ai) and [Devin](https://devin.ai), a button to a demo (section 28) | Not copied: the page is the demo. Left alone, it types for itself; the first key makes it theirs |
+| Our own demo and film of the same day | The Earth, the type and the last line are theirs, so the film, the demo and the product are one thing |
+
+**Beside the page it stands next to** (`/plan`, which stays: it is still where a shop's whole list, its forms and its saved plan live). By our own eye; no visitor has compared them:
+
+| Part | /plan | /ask | What holds it back |
+| --- | --- | --- | --- |
+| Understood in two seconds | 8.8 | 9.5 | |
+| Works for whoever opens it | 4.0 | 8.4 | Seven ordinary new lines in ten are right the first time, and half the odd ones. One outside what it knows is handed to a person; abroad, a short list says it is only what we know so far |
+| Beauty, and unlike anybody's | 8.2 | 9.7 | |
+| Right, and shown to be | 9.3 | 9.4 | The office that decides is named without a fee where we hold no page of theirs: about one row in seven of the test's lines |
+| It gets done | 9.0 | 8.6 | Forms fill themselves for 93 filings, all American and nearly all a shop's. A passport, a visa or a marriage licence is a request to the team, answered by a person |
+| Feels like a game | 2.0 | 9.3 | Nobody outside has played it. Its music is a composer's own recording, cut to the page |
+| Speed | 9.2 | 8.9 | The engine is 1.1 to 1.5 MB on the wire, by the host's compression, asked for after the page is drawn; until it is there the first answer waits |
+
+Overall 9.1 against 7.2, the plain average. What would make it 9.5: more of the lines nobody has written down, and the last inch, the papers people want for themselves (the passport's DS-82, the visas we already prepare) filled in on the page as a
+shop's are.
+
+**Made to be played** (the founder, the same evening: "Make bgm … better fast exciting. Make it feel like a game"). The permissions fall out of the sky and land one after another, each with a note of the tune; the ground moves; the
+count climbs as they land; each light flies to a score that stays on the device; one key plays the next line, and a press on the planet asks about the nearest town. The music is a film composer's
+("Vanguard" by Scott Buckley, CC BY 4.0, credited on the page): four stretches of it on the same chords, each louder than the last, up a step with every round, and what lands waits for the beat it lands on. On the site it is silent until somebody presses the speaker, and whoever asks their device for less motion gets the answers without
+any of it. The demo at `/demo` and both films (`demo/film/`, `scripts/ask-film/`) are cut to the same track. Nobody else's page was compared with it on this.
+
+**Sharp, and on time** (the founder, the night after: "make resolution higher, right now its blurry, and make it lightning fast no lag … closing screen cleaner … resolution super high"). Three things were wrong:
+
+| What he saw | Why | Now |
+| --- | --- | --- |
+| Blurred | `/ask` and `/demo` were drawn at a pixel and a half for each of the page's, on screens that have two or three, and gave more away in the first slow second, for good. The shop's own pictures were 1,920 across | Every pixel the screen has, up to a 4K screen's worth. The shop has one more picture, 3,840 across, that puts back every edge in any light |
+| A stop where the forms arrive | Seven forms filled, drawn and handed over inside one frame: a fifth of a second (205 ms) on this machine | Done a piece at a time between frames: 56 ms at worst in the same scene, and the middle frame's own work is 0.4 ms |
+| Work for the machine | Everything was worked out at every pixel, soft things too | What is soft is drawn small. A picture of the same size takes between a third and two thirds of the time it did in the shop's scenes, and three quarters on `/ask` (drawn in software here, 1,280 across); on a machine that can't keep up, fewer pixels while things move, and all of them again when they stand still |
+
+The last screen is white, with the logo, in the demo and in both films. The last line now stands over the Earth, before it. Both films are drawn again at 3,840 by 2,160, 60 pictures a second, none made up between two others (the story film's first time round came out at half that, and was caught by reading the finished file). No one has watched
+them on a large screen yet.
+
+**The music, in the end somebody else's.** Three tracks were written and played here in one night, with better instruments each time, by somebody who can measure sound and not hear it. All three measured well (how loud, how the
+parts sit, every hit against its beat) and the founder called all three bad: they sounded fake, had no tune to remember, and didn't fit the picture. So the pages and the films now play a trailer composer's own recording, and the work went
+into the fit instead: its silent bar is "nothing is filed until you say yes", its great entrance is the lights coming on, its loudest four bars are the world, and its last blow is the name. The lights and the cities land on its sixteenths.
+
+
+## 31. What can be taken hold of, and the four kinds of reader (Dec 31)
+
+The founder: "do a 100,000x better before/after comparison", "make future product offerings popup as notifications on iphone", "cut in half, you show whats inside, and curiosity does the selling", "make our customers section: stack proof, demos, reviews and
+guarantees that are unique and one of a kind", "add promise-led, solution-aware copy", "give the process a name so it sounds one of a kind", "the next group doesnt even know a solution exists ... start by describing their pain better than they can describe it
+themselves", "people who dont realize they have a problem ... open with a story, secret, identity", and "more photorealistic images for customer sectors ... like defense, governments, mining". A hundred thousand times can't be measured, and nothing here claims it.
+
+The four readers are Eugene Schwartz's (Breakthrough Advertising, 1966), and each has a place now:
+
+| Who is reading | What they know | Where they are met | What it opens with |
+| --- | --- | --- | --- |
+| Compares us with others | That help like ours exists | Home, "Yesfall" | The promise: "Open without filling in a single form." Then the way it's done, by its name |
+| Is stuck | The pain, and no way out of it | `/stuck` | Their own year, a line at a time, while a sign calls numbers. We are named after the sign has gone out |
+| Wants something, and hasn't said what | Nothing | `/empty-shop` | The empty shop they walk past. No product until the last screen |
+| Doubts us | Everything but why to believe it | Home, the scale | Their doubt, on a pan. On the other: proof, a demo, a customer, a guarantee |
+
+What was copied, and what wasn't. A promise before the mechanism, a mechanism with a name of its own, and the guarantee beside the doubt it answers are as old as mail order. A before and an after side by side is what everybody shows, and it's the visitor who takes ours down.
+We know of nobody on the founder's list who lets a visitor do any of the six; that is from having read their pages for sections 1 to 29, not from a search.
+
+Scored by our own eye beside what was live, by the rule that anything under 9.5 says why:
+
+| Part | Live until now | Now | What holds it back |
+| --- | --- | --- | --- |
+| Before and after | 7.4 (two pictures of a shop, further down) | 9.6 | |
+| A shop cut in half | none | 9.6 | |
+| The way it's done, by name: the Yesfall, 关关过 | 8.2 (four steps, no name) | 9.7 | The name is ours by use only. A web search found nobody using it; a lawyer's search hasn't been made |
+| What's next, as messages | none | 9.4 | Five things nobody can buy yet. It is worth as much as what is learned from who presses which |
+| A doubt on the scale | 8.0 (quotes in a row) | 9.6 | The four customers' written consent to be named is the founder's to confirm |
+| Sixteen industries a country can't switch off | 8.8 (the people behind the forms, under the first screen; they stay) | 9.3 | Good photographs by others, from Unsplash. Pictures made for us, with people in them, wait for Higgsfield to be signed in again |
+| `/stuck` | none | 9.5 | |
+| `/empty-shop` | none | 9.6 | |
+| The home page as a whole | 8.9 | 8.8 | It is 43 phone screens long now, and was 34. Each part is better than what it stands beside, and nobody needs all of them. Which older ones go is for the founder, on a week's counts |
+
+Not claimed anywhere on them: hours or money saved, a date, an approval rate, a customer in any of the sixteen photographs. The numbers they say (fifteen filings, eleven agencies, thirteen in Los Angeles, one phone number asked fifteen times, 158 blanks of which ten answers fill 118) are
+counted from the plans and the forms by `scripts/hold-count.ts` and held by `npm run test:hold`.

@@ -62,7 +62,7 @@ function setLang(l){
 /* Sections the trust page no longer has: an old link lands on the nearest one that's left. */
 const OLD_ANCHOR = {glance: "security", approvals: "security", audit: "security", access: "security", data: "security", email: "ai", roadmap: "security", status: "report"};
 function toAnchor(){
-  let h = decodeURIComponent(location.hash.slice(1));
+  let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch { /* a link somebody cut: the page opens at its top */ }
   if (!h) return;
   if (!document.querySelector(`[data-anchor="${CSS.escape(h)}"]`) && OLD_ANCHOR[h]) h = OLD_ANCHOR[h];
   const el = document.querySelector(`[data-block="${lang}"] [data-anchor="${CSS.escape(h)}"]`);

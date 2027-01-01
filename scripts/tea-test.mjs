@@ -33,6 +33,8 @@ const open = async (w, h, path, calm, css) => {
   await p.route(/\.(mp4|webm)(\?|$)|supabase\.co|googletag/, (r) => r.abort());
   if (css) await p.route(/\/(index|zh)\.html/, async (r) => { const f = await r.fetch(); await r.fulfill({ response: f, body: (await f.text()).replace("</head>", `<style>${css}</style></head>`) }); });
   await p.goto(BASE + path + "?xmas=0"); await p.waitForFunction(() => document.querySelectorAll("#thPath li").length > 3, null, { timeout: 15000 }); await p.waitForTimeout(700);
+  // the home page's six parts above are worked out once somebody moves (site/touch.js); whoever has come this far has moved, and what follows is measured from where things then are
+  await p.evaluate(() => document.querySelectorAll("[data-touch]").forEach(e => e.classList.add("laid")));
   await p.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.__at = () => { const s = document.querySelector("#how .sp-stage"), k = s.querySelector(".sp-pin"), r = s.getBoundingClientRect(); return { y: scrollY, top: scrollY + r.top, stage: s.offsetHeight, pin: k.offsetHeight, at: Math.round(k.getBoundingClientRect().top * 10) / 10, n: document.querySelectorAll("#thPath li").length, on: document.querySelectorAll("#thPath li.on").length, sticky: getComputedStyle(k).position }; }; });
   return p;
 };

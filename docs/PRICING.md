@@ -82,6 +82,29 @@ peter thiel"). So the page prints one number each, nobody haggles, and one small
 - The two numbers are set in one place, `OFF` in scripts/seo/universities.mjs; `npm run test:seo` fails when the page,
   `llms.txt` and this section differ. To judge it: requests from universities, and teams that pay, by the end of a term.
 
+## What a big company is offered (2026-12-30)
+
+The founder, 2026-12-30: "pricing page make fortune 500s, fortune 100, 50s, and hyperscaling startups all trust us instantly make us also offer enterprise plans and
+packages for big corporate deals." The page is `/pricing` (scripts/seo/pricing.mjs), in three languages. **Nothing in the list above changed**: a package is a number of
+locations at the list price, and it says so.
+
+| Package | Locations | Price | Billed |
+| --- | --- | --- | --- |
+| Pilot | 10 | $1,790 a month | Month to month, stop any month |
+| Rollout | 100 | $178,800 a year | Yearly |
+| Portfolio | 500 | $894,000 a year | Yearly |
+| National | 1,000 | $1,788,000 a year | Yearly |
+
+- **A location** is one address: a store, an office or a warehouse. From 10, every new license is included (the 10+ rule above), liquor licenses, plan reviews and import permits too.
+- **From 100 locations, at the same price:** a named person, a report every week, invoices on the buyer's purchase order with 30 days to pay, their contract or ours, and their vendor forms,
+  security questionnaire and our W-9 filled in and sent back. These are people's work: whoever signs such a customer keeps the hours (docs/UNIT-ECONOMICS.md has no figure for it yet).
+- **No volume discount.** The page says so and why: everybody pays the price on it. A different deal is the founder's to give, in writing (docs/SALES-PLAYBOOK.md).
+- **A second country** is quoted in writing before anything is agreed.
+- **The proposal** on the page is made out to the visitor's company on their own machine, as a PDF of two pages or a link; what they type is sent nowhere. It is not an agreement and says so. The
+  expediter's range beside it ($1,000 to $3,500 a location in a rollout) is PermitPlace's published guide, linked.
+- **Not said, because it isn't so yet:** single sign-on (built, off until the database's plan is changed: docs/ENTERPRISE.md) and a SOC 2 report. A company of that size asks for both first.
+- `npm run test:price` works every amount on the page out from `src/pricing.ts`.
+
 ## The next price: a new license is $199 from February 1, 2027
 
 The founder's decision of 2026-12-29. A new license stays $149 until then and is $199 from February 1, 2027, midnight Pacific. A workspace that first paid

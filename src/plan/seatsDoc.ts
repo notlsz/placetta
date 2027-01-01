@@ -7,9 +7,15 @@
 // Never on a store it doesn't name: two stores named, an address that is no store's, or two counts in one plan, and the
 // count waits for the person to say whose. A count already on the store that differs is never overwritten by a
 // document: both are put to the person. With one store nothing changes here: the Seats fact already counts for it.
+// A plan's file name says whose too (item 120, 2026-12-31): "astoria-floor-plan.pdf" uploaded to Documents with no
+// application and no address printed on it is the Astoria store's, by the rule Documents already reads whose a file is
+// with (src/storeDocs.ts docStores: a word only that store's name has, or a place only its address is in, a borough
+// included); a name that fits two stores or none says nobody's, and a name that says another store than the plan's
+// application, address or job leaves it whose, as two stores named always did.
 // Pure: the caller applies the count (seatsNow in src/live.ts) and says what changed.
 import type { Doc, Store, Workspace } from "../model";
 import { addressFact } from "../storeContact";
+import { docStores } from "../storeDocs";
 import { seatsFact } from "./seats";
 
 const SEATS_LABEL = /^(number of )?seats$/i;
@@ -18,13 +24,13 @@ const ADDRESS_LABEL = /\baddress\b|\bpremises\b|\bstorefront\b|地址/i;
 export type DocFact = { label: string; value: string; quote: string };
 export type DocSeats =
   | { kind: "none" }                                                         // no one count, or one store (the fact counts)
-  | { kind: "store"; store: Store; n: number; quote: string; by: "application" | "address" | "job" }
+  | { kind: "store"; store: Store; n: number; quote: string; by: "application" | "address" | "name" | "job" }
   | { kind: "same"; store: Store; n: number; quote: string }                 // the store already holds that count
   | { kind: "differs"; store: Store; n: number; had: number; quote: string } // the store holds another: the person decides
   | { kind: "whose"; n: number; quote: string };                             // the plan doesn't say which store
 
 /** Whose seats a document's Seats fact is, by what the document itself says (its application, its printed address). */
-export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app">, facts: DocFact[], jobStore?: string): DocSeats {
+export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app"> & Partial<Pick<Doc, "tag">>, facts: DocFact[], jobStore?: string): DocSeats {
   const stores = w.stores ?? [];
   if (stores.length <= 1) return { kind: "none" };
   const said = facts.filter(f => SEATS_LABEL.test(f.label.trim()));
@@ -42,7 +48,12 @@ export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app">, facts: Do
     if ((a.kind === "same" || a.kind === "fix") && a.store) named.add(a.store.id);
     else if (a.kind === "other" && /\d/.test(f.value)) elsewhere = true;
   }
-  const by: "application" | "address" | "job" = named.size && doc.app && stores.some(s => named.has(s.id) && (s.apps ?? []).includes(doc.app!)) ? "application" : named.size ? "address" : "job";
+  const byAddress = named.size > 0;
+  // the file's own name or label: one store's alone (docStores' rule, read without the application, which is read above)
+  const byName = docStores(w, [{ id: "plan", name: doc.name, kind: "pdf", size: 0, by: "you", at: "", tag: doc.tag ?? { en: "", zh: "" } }]).get("plan");
+  if (byName) named.add(byName);
+  const fromApp = !!doc.app && stores.some(s => named.has(s.id) && (s.apps ?? []).includes(doc.app!));
+  const by: "application" | "address" | "name" | "job" = fromApp ? "application" : byAddress ? "address" : named.size ? "name" : "job";
   if (elsewhere || named.size > 1 || (jobStore && named.size === 1 && !named.has(jobStore))) return { kind: "whose", n, quote };
   const id = named.size === 1 ? [...named][0] : jobStore;
   const store = id ? stores.find(s => s.id === id) : undefined;

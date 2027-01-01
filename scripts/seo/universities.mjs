@@ -26,7 +26,7 @@ const T = {
     proof: ["Every plan is free", `${OFF.uni}% off for universities`, `${OFF.center}% off for entrepreneurship centers`], art: "Illustration: a brick university hall with a clock tower, students on the green, and a student's own coffee cart with its name on the sign",
     papers: [["Food enterprise permit", "City of Austin"], ["Certificate of Formation", "Texas Secretary of State"], ["Sales tax permit", "Texas Comptroller"], ["Employer Identification Number", "Internal Revenue Service"]],
     rs: "Every filing it takes to open, in order.", rsSub: "With the agency each one goes to and what it charges, from the agency's own page.", all: "See every filing", save: "Save the picture", link: "Copy the link", guide: "/guides/austin/coffee-shop.html",
-    ct: { h: "For entrepreneurship centers.", h2: "Every team, half price.", p: `Send us your teams. Each one gets its plan free, its forms filled in, and a person's yes before anything is filed. What Odelia files costs each team half <a href="/pricing">our published price</a>, and that's in writing before the term starts.`, btn: `Get ${OFF.center}% off for your teams`, names: ["Office Hours Coffee", "Late Night Dough", "Quad Cycles", "Second Draft Books", "Thesis Tea", "North Gate Noodles", "Dorm Room Records", "Lab Coat Laundry", "Commons Repair", "Bell Tower Bagels", "Syllabus Salads", "Green Room Vintage", "Study Hall Snacks", "Pop Quiz Popcorn"], teams: "Teams this term", say: "12 teams, and every form each one needs.",
+    ct: { eye: "For entrepreneurship centers", h: "{n} teams pitch.", h2: "{n} teams open.", p: `Send us your teams. Each one gets its plan free, its forms filled in, and a person's yes before anything is filed. What Odelia files costs each team half <a href="/pricing">our published price</a>, and that's in writing before the term starts.`, btn: `Get ${OFF.center}% off for your teams`, names: ["Office Hours Coffee", "Late Night Dough", "Quad Cycles", "Second Draft Books", "Thesis Tea", "North Gate Noodles", "Dorm Room Records", "Lab Coat Laundry", "Commons Repair", "Bell Tower Bagels", "Syllabus Salads", "Green Room Vintage", "Study Hall Snacks", "Pop Quiz Popcorn"], teams: "Teams this term", say: "12 teams, and every form each one needs.",
       items: [["tag", "Half price for every team", "Off our own fee, in writing before the term starts, for every team your center sends."], ["mic", "A session each term", "We take your teams through what their city will ask for, with their own ideas on the screen."], ["headset", "A person to write to", "Your teams' questions go to our team by email, and get an answer in English or Chinese."], ["map", "A plan to hand in", "Every filing, its agency and its fee, with the official page beside it. Yours to grade."]] },
     as: { h: "An assignment for Monday.", h2: "Free for any class.", p: "Each team picks an idea and a city, and finds out what it would really take to open. Copy it into your course page.", btn: "Copy the assignment", t: "Is your idea legal to open?",
       li: ["Go to placetta.com/universities. Pick your team's idea and the city you'd open in.", "Count the filings. How many agencies are they with, and which one comes first?", "Open two of the agencies' own pages. What would you need in hand before you could apply?", "Add up the fees that are fixed. Which ones depend on your space or your sales?", "Write one paragraph: what would you do first on Monday, and what could stop you?"] },
@@ -52,7 +52,7 @@ const T = {
     proof: ["每一份方案都免费", "高校享七五折", "创业中心享五折"], art: "示意图：带钟楼的红砖教学楼，草坪上的学生，以及一辆招牌上写着自己名字的学生咖啡车",
     papers: [["食品经营许可证", "奥斯汀市"], ["公司设立证明", "德州州务卿"], ["销售税许可证", "德州审计署"], ["雇主识别号", "美国国税局"]],
     rs: "开业所需的每一项申报，按顺序列出。", rsSub: "每一项交给哪个机构、收多少钱，均来自该机构自己的网页。", all: "查看全部申报", save: "保存图片", link: "复制链接", guide: "/guides/zh/austin/coffee-shop.html",
-    ct: { h: "致创业中心。", h2: "每一支团队，一律五折。", p: `把团队交给我们。每支团队都能免费拿到方案，表格由 Odelia 填好，提交前必有人点头。由 Odelia 提交的，每支团队只付<a href="/pricing">我们公开价</a>的一半，开学前以书面确认。`, btn: "为贵中心的团队领取五折", names: ["课间咖啡", "夜宵面包房", "操场单车", "旧书新读", "论文奶茶", "北门小面", "宿舍唱片", "白大褂洗衣", "公共维修铺", "钟楼贝果", "开学沙拉", "后台古着", "自习室零食", "随堂爆米花"], teams: "本学期的团队数", say: "12 支团队，以及每支团队需要的每一份表格。",
+    ct: { eye: "致创业中心", h: "{n} 支团队路演。", h2: "{n} 支团队开张。", p: `把团队交给我们。每支团队都能免费拿到方案，表格由 Odelia 填好，提交前必有人点头。由 Odelia 提交的，每支团队只付<a href="/pricing">我们公开价</a>的一半，开学前以书面确认。`, btn: "为贵中心的团队领取五折", names: ["课间咖啡", "夜宵面包房", "操场单车", "旧书新读", "论文奶茶", "北门小面", "宿舍唱片", "白大褂洗衣", "公共维修铺", "钟楼贝果", "开学沙拉", "后台古着", "自习室零食", "随堂爆米花"], teams: "本学期的团队数", say: "12 支团队，以及每支团队需要的每一份表格。",
       items: [["tag", "每支团队都是半价", "减的是我们自己的服务费，开学前以书面确认，适用于贵中心送来的每一支团队。"], ["mic", "每学期一次讲解", "我们带着团队，用他们自己的点子，看清所在城市会要求什么。"], ["headset", "有人回信", "团队的问题通过邮件发给我们的同事，用中文或英文答复。"], ["map", "可以上交的方案", "每一项申报、对应机构和费用，旁边就是官方网页，方便您评分。"]] },
     as: { h: "周一就能布置的作业。", h2: "任何课程都可免费使用。", p: "每支团队选一个点子和一座城市，弄清真正开业需要什么。复制到课程页面即可。", btn: "复制作业", t: "你的点子，能合法开业吗？",
       li: ["打开 placetta.com/universities，选择团队的点子和想开业的城市。", "数一数有多少项申报，分别属于几个机构，哪一项最先办？", "打开其中两个机构的官方网页。申请之前，手上需要准备好什么？", "把固定的费用加起来。哪些费用取决于场地或销售额？", "写一段话：周一你会先做什么？什么可能会拦住你？"] },
@@ -107,15 +107,15 @@ ${place({ kind: "campus", pic: "campus-coffee", w: 1320, h: 1100, alt: g.art, na
 <div class="gv-ctas"><a class="gv-btn" href="${g.guide}" data-rs-all>${g.all}</a><button type="button" class="gv-btn gv-ghost" data-rs-save>${g.save}</button><button type="button" class="gv-btn gv-ghost" data-rs-link>${g.link}</button></div>
 </div>
 </div></section>
-<section class="gv-sec pl" id="${id("centers")}"><div class="gv-w">
-<div class="ct"><div class="ct-in">
-<div><h2>${c.h} <span class="m">${c.h2}</span></h2><p class="ct-p">${c.p}</p><div class="gv-ctas"><a class="gv-btn" href="#${id("ask")}" data-role="center">${c.btn}</a></div></div>
-<div><label><span>${c.teams}</span><output data-ct-n>12</output><input class="pl-range" type="range" min="1" max="40" step="1" value="12" data-ct style="--p:28.2%"></label>
+<section class="pr-hero dd" id="${id("centers")}"><div class="gv-w pr-in">
+<div class="dd-tx"><p class="gv-eye">${c.eye}</p><h2>${[c.h, c.h2].map((x, i) => `<span${i ? ' class="m"' : ""}>${x.replace("{n}", "<b data-ct-n>12</b>")}</span>`).join(" ")}</h2><p class="ct-p">${c.p}</p></div>
+<div class="pr-stage"><canvas data-ct-city aria-hidden="true"></canvas></div>
+<div class="dd-n"><label><span>${c.teams}</span><input class="pr-r" type="range" min="1" max="40" step="1" value="12" data-ct style="--p:28.2%"></label>
 <p class="ct-say" data-ct-say aria-live="polite">${c.say}</p>
-<div class="ct-teams" aria-hidden="true">${c.names.map((n, i) => `<b${i < 12 ? "" : ' class="off"'}>${n}</b>`).join("")}<span data-ct-more></span></div></div>
-</div></div>
-<div class="ct-fo">${things(c.items)}</div>
+<p class="ct-teams" aria-hidden="true" hidden>${c.names.map(n => `<b>${n}</b>`).join("")}</p>
+<div class="gv-ctas"><a class="gv-btn" href="#${id("ask")}" data-role="center">${c.btn}</a></div></div>
 </div></section>
+<div class="gv-w ct-fo">${things(c.items)}</div>
 <section class="gv-sec pl" id="${id("class")}"><div class="gv-w as">
 <div><h2>${g.as.h} <span class="m">${g.as.h2}</span></h2><p class="as-p">${g.as.p}</p><div class="gv-ctas"><button type="button" class="gv-btn" data-as>${g.as.btn}</button></div></div>
 <div class="as-s" data-as-t><h3>${g.as.t}</h3><ol>${g.as.li.map(x => `<li><span>${x}</span></li>`).join("")}</ol></div>

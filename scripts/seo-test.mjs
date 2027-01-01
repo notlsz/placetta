@@ -1085,7 +1085,7 @@ group("a page about one filing offers that filing, at the published price", () =
 
 group("the build stays under the host's 20,000 files", () => {
   const files = (d) => readdirSync(d, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
-  const n = files("site"), beside = files("public") + files("opening-orders") + files("pull-list"), all = n + beside + 450;
+  const n = files("site"), beside = files("public") + files("opening-orders") + files("pull-list") + files("demo/site"), all = n + beside + 383;   // counted: a build was 19,886 files on 2026-12-31, 19,209 of them from site/ and 294 from the folders beside it. It said 450, with the pull list's 72 counted twice. The tighter line, room for the version a push replaces, is npm run test:host's
   check(`site/ holds ${n} files and the folders beside it ${beside}; with what the build makes about ${all} of 20,000`, all <= 19950, String(all));
 });
 
@@ -1132,7 +1132,9 @@ group("the first screen's doors say what their pages sell", () => {
   check(`the visa door's "from" price is the least any trip costs ($${least})`, word("dr.visap", 0) === `From $${least}` && word("dr.visap", 1) === `${least} 美元起`, word("dr.visap", 0));
   for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
     const h = read(f), hero = h.slice(h.indexOf('<section class="sg" id="top">'), h.indexOf("</section>", h.indexOf('<section class="sg" id="top">')));
-    check(`${f}: a visa and the FDA, each a link to its own page before any script runs`, /id="drVisa" href="\/visas"/.test(hero) && /id="drFda" href="\/(zh\/|zh-hant\/)?fda-renewal"/.test(hero));
+    // the file names what can be ordered now: the renewal until its last order, the registration from then on (docs/LESSONS.md, 2026-12-31)
+    const shut = Date.now() >= Date.parse(FDA.ordersUntil), says = shut ? ["fda-registration", "dr.reg", "dr.regp"] : ["fda-renewal", "dr.fda", "dr.fdue"], door = (hero.match(/<a class="sg-fd" id="drFda"[\s\S]*?<\/a>/) || [""])[0];
+    check(`${f}: a visa and the FDA, each a link to its own page before any script runs, and the FDA's to what can be ordered today`, /id="drVisa" href="\/visas"/.test(hero) && new RegExp(`id="drFda" href="/(zh/|zh-hant/)?${says[0]}"`).test(door) && says.slice(1).every(k => door.includes(`data-i18n="${k}"`)), door);
     check(`${f}: the FDA's door closes when its page does`, h.includes(`data-deadline="${FDA.deadline}"`) && h.includes(`data-until="${FDA.ordersUntil}"`));
   }
   check(`the FDA's door says its page's price ($${FDA.usd}), and the registration's after it ($${REG.usd})`, ["dr.fdue", "dr.days", "dr.day", "dr.last"].every(k => word(k, 0).startsWith(`$${FDA.usd}, `) && word(k, 1).startsWith(`${FDA.usd} 美元，`)) && word("dr.regp", 0) === `$${REG.usd}` && word("dr.regp", 1) === `${REG.usd} 美元`);
