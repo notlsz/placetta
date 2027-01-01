@@ -26,8 +26,12 @@ _like_github() {
   done; fi
   # the fonts: what `playwright install --with-deps` adds on GitHub, and what is on its machine before that
   if [ ! -f "$at/fonts.conf" ]; then
-    (cd "$at/deb" && apt-get download fonts-ipafont-gothic fonts-freefont-ttf fonts-tlwg-loma-otf fonts-unifont fonts-wqy-zenhei fonts-liberation fonts-noto-color-emoji \
-      fonts-dejavu-core fonts-dejavu-mono fonts-droid-fallback fonts-lato fonts-urw-base35) > "$at/fonts.log" 2>&1 || { echo "like-github: Ubuntu's fonts can't be had here ($at/fonts.log)" >&2; return 1; }
+    # a machine whose list of packages is older than Ubuntu's shelves asks for a version that is gone ("Can't find a source to
+    # download version"): on 2027-01-01 that was read as "no fonts here" and two walks ran on this machine's. The list is
+    # read again once, where this user may, before giving up
+    f="fonts-ipafont-gothic fonts-freefont-ttf fonts-tlwg-loma-otf fonts-unifont fonts-wqy-zenhei fonts-liberation fonts-noto-color-emoji fonts-dejavu-core fonts-dejavu-mono fonts-droid-fallback fonts-lato fonts-urw-base35"
+    (cd "$at/deb" && apt-get download $f) > "$at/fonts.log" 2>&1 || { apt-get update >> "$at/fonts.log" 2>&1 && (cd "$at/deb" && apt-get download $f) >> "$at/fonts.log" 2>&1; } \
+      || { echo "like-github: Ubuntu's fonts can't be had here ($at/fonts.log)" >&2; return 1; }
     for f in "$at"/deb/*.deb; do dpkg -x "$f" "$at/fonts" 2> /dev/null; done
     conf=$at/conf.d; mkdir -p "$conf"
     # how a letter is drawn and which font answers for which: fontconfig's own rules, then these packages', and none of this machine's
