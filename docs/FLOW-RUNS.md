@@ -109,6 +109,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   make four": 1). Alone, on GitHub's Chromium and fonts, each passed whole minutes later (167 of 167, 82 of 82), and
   114 of 116 suites passed beside them. Both read a moving picture at a moment counted in real time; have each wait
   for the page to have played, as e9810b2 did for another, or give them a turn of their own in `scripts/ci-local.mjs`.
+  `test:ask-page` waits for the landing itself since the 16:48 run that day (and `test:ask-city` for its picture);
+  `test:evening` is still to do.
 - The processor test in CI (2026-12-24): "Processor time of a job" warns and doesn't hold a deploy (`continue-on-error`,
   .github/workflows/ci.yml), because its first yardstick was wrong on GitHub's machines. Read three of its runs there ("the
   yardstick ... ms"): when every job ends done on each, take the `continue-on-error` line out, in a push that has other work.
@@ -492,6 +494,25 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2027-01-01, the fixing task (16:48 UTC): CI on main had been red on every finished run for twelve hours, on two of
+  /ask's walks and not on the page, and both are mended. `test:ask-page` read the score six seconds after a question;
+  since /ask flies to a city, a question asked from one city of another lands later than that on GitHub's machine
+  (e9810b2, 7cae6f3) and one run in five here. `test:ask-city` gave a picture of the city 30 seconds, and GitHub's
+  machine took longer two runs in three (8c18c9c's first try, 5f8c835). Each waits for the thing itself now, and "the
+  same one again isn't counted twice" is read once the repeated question's light has landed: before, it was read too
+  soon to catch one (lesson and row; 82 of 82 and 46 of 46 on GitHub's Chromium and fonts, and the score checks five
+  runs of five). The two earlier runs left these to the session that made the page; a red main a run can reproduce is
+  the run's to mend. The watch: no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and
+  its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met); three schedules late (the hourly watch
+  7.3 hours, the log export 7.4, the heartbeat 2.3), so the watch's two checks ran here. The walk held on main:
+  types, sectors, agent (5,071), lessons (779 properties, once the guides were built), home, smart, edges, invariants
+  (26,165 cases), jurisdictions, leak, the build, 1,151 deno tests. The re-read: 2,672 proofs, 2,481 found today with
+  curl, 60 by WebFetch, 11 in a browser on their listed days, 120 not readable today, none not found and no page
+  saying its service has stopped; the four that answer a not-found page are the four under Open work (Hong Kong's two
+  EAA pages, `ms-mdes-ui`, `major:cn-trademark`); 33 sentences read by hand have 15 days or more left (`cbp-5106`
+  and `fre-business-tax` first). Gold cases: 236, 226 with curl, 9 by WebFetch, 1 not readable today. No widening: the
+  08:48 run made today's. `flow-fix/in-hand` held nothing of another run's when this one began, and held this run's
+  commit from the moment it was made.
 - 2027-01-01, the fixing task (12:48 UTC): this run made the 08:48 run's three changes a second time, and the two runs
   now have a way to see each other. The 08:48 run was still at its checks when this one began and pushed two hours
   later (937e6f7, 14:54 UTC); nothing on GitHub showed its work, so this run read the library again, found the same
