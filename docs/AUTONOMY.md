@@ -456,9 +456,10 @@ item in a row on one axis, one focus per screen).
     (src/storeDocs.ts docStores: a word only that store's name has, or a place, a borough included, only its address is
     in), puts its seats on that store; a name that fits two stores or none, or says another store than the plan's
     application, address or job, still asks whose (src/plan/seatsDoc.ts). Remainder: item 159.)
-121. The plan's other counts on the same store: a floor plan states hand sinks and floor area beside the seats, and
-    with several stores they stay business facts that fill no store's form. Carry "Floor area" through docSeats' rule
-    onto the store's square footage (areaSet, src/plan/areaLines.ts, item 119), and hand sinks onto the store's health forms' sink line.
+121. (Done 2027-01-01 01:00 UTC: a floor plan's "Floor area" with several stores goes on the store its seats would go on,
+    by the one rule (src/plan/seatsDoc.ts docWhose, docArea), as its square footage (areaSet, with the plan's words in the
+    trail), so that store's open size lines take it; a size already on file that differs is put to the person, and a
+    plan that names no store asks whose. Remainder: hand sinks, item 160.)
 122. A plan's count the owner already answered: docSeats "differs" puts both counts to the person each time the plan is
     read again. Keep the owner's answer for that document (as item 110 keeps a kept line), so a re-read asks nothing.
 123. The first store's words the same way: "120-seat restaurant" puts the permit in the first plan too, and a Seats
@@ -738,9 +739,29 @@ item in a row on one axis, one focus per screen).
     St") out of its keys, so "pell-st-floor-plan.pdf" names no store even when only one store is on Pell St, and a
     Manhattan store written "New York, NY" shares every place name with a Queens store. Read a street name (not its
     number) only one store's address has as that store's key, never "main", "first" or "broadway" when two stores share it.
+160. A plan's hand sinks on its store's forms: a floor plan states hand sinks beside the seats and floor area, and they stay
+    a business fact that fills no form. Keep a count on the store (as Store.seats and Store.sqft are) only for lines that
+    ask the number of hand sinks alone, put through docWhose and countCarry, never a line asking for sinks of all kinds.
+161. A plan read with one store: docArea says nothing with one store (as docSeats, whose Seats fact counts for it), so a
+    one-store plan's floor area is left to remember as a business fact and never reaches Store.sqft or the store's page.
+    Check which size lines a "Floor area" fact fills today, and put a one-store plan's size on Store.sqft if it fills none.
+162. A plan that differs asks once: docArea "differs", like docSeats, asks each time the plan is read again (item 122
+    for seats); keep the owner's answer for that document for both counts.
 
 ## Log
 
+- 2027-01-01 01:00 UTC (Dec 31 8 pm, Eastern), autonomy builder: a floor plan's floor area goes on the store it is for
+  (item 121; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88,
+  99 and 104 still wait). Before, with several stores, "Floor area: 1,800 sq ft" on the Pell St plan stayed a business
+  fact that is nobody's, so the store's health and building forms left their size line empty and the owner read the
+  size off the plan and typed it on the store's page (1 size typed, then 1 line on each open form filled from it). Now
+  review_documents puts it on the store by the one rule that places the plan's seats (docWhose: the application it was
+  uploaded to, its printed address, one store's name in its file name, the store's own job), as Store.sqft through
+  areaSet with the plan's words in the trail, and that store's open size lines take it (0 typed). Square metres, an
+  "about", a range, two sizes, the patio's or the lot's say nothing; a size on file that differs, the copy's included,
+  is put to the person, never overwritten; a plan that names no store asks whose, in the same question as its seats.
+  16 new checks in test:plan and 1 in test:agent (fails without it). No screen changed. Score 9.5: as EliseAI and Sierra
+  keep one record per property and read every document into it; hand sinks are item 160.
 - 2026-12-31 21:00 UTC (Dec 31 4 pm, Eastern), autonomy builder: a floor plan's file name says whose seats it holds
   (item 120; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88,
   99 and 104 still wait). Before, "astoria-floor-plan.pdf" uploaded to Documents with no application and no address

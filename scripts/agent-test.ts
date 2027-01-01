@@ -4392,6 +4392,22 @@ async function seatsArrive() {
   ok(!!whose && whose.store === null && /which store/.test(String(whose.ask)) && !pr.w.stores!.some(s => s.seats === 120) && !prv.reviewed.some(d => ((d.business_facts ?? []) as { label: string }[]).some(f => f.label === "Seats")),
     "a plan that names no store: the count lands nowhere, she asks whose, and neither plan's seats is left to save as a business fact", whose);
   ok(pr.w.audit.some(a => a.action.en === "Set how many it holds" && a.actor === "agent" && /from pell-plan\.txt: "Dining room seating: 90"/.test(a.detail?.en ?? "")), "the audit trail says the count came from the plan, with its words");
+  // its floor area goes on the same store (item 121): the store's square footage and its size line, never the other's
+  {
+    const sq = (id: string) => app(id, "draft", { name: same("Food service establishment permit"), official: "x", fields: [{ id: "sq", label: same("Square footage"), value: "" }] });
+    const aw = { ...formed, apps: [...formed.apps, sq("nyq"), sq("sfq")], stores: formed.stores!.map(s => ({ ...s, apps: [...(s.apps ?? []), s.id === "ny" ? "nyq" : "sfq"] })), docs: [planDoc("p1", "pell-plan.txt", "nyh"), planDoc("p2", "other-plan.txt")] };
+    const ar = await agent({ ws: aw, files: new Map([["pell-plan.txt", fileOf("pell-plan.txt", planText + ". Floor area: 1,800 sq ft")], ["other-plan.txt", fileOf("other-plan.txt", "FLOOR PLAN. Floor area: 2,400 sq ft")]]), prompt: "Read the floor plans.",
+      json: p => /pell-plan/.test(p) ? { document_type: "Floor plan", facts: [{ label: "Floor area", value: "1,800 sq ft", quote: "Floor area: 1,800 sq ft" }, { label: "Address", value: "9 Pell St, New York, NY", quote: "9 Pell St, New York, NY" }], quotes: {} }
+        : { document_type: "Floor plan", facts: [{ label: "Floor area", value: "2,400 sq ft", quote: "Floor area: 2,400 sq ft" }], quotes: {} },
+      script: [() => ask(["review_documents", {}]), () => say("The Pell St plan's 1,800 square feet are on the New York store; which store is the other plan for?")] });
+    const av = callNamed(ar, "review_documents")[0].parsed as { square_feet_on_stores?: Record<string, unknown>[]; reviewed: { name: string; business_facts?: unknown[] }[] };
+    const arNy = ar.w.stores!.find(s => s.id === "ny")!, put = av?.square_feet_on_stores?.find(s => s.document === "pell-plan.txt"), none = av?.square_feet_on_stores?.find(s => s.document === "other-plan.txt");
+    ok(arNy.sqft === 1800 && !ar.w.stores!.find(s => s.id === "sf")!.sqft && ar.w.apps.find(a => a.id === "nyq")!.fields[0].value === "1800" && ar.w.apps.find(a => a.id === "sfq")!.fields[0].value === ""
+      && (put?.square_feet_on_forms as string[] | undefined)?.length === 1 && !!none && none.store === null && /which store/.test(String(none.ask)) && !ar.w.stores!.some(s => s.sqft === 2400)
+      && !av.reviewed.some(d => ((d.business_facts ?? []) as { label: string }[]).some(f => f.label === "Floor area"))
+      && ar.w.audit.some(a => a.action.en === "Set the square footage" && a.actor === "agent" && /from pell-plan\.txt: "Floor area: 1,800 sq ft"/.test(a.detail?.en ?? "")),
+      "a floor plan's floor area: 1,800 sq ft on the New York store and its size line, the plan that names no store asks whose, none left to save as a business fact, and the trail quotes the plan", { out: av?.square_feet_on_stores, sqft: arNy.sqft });
+  }
   // seats put on file outside a run (Context, a confirmed change card): the next run adds the permit before Odelia reads
   const later = await agent({ ws: { ...one, facts: [...one.facts, { id: "f-seats", group: "operations", label: same("Seats"), value: same("80"), source: same("You told me") }] }, prompt: "What's next?", script: [() => say("Next is the business registration.")] });
   ok(later.w.apps.some(a => a.official === "sf-fire-assembly") && /Added to the plan by itself/.test(String(later.bodies[0].system)), "seats already on file at the start of a run: added, and Odelia is told to say so");

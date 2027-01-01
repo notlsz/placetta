@@ -12,11 +12,16 @@
 // with (src/storeDocs.ts docStores: a word only that store's name has, or a place only its address is in, a borough
 // included); a name that fits two stores or none says nobody's, and a name that says another store than the plan's
 // application, address or job leaves it whose, as two stores named always did.
+// A plan's floor area goes the same way (item 121, 2026-12-31): "Floor area: 1,200 sq ft" on the Astoria plan is the
+// Astoria store's square footage (Store.sqft, src/plan/areaLines.ts areaSet), so its health and building forms' size
+// lines take it, by the one rule that decides whose the plan's seats are; a size the store already holds that differs
+// is put to the person, never overwritten.
 // Pure: the caller applies the count (seatsNow in src/live.ts) and says what changed.
 import type { Doc, Store, Workspace } from "../model";
 import { addressFact } from "../storeContact";
 import { docStores } from "../storeDocs";
 import { seatsFact } from "./seats";
+import { areaLine, areaOnFile, sqftTyped } from "./areaLines";
 
 const SEATS_LABEL = /^(number of )?seats$/i;
 const ADDRESS_LABEL = /\baddress\b|\bpremises\b|\bstorefront\b|地址/i;
@@ -29,15 +34,12 @@ export type DocSeats =
   | { kind: "differs"; store: Store; n: number; had: number; quote: string } // the store holds another: the person decides
   | { kind: "whose"; n: number; quote: string };                             // the plan doesn't say which store
 
-/** Whose seats a document's Seats fact is, by what the document itself says (its application, its printed address). */
-export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app"> & Partial<Pick<Doc, "tag">>, facts: DocFact[], jobStore?: string): DocSeats {
+/** Which store a document is for, by what it says itself: its application's store, the store whose address is printed
+ *  on it, one store's alone in its file name or label, or, in a store's own job, that store when it names no other.
+ *  `whose` when it names two, an address that is no store's, or another store than the job's. */
+type Whose = { id?: string; by: "application" | "address" | "name" | "job" };
+function docWhose(w: Workspace, doc: Pick<Doc, "name" | "app"> & Partial<Pick<Doc, "tag">>, facts: DocFact[], jobStore?: string): Whose | "whose" {
   const stores = w.stores ?? [];
-  if (stores.length <= 1) return { kind: "none" };
-  const said = facts.filter(f => SEATS_LABEL.test(f.label.trim()));
-  if (said.length !== 1) return { kind: "none" };
-  const n = seatsFact([{ label: { en: "Seats" }, value: { en: said[0].value } }], 1);
-  if (n === undefined) return { kind: "none" };
-  const quote = said[0].quote;
   const named = new Set<string>();
   // the application the plan was uploaded to
   if (doc.app) for (const s of stores) if ((s.apps ?? []).includes(doc.app)) named.add(s.id);
@@ -53,12 +55,46 @@ export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app"> & Partial<
   const byName = docStores(w, [{ id: "plan", name: doc.name, kind: "pdf", size: 0, by: "you", at: "", tag: doc.tag ?? { en: "", zh: "" } }]).get("plan");
   if (byName) named.add(byName);
   const fromApp = !!doc.app && stores.some(s => named.has(s.id) && (s.apps ?? []).includes(doc.app!));
-  const by: "application" | "address" | "name" | "job" = fromApp ? "application" : byAddress ? "address" : named.size ? "name" : "job";
-  if (elsewhere || named.size > 1 || (jobStore && named.size === 1 && !named.has(jobStore))) return { kind: "whose", n, quote };
-  const id = named.size === 1 ? [...named][0] : jobStore;
-  const store = id ? stores.find(s => s.id === id) : undefined;
+  const by: Whose["by"] = fromApp ? "application" : byAddress ? "address" : named.size ? "name" : "job";
+  if (elsewhere || named.size > 1 || (jobStore && named.size === 1 && !named.has(jobStore))) return "whose";
+  return { id: named.size === 1 ? [...named][0] : jobStore, by };
+}
+
+/** One count a document states (its seats, its floor area), put on the store it names, by docWhose. */
+function docCount(w: Workspace, doc: Pick<Doc, "name" | "app"> & Partial<Pick<Doc, "tag">>, facts: DocFact[], jobStore: string | undefined,
+  label: (l: string) => boolean, read: (v: string) => number | undefined, held: (s: Store) => number | undefined): DocSeats {
+  const stores = w.stores ?? [];
+  if (stores.length <= 1) return { kind: "none" };
+  const said = facts.filter(f => label(f.label.trim()));
+  if (said.length !== 1) return { kind: "none" };
+  const n = read(said[0].value);
+  if (n === undefined) return { kind: "none" };
+  const quote = said[0].quote;
+  const who = docWhose(w, doc, facts, jobStore);
+  if (who === "whose") return { kind: "whose", n, quote };
+  const store = who.id ? stores.find(s => s.id === who.id) : undefined;
   if (!store) return { kind: "whose", n, quote };
-  if (store.seats === n) return { kind: "same", store, n, quote };
-  if (typeof store.seats === "number" && store.seats > 0) return { kind: "differs", store, n, had: store.seats, quote };
-  return { kind: "store", store, n, quote, by };
+  const had = held(store);
+  if (had === n) return { kind: "same", store, n, quote };
+  if (typeof had === "number" && had > 0) return { kind: "differs", store, n, had, quote };
+  return { kind: "store", store, n, quote, by: who.by };
+}
+
+/** Whose seats a document's Seats fact is, by what the document itself says (its application, its printed address). */
+export function docSeats(w: Workspace, doc: Pick<Doc, "name" | "app"> & Partial<Pick<Doc, "tag">>, facts: DocFact[], jobStore?: string): DocSeats {
+  return docCount(w, doc, facts, jobStore, l => SEATS_LABEL.test(l), v => seatsFact([{ label: { en: "Seats" }, value: { en: v } }], 1), s => s.seats);
+}
+
+/** A fact that is the size inside ("Floor area", "Square footage", "Gross floor area"), never the patio's, the lot's or
+ *  a line that holds more than the size (areaLine's rule, read on the fact's label). */
+export const areaFact = (label: string) => areaLine({ id: "", label: { en: label, zh: label } });
+
+/** The size as a plan writes it ("1,200 sq ft", "1,200 square feet", "1200 SF", "1,200 ft²"): whole square feet, or
+ *  nothing (square metres, a range, "about", two numbers). */
+export const areaRead = (v: string): number | undefined =>
+  sqftTyped(v.normalize("NFKC").trim().replace(/\.$/, "").replace(/\s*(square foot|sq\.? ?feet|ft\.? ?²|ft2|sq\.? ?ft\.?|s\.f\.)$/i, ""));
+
+/** Whose floor area a document's size fact is (docs/AUTONOMY.md item 121): the same store its seats would go on. */
+export function docArea(w: Workspace, doc: Pick<Doc, "name" | "app"> & Partial<Pick<Doc, "tag">>, facts: DocFact[], jobStore?: string): DocSeats {
+  return docCount(w, doc, facts, jobStore, areaFact, areaRead, areaOnFile);
 }

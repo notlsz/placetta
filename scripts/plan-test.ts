@@ -453,7 +453,7 @@ import { firstWorkspace } from "../src/plan/start";
 import { seatsCarried, seatsCarry } from "../src/plan/seatsLines";
 import { areaCarried, areaCarry, areaOnFile, areaSet, sqftTyped } from "../src/plan/areaLines";
 import { seatsApplied, seatsSet, seatsSteps } from "../src/plan/seatsStep";
-import { docSeats } from "../src/plan/seatsDoc";
+import { areaFact, areaRead, docArea, docSeats } from "../src/plan/seatsDoc";
 {
   const T = "2026-12-14";
   const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state}`, now: new Date("2026-12-14T12:00:00Z") }).state;
@@ -583,6 +583,31 @@ import { docSeats } from "../src/plan/seatsDoc";
   eq((r => r.kind === "store" && r.store.id)(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64"), "as")), "as", "in Astoria's own job its plan is Astoria's");
   eq(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64", [{ label: "Address", value: "9 Pell St, New York, NY" }])).kind, "whose", "the name says Astoria and the printed address Pell St: nobody's");
   eq((r => r.kind === "store" && r.by)(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64", [{ label: "Address", value: "31-10 Steinway St, Astoria, NY 11103" }]))), "address", "name and address agree: the address is the reason given");
+  // A plan's floor area goes on the same store (docs/AUTONOMY.md item 121): the store's square footage, its forms' size lines
+  const fl = (v: string, more: { label: string; value: string }[] = []) => [{ label: "Floor area", value: v, quote: `Floor area: ${v}` }, ...more.map(m => ({ ...m, quote: m.value }))];
+  const fa = docArea(three, { name: "astoria-floor-plan.pdf" }, fl("1,200 sq ft"));
+  eq([fa.kind, fa.kind === "store" && fa.store.id, fa.kind === "store" && fa.n, fa.kind === "store" && fa.by], ["store", "as", 1200, "name"], "astoria-floor-plan.pdf's 1,200 sq ft: the Astoria store's, by its name, as its seats are");
+  const fap = docArea(byApp, { name: "plan.pdf", app: "nyh" }, fl("1,800 square feet"));
+  eq([fap.kind, fap.kind === "store" && fap.store.id, fap.kind === "store" && fap.by], ["store", "ny", "application"], "a plan uploaded to the New York store's permit: its floor area is that store's");
+  eq((r => r.kind === "store" && r.store.id)(docArea(two, { name: "plan.pdf" }, fl("950 SF", [{ label: "Address", value: "9 Pell St, New York, NY" }]))), "ny", "the printed address names the store");
+  const sizedAs = { ...three, stores: three.stores.map(s => (s.id === "as" ? { ...s, apps: ["nyh"] } : s)), apps: [...three.apps, health("draft", [F("sq", "Square footage"), F("pat", "Square footage of the outdoor patio")])] };
+  const fr = docArea(sizedAs, { name: "plan.pdf", app: "nyh" }, fl("1,200 sq ft"));
+  const put = fr.kind === "store" ? areaSet(sizedAs, fr.store.id, fr.n, "agent", B('from plan.pdf: "Floor area: 1,200 sq ft"', "x")) : undefined;
+  eq([fr.kind === "store" && fr.store.id, put?.ws.stores!.find(s => s.id === "as")!.sqft, put?.ws.apps.find(a => a.id === "nyh")!.fields.map(f => f.value), put?.ws.audit[0].detail?.en],
+    ["as", 1200, ["1200", ""], '1,200 sq ft, from plan.pdf: "Floor area: 1,200 sq ft"'], "put on Astoria: its health permit's size line takes it, the patio's doesn't, and the trail says which plan said it");
+  eq(docArea(three, { name: "floor-plan-v2.pdf" }, fl("1,200 sq ft")).kind, "whose", "a plan that names no store: nobody's size, she asks whose");
+  eq(docArea(three, { name: "astoria-floor-plan.pdf" }, fl("1,200 sq ft"), "ny").kind, "whose", "in another store's job, a plan named for Astoria is never put on it");
+  eq(docArea(three, { name: "astoria-floor-plan.pdf" }, fl("1,200 sq ft", [{ label: "Address", value: "77 Elm St, Boston, MA 02110" }])).kind, "whose", "an address that is no store's: never put on a store");
+  eq(docArea({ ...three, stores: three.stores.map(s => (s.id === "as" ? { ...s, sqft: 1200 } : s)) }, { name: "astoria-floor-plan.pdf" }, fl("1,200 sq ft")).kind, "same", "the same size already on the store: nothing changes");
+  const fd = docArea({ ...three, stores: three.stores.map(s => (s.id === "as" ? { ...s, sqft: 1100 } : s)) }, { name: "astoria-floor-plan.pdf" }, fl("1,200 sq ft"));
+  eq([fd.kind, fd.kind === "differs" && fd.had], ["differs", 1100], "a size the owner set is never overwritten by a document: both go to the person");
+  const fdc = docArea({ ...three, stores: three.stores.map(s => (s.id === "as" ? { ...s, replica: { source: "sf", at: T, reused: [], sqft: "1,000" } } : s)) }, { name: "astoria-floor-plan.pdf" }, fl("1,200 sq ft"));
+  eq([fdc.kind, fdc.kind === "differs" && fdc.had], ["differs", 1000], "a copied store's size from the batched form counts as on file too");
+  eq([docArea(sf, { name: "astoria-floor-plan.pdf" }, fl("1,200 sq ft")).kind, docArea(three, { name: "astoria-floor-plan.pdf" }, fl("111 m²")).kind, docArea(three, { name: "astoria-floor-plan.pdf" }, fl("about 1,200 sq ft")).kind,
+    docArea(three, { name: "astoria-floor-plan.pdf" }, [...fl("1,200 sq ft"), { label: "Gross floor area", value: "1,400 sq ft", quote: "x" }]).kind, docArea(three, { name: "astoria-floor-plan.pdf" }, [{ label: "Patio area", value: "300 sq ft", quote: "x" }]).kind, docArea(three, { name: "astoria-floor-plan.pdf" }, plan("64")).kind],
+    ["none", "none", "none", "none", "none", "none"], "one store, square metres, an 'about', two sizes in one plan, the patio's, or no size: nothing here");
+  eq([areaRead("1,200 sq ft"), areaRead("1,200 sq. ft."), areaRead("1200 square feet"), areaRead("1,200 ft²"), areaRead("1200 SF"), areaRead("1,200-1,400 sq ft")], [1200, 1200, 1200, 1200, 1200, undefined], "sizes as plans write them");
+  eq([areaFact("Floor area"), areaFact("Square footage"), areaFact("Gross floor area"), areaFact("Outdoor patio area"), areaFact("Seats"), areaFact("Lot area (square feet)")], [true, true, true, false, false, false], "which facts are the size inside");
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.

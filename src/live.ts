@@ -174,7 +174,7 @@ const stateSaid = (where: string) => usPlace(where.split(";")[0]).state ?? (plac
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
 import { seatsApplied, storeSeats, wordsUndone, type SeatsRemoved } from "./plan/seatsStep";
-import { docSeats } from "./plan/seatsDoc";
+import { areaFact, docArea, docSeats } from "./plan/seatsDoc";
 import { seatsCarried, seatsCarry, type SeatsLine } from "./plan/seatsLines";
 import { areaCarried, areaCarry, areaSet, sqftTyped } from "./plan/areaLines";
 import { showsApplied } from "./plan/showsStep";
@@ -3277,6 +3277,27 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const seated = seatsNow(st.id, was);
           seatsDocs.push({ document: name, store: st.name.en, store_id: st.id, seats: r.n, quote: r.quote, because: r.by === "application" ? "it was uploaded to that store's application" : r.by === "address" ? "the address printed on it is that store's" : r.by === "name" ? "its file name names that store and no other" : "this is that store's job", ...seated });
         }
+        // its floor area on the same store, by the same rule (item 121): the store's square footage, and its forms' size lines
+        const areaDocs: Record<string, unknown>[] = [];
+        for (const [name, o] of rows) {
+          const d = picked.find(p => p.name === name);
+          if (!d || !o?.business_facts?.length) continue;
+          const r = docArea(get(), d, o.business_facts, x.child?.store);
+          if (r.kind === "none") continue;
+          o.business_facts = o.business_facts.filter(f => !areaFact(f.label.trim()));
+          if (!o.business_facts.length) delete o.business_facts;
+          if (r.kind === "whose") { areaDocs.push({ document: name, square_feet: r.n, quote: r.quote, store: null, ask: "This plan doesn't say which store it is for. Ask which store in the same one question as its seats, if those wait too, then call update_store with that store_id and square_feet." }); continue; }
+          if (r.kind === "same") { areaDocs.push({ document: name, store: r.store.name.en, square_feet: r.n, quote: r.quote, already_on_file: true }); continue; }
+          if (r.kind === "differs") { areaDocs.push({ document: name, store: r.store.name.en, square_feet_on_file: r.had, document_says: r.n, quote: r.quote, unchanged: true, ask: `Tell the person ${r.store.name.en} has ${r.had} square feet on file and ${name} says ${r.n} ("${r.quote}"). Change it with update_store square_feet only if they say so.` }); continue; }
+          const st = r.store, from = L(`from ${name}: "${r.quote}"`, `来自 ${name}：“${r.quote}”`);
+          const now = get(), set = areaSet(now, st.id, r.n, "agent", from);
+          if (!set.ok) continue;
+          apply(w => areaSet(w, st.id, r.n, "agent", from).ws);
+          for (const l of set.lines) made.apps.add(l.application);
+          const said = areaCarried(set.lines);
+          areaDocs.push({ document: name, store: st.name.en, store_id: st.id, square_feet: r.n, quote: r.quote, because: r.by === "application" ? "it was uploaded to that store's application" : r.by === "address" ? "the address printed on it is that store's" : r.by === "name" ? "its file name names that store and no other" : "this is that store's job",
+            ...(set.lines.length ? { square_feet_on_forms: [...new Set(set.lines.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}) });
+        }
         apply(audit("agent", B("Reviewed documents", "审阅文件"), same(`${rows.length}`), same(rows.map(r => r[0]).join(", "))));
         made.table = {
           title: B("Your documents", "您的文件"),
@@ -3289,6 +3310,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const stated = rows.some(([, o]) => o?.business_facts?.length);
         return { reviewed: rows.map(([name, o]) => ({ name, ...(o ?? { unreadable: true }) })), renewal_reminders_added: rows.filter(([, o]) => dated(o?.expires)).length,
           ...(stated ? { do_next: "business_facts is what each document states about the business, with the words it came from. Save each one that differs from the workspace's facts with remember (its label, its value), and tell the person each change with its quote. Leave alone what the workspace already has." } : {}),
+          ...(areaDocs.length ? { square_feet_on_stores: areaDocs, square_feet_note: "A plan's floor area is on the store it names (square_feet_on_stores), the same store as its seats: say it in the same sentence as the seats, with the plan's words. Never save it with remember." } : {}),
           ...(seatsDocs.length ? { seats_on_stores: seatsDocs, seats_note: "A plan's seats are on the store it names (seats_on_stores): tell the person in one sentence which store took which count, with the plan's words. Never save them with remember." } : {}),
           ...(found.length ? { instructions_found: found, note: FLAG_NOTE } : {}) };
       },

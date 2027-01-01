@@ -42,7 +42,7 @@ export function areaCarry(w: Workspace, storeId: string, old?: number, only?: Se
 /** The owner's (or Odelia's, from what they said) square footage for one store: saved on that store alone, a line in the
  *  audit trail, and on its open forms the same moment. undefined clears it; anything but a whole number from 1 to
  *  9,999,999 changes nothing (ok: false). */
-export function areaSet(w: Workspace, storeId: string, n: number | undefined, who: "you" | "agent" = "you"): { ws: Workspace; ok: boolean; lines: SeatsLine[] } {
+export function areaSet(w: Workspace, storeId: string, n: number | undefined, who: "you" | "agent" = "you", from?: Bi): { ws: Workspace; ok: boolean; lines: SeatsLine[] } {
   const s = (w.stores ?? []).find(x => x.id === storeId);
   const valid = n === undefined || sqftTyped(n) === n;
   if (!s || !valid) return { ws: w, ok: false, lines: [] };
@@ -52,7 +52,7 @@ export function areaSet(w: Workspace, storeId: string, n: number | undefined, wh
   // cleared: the copy's size goes too, so nothing stands in for the owner's answer
   const next: Store = n === undefined ? { ...rest, ...(rest.replica ? { replica: (({ sqft: _s, ...r }) => r)(rest.replica) } : {}) } : { ...rest, sqft: n };
   const saved = audit(who, n === undefined ? B("Cleared the square footage", "清除面积") : B("Set the square footage", "设定面积"), s.name,
-    n === undefined ? B("No size on file", "未登记面积") : B(`${n.toLocaleString("en-US")} sq ft`, `${n} 平方英尺`))({ ...w, stores: (w.stores ?? []).map(x => (x.id === storeId ? next : x)) });
+    n === undefined ? B("No size on file", "未登记面积") : B(`${n.toLocaleString("en-US")} sq ft${from ? `, ${from.en}` : ""}`, `${n} 平方英尺${from ? `，${from.zh}` : ""}`))({ ...w, stores: (w.stores ?? []).map(x => (x.id === storeId ? next : x)) });
   const c = areaCarry(saved, storeId, was);
   return { ws: c.ws, ok: true, lines: c.lines };
 }
