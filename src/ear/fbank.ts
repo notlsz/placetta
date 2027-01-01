@@ -35,7 +35,7 @@ const HAMMING = Float64Array.from({ length: FRAME }, (_, i) => 0.54 - 0.46 * Mat
 const REV = Uint16Array.from({ length: NFFT }, (_, i) => { let r = 0; for (let b = 0, x = i; b < 9; b++, x >>= 1) r = (r << 1) | (x & 1); return r; });
 const COS = Float64Array.from({ length: NFFT / 2 }, (_, i) => Math.cos((-2 * Math.PI * i) / NFFT));
 const SIN = Float64Array.from({ length: NFFT / 2 }, (_, i) => Math.sin((-2 * Math.PI * i) / NFFT));
-function fftPower(re: Float64Array, im: Float64Array, power: Float64Array) {
+export function fftPower(re: Float64Array, im: Float64Array, power: Float64Array) {
   for (let i = 0; i < NFFT; i++) { const j = REV[i]; if (j > i) { const t = re[i]; re[i] = re[j]; re[j] = t; const u = im[i]; im[i] = im[j]; im[j] = u; } }
   for (let size = 2; size <= NFFT; size <<= 1) {
     const half = size >> 1, step = NFFT / size;
