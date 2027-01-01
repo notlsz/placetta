@@ -4392,6 +4392,21 @@ async function seatsArrive() {
   ok(!!whose && whose.store === null && /which store/.test(String(whose.ask)) && !pr.w.stores!.some(s => s.seats === 120) && !prv.reviewed.some(d => ((d.business_facts ?? []) as { label: string }[]).some(f => f.label === "Seats")),
     "a plan that names no store: the count lands nowhere, she asks whose, and neither plan's seats is left to save as a business fact", whose);
   ok(pr.w.audit.some(a => a.action.en === "Set how many it holds" && a.actor === "agent" && /from pell-plan\.txt: "Dining room seating: 90"/.test(a.detail?.en ?? "")), "the audit trail says the count came from the plan, with its words");
+  // the plan's floor area beside its seats (item 121): on the same store and its open size line, never the other store's
+  const sq = (id: string) => ({ ...hp(id), fields: [...hp(id).fields, { id: "sq", label: same("Square footage"), value: "" }] });
+  const areaWs = { ...planWs, apps: [sq("nyh"), hp("nyt", "70"), sq("sfh")] };
+  const pa = await agent({ ws: areaWs, files: new Map([["pell-plan.txt", fileOf("pell-plan.txt", planText + ". Floor area: 1,800 sq ft")], ["other-plan.txt", fileOf("other-plan.txt", "FLOOR PLAN. Seating: 120. Floor area: 2,400 sq ft")]]), prompt: "Read the floor plans.",
+    json: p => /pell-plan/.test(p) ? { document_type: "Floor plan", facts: [{ label: "Seats", value: "90", quote: "Dining room seating: 90" }, { label: "Floor area", value: "1,800 sq ft", quote: "Floor area: 1,800 sq ft" }, { label: "Address", value: "9 Pell St, New York, NY", quote: "9 Pell St, New York, NY" }], quotes: {} }
+      : { document_type: "Floor plan", facts: [{ label: "Seats", value: "120", quote: "Seating: 120" }, { label: "Floor area", value: "2,400 sq ft", quote: "Floor area: 2,400 sq ft" }], quotes: {} },
+    script: [() => ask(["review_documents", {}]), () => say("The Pell St plan's 90 seats and 1,800 sq ft are on the New York store; which store is the other plan for?")] });
+  const pav = callNamed(pa, "review_documents")[0].parsed as { floor_area_on_stores?: Record<string, unknown>[]; reviewed: { name: string; business_facts?: { label: string }[] }[] };
+  const paNy = pa.w.stores!.find(s => s.id === "ny")!, sqOf = (id: string) => pa.w.apps.find(a => a.id === id)!.fields.find(f => f.id === "sq")!;
+  ok(paNy.sqft === 1800 && !pa.w.stores!.find(s => s.id === "sf")!.sqft && sqOf("nyh").value === "1800" && sqOf("nyh").from?.en === "From Stores" && sqOf("sfh").value === "" && (pav.floor_area_on_stores?.find(d => d.document === "pell-plan.txt")?.square_feet_on_forms as string[] | undefined)?.length === 1,
+    "a floor plan on the New York store's form: its 1,800 sq ft go on that store and its size line, never the other store's", { sqft: paNy.sqft, out: pav?.floor_area_on_stores });
+  const areaWhose = pav?.floor_area_on_stores?.find(d => d.document === "other-plan.txt");
+  ok(!!areaWhose && areaWhose.store === null && /which store/.test(String(areaWhose.ask)) && !pa.w.stores!.some(s => s.sqft === 2400) && !pav.reviewed.some(d => (d.business_facts ?? []).some(f => f.label === "Floor area")),
+    "a plan that names no store: its size lands nowhere, she asks whose, and neither plan's size is left to save as a business fact", areaWhose);
+  ok(pa.w.audit.some(a => a.action.en === "Set the square footage" && a.actor === "agent" && /from pell-plan\.txt: "Floor area: 1,800 sq ft"/.test(a.detail?.en ?? "")), "the audit trail says the size came from the plan, with its words");
   // seats put on file outside a run (Context, a confirmed change card): the next run adds the permit before Odelia reads
   const later = await agent({ ws: { ...one, facts: [...one.facts, { id: "f-seats", group: "operations", label: same("Seats"), value: same("80"), source: same("You told me") }] }, prompt: "What's next?", script: [() => say("Next is the business registration.")] });
   ok(later.w.apps.some(a => a.official === "sf-fire-assembly") && /Added to the plan by itself/.test(String(later.bodies[0].system)), "seats already on file at the start of a run: added, and Odelia is told to say so");

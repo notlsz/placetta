@@ -18414,3 +18414,16 @@ The way back from listening undid what listening had set, one thing at a time, a
 
 Rule:
 - A way out of a mode goes through the same door as an empty page (`quit`, src/site/ask.ts): it doesn't list what to put back.
+
+## 2027-01-01: a floor plan's printed address that is not the store's was read as no address at all (live since December 23; found by a new test)
+
+Whose a floor plan's seats are (src/plan/seatsDoc.ts) counted an address as "somewhere else" only when it was no store's
+at all (addressFact "other"). An address whose label names a store but whose place isn't that store's ("Astoria address:
+9 Pell St"), or, with one store, any other street, comes back as "move" or "clash", and was skipped: the plan then went
+on the store its name or the job pointed to, though its own address said another place.
+
+Rule:
+- Reading whose a document is, an address is evidence for a store only when it is that store's place ("same" or "fix").
+  Every other reading of an address with a number (other, move, clash) says the document may be somewhere else, and it
+  goes on no store until the person says whose.
+

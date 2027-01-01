@@ -453,7 +453,7 @@ import { firstWorkspace } from "../src/plan/start";
 import { seatsCarried, seatsCarry } from "../src/plan/seatsLines";
 import { areaCarried, areaCarry, areaOnFile, areaSet, sqftTyped } from "../src/plan/areaLines";
 import { seatsApplied, seatsSet, seatsSteps } from "../src/plan/seatsStep";
-import { docSeats } from "../src/plan/seatsDoc";
+import { docArea, docSeats, planSqft } from "../src/plan/seatsDoc";
 {
   const T = "2026-12-14";
   const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state}`, now: new Date("2026-12-14T12:00:00Z") }).state;
@@ -583,6 +583,30 @@ import { docSeats } from "../src/plan/seatsDoc";
   eq((r => r.kind === "store" && r.store.id)(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64"), "as")), "as", "in Astoria's own job its plan is Astoria's");
   eq(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64", [{ label: "Address", value: "9 Pell St, New York, NY" }])).kind, "whose", "the name says Astoria and the printed address Pell St: nobody's");
   eq((r => r.kind === "store" && r.by)(docSeats(three, { name: "astoria-floor-plan.pdf" }, plan("64", [{ label: "Address", value: "31-10 Steinway St, Astoria, NY 11103" }]))), "address", "name and address agree: the address is the reason given");
+  // The plan's floor area on the same store (docs/AUTONOMY.md item 121): the seats' rule, then onto the store's size lines
+  const fa = (v: string, label = "Floor area") => ({ label, value: v, quote: `${label}: ${v}` });
+  const ar = docArea(byApp, { name: "pell-plan.pdf", app: "nyh" }, [...plan("90"), fa("1,800 sq. ft.")]);
+  eq([ar.kind, ar.kind === "store" && ar.store.id, ar.kind === "store" && ar.n, ar.kind === "store" && ar.by], ["store", "ny", 1800, "application"], "a plan on the New York store's health permit: its 1,800 sq ft are that store's");
+  eq((r => r.kind === "store" && r.store.id)(docArea(three, { name: "astoria-floor-plan.pdf" }, [fa("1,250 SF", "Square footage")])), "as", "named for Astoria: Astoria's size, as its seats are");
+  eq((r => r.kind === "store" && r.store.id)(docArea(two, { name: "plan.pdf" }, [fa("2200", "Total sq ft"), { label: "Address", value: "9 Pell St, New York, NY", quote: "9 Pell St" }])), "ny", "the printed address names the store");
+  eq((r => r.kind === "store" && [r.store.id, r.by].join(" "))(docArea(sf, { name: "floor-plan.pdf" }, [fa("1,400 ft²")])), `${sf.stores![0].id} only`, "one store: a plan that names no other place is that store's");
+  eq([docArea(two, { name: "plan.pdf" }, [fa("1800")]).kind, docArea(three, { name: "astoria-and-san-francisco-plans.pdf" }, [fa("1800")]).kind, docArea(sf, { name: "p" }, [fa("1800"), { label: "Address", value: "77 Elm St, Boston, MA 02110", quote: "77 Elm St" }]).kind, docArea(three, { name: "astoria-floor-plan.pdf" }, [fa("1800")], "ny").kind],
+    ["whose", "whose", "whose", "whose"], "no store named, two named, an address that is no store's, or another store's plan in a store's job: she asks whose");
+  eq([docArea(two, { name: "p" }, [fa("167 m²")], "ny").kind, docArea(two, { name: "p" }, [fa("about 1,800")], "ny").kind, docArea(two, { name: "p" }, [fa("1,800 to 2,000")], "ny").kind, docArea(two, { name: "p" }, [fa("600", "Patio area")], "ny").kind, docArea(two, { name: "p" }, [fa("600", "Lot area")], "ny").kind, docArea(two, { name: "p" }, [fa("1800"), fa("900", "Square footage")], "ny").kind, docArea({ ...two, stores: [] }, { name: "p" }, [fa("1800")]).kind],
+    ["none", "none", "none", "none", "none", "none", "none"], "square meters, a guess, a range, the patio, the lot, two sizes, or no store at all: never a store's size");
+  const onFile = { ...two, stores: two.stores.map(s => (s.id === "ny" ? { ...s, sqft: 1500 } : s)) };
+  const adif = docArea(onFile, { name: "p" }, [fa("1,800")], "ny");
+  eq([adif.kind, adif.kind === "differs" && adif.had, docArea(onFile, { name: "p" }, [fa("1,500 sq ft")], "ny").kind], ["differs", 1500, "same"], "a size on file is never replaced by a document: another goes to the person, the same one changes nothing");
+  const copiedArea = { ...two, stores: two.stores.map(s => (s.id === "ny" ? { ...s, replica: { source: "sf", at: T, reused: [], sqft: "1,600" } } : s)) };
+  eq((r => r.kind === "differs" && r.had)(docArea(copiedArea, { name: "p" }, [fa("1800")], "ny")), 1600, "a copied store's size from the batched form counts as on file");
+  // end to end: the plan's size lands on the store and its open size lines, with the plan's words in the audit trail
+  const sizedPlan = withForms([health("draft", [F("sq", "Square footage"), { ...F("fa", "Floor area of the premises", "1500", "Estimate from 60 seats"), confirm: true }, F("pat", "Square footage of the outdoor patio")])]);
+  const dr = docArea(sizedPlan, { name: "pell-plan.pdf", app: "nyh" }, [fa("1,800 sq ft")]);
+  const put = dr.kind === "store" ? areaSet(sizedPlan, dr.store.id, dr.n, "agent", B(`1,800 sq ft, from pell-plan.pdf: "Floor area: 1,800 sq ft"`, "x")) : undefined;
+  const ph = put?.ws.apps.find(a => a.id === "nyh");
+  eq([put?.ws.stores!.find(s => s.id === "ny")!.sqft, ph?.fields.map(f => f.value), ph?.fields[1].confirm, put?.ws.audit[0].detail?.en],
+    [1800, ["1800", "1800", ""], undefined, `1,800 sq ft, from pell-plan.pdf: "Floor area: 1,800 sq ft"`], "the plan's 1,800 sq ft: on the store, its empty size line and the unconfirmed estimate (no confirming), never the patio, and the plan's words in the audit trail");
+  eq([planSqft("1,800"), planSqft("1,800 sq. ft."), planSqft("1800 SF"), planSqft("1,800 ft²"), planSqft("１８００ 平方英尺"), planSqft("167 m²"), planSqft("approx. 1800")], [1800, 1800, 1800, 1800, 1800, undefined, undefined], "sizes as plans print them, in square feet only");
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.
