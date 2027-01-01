@@ -17,6 +17,13 @@ Two things run every night:
    reads the watch's and the walk's issues first, runs the same walk and the proof re-read, fixes what stopped, adds the
    lesson and its test, and pushes only when every suite passes. When nothing is open and today's run already widened
    the walk, it stops after the check and changes nothing. It writes what it did under "Log" below, newest first.
+   Two runs can be at work at once (2027-01-01): the checks before a push take hours on this task's machine, and the
+   next run starts before the last has pushed. So a run looks at the branch `flow-fix/in-hand` before its Step 1
+   (`git fetch origin flow-fix/in-hand`; no workflow starts on it): commits there that are not on main and are under
+   eight hours old are another run's work at its gate, and this run doesn't make them again. It does the watch's checks
+   and the walk, reads nothing that branch's message says was read today, and fixes only what the branch doesn't hold.
+   And a run puts its own commit on that branch (`git push -f origin HEAD:flow-fix/in-hand`) as soon as it is made,
+   before `scripts/push.sh`.
 3. **The jurisdiction watch** (`.github/workflows/jurisdiction-watch.yml`, every hour at :29, since 2026-12-05): every
    place the forms library can read, times ten kinds of business, through the one resolver every Find licenses surface
    lists (`npm run test:jurisdictions`, `scripts/jurisdiction-sweep.ts`): the country each place names, no foreign
@@ -96,6 +103,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   "its search box has the focus" with a TimeoutError (the website's picker, just opened, scripts/locale-test.mjs), on
   two processors with another walk running; alone it passed, 176 of 176, and so did the pass before. Have it wait
   for the list's box before it asks where the focus is.
+- Two walks that time a picture, beside other walks (2027-01-01): on `scripts/push.sh`'s pass, two suites at a time on
+  two processors, `test:evening` stopped three times at 1280 ("it runs up to a month's rent while the paper comes
+  out": 6800 then 6800.0044; the rent's own speed; the paper inside the page) and `test:ask-page` once ("and three more
+  make four": 1). Alone, on GitHub's Chromium and fonts, each passed whole minutes later (167 of 167, 82 of 82), and
+  114 of 116 suites passed beside them. Both read a moving picture at a moment counted in real time; have each wait
+  for the page to have played, as e9810b2 did for another, or give them a turn of their own in `scripts/ci-local.mjs`.
 - The processor test in CI (2026-12-24): "Processor time of a job" warns and doesn't hold a deploy (`continue-on-error`,
   .github/workflows/ci.yml), because its first yardstick was wrong on GitHub's machines. Read three of its runs there ("the
   yardstick ... ms"): when every job ends done on each, take the `continue-on-error` line out, in a push that has other work.
@@ -103,6 +116,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the browser's first two reads. What that moved is fixed: the corner is drawn once its last button is in (`site/nav.css`,
   docs/LESSONS.md "half a header"), so the check can't fail on it. Still worth doing for the first paint: keep each
   wordmark's path once, in a `<symbol>` after `</header>` that the logo `<use>`s, about 1,500 bytes of header.
+- The guides' first page moved once in CI and never here (2027-01-01): on 8c18c9c, in the run started again after
+  `test:ask-city`, `test:site-links` read 0.0716 on /guides/ at 375px with its sponsor logos late: everything under the
+  title one title line (44px) lower at 382ms, and 0.0716 is the size of going down and coming back. The step passed on
+  the next commit with no guide changed. Here, on GitHub's Chromium and fonts, the whole test passed, the title is two
+  lines with its font and without it, and 50 more loads of that page never moved that way, 25 of them eight times
+  slower on a busy machine (one of those moved 0.004: the sponsor strip's own link, `a.sp-you`, went from 2px tall to
+  26px at 1.5 seconds). Not explained. The title's width is `14ch` with `text-wrap:balance` (scripts/guides.css), and a
+  `ch` is as wide as the font in use, so a third line for a frame while Inter arrives is the first thing to look at if
+  it is seen again; `.sp-you` wants a height of its own either way (a change to every guide's stylesheet: with
+  `npm run seo:all` and the dates).
 - Pages that still move while they load (2026-12-10): measured in a browser with none of the site's fonts installed,
   the guide pages shift 0.008 to 0.02 at 1280px and 0.003 on a phone (their panels and counts are written in by
   script, and scripts/guides.css lists no stand-ins for Inter: adding them changes every guide page's stylesheet, so
@@ -469,6 +492,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2027-01-01, the fixing task (12:48 UTC): this run made the 08:48 run's three changes a second time, and the two runs
+  now have a way to see each other. The 08:48 run was still at its checks when this one began and pushed two hours
+  later (937e6f7, 14:54 UTC); nothing on GitHub showed its work, so this run read the library again, found the same
+  things (Chad's list at 56, the two pages the stopped check named, 2,666 proofs: 2,462 with curl, 60 by WebFetch, 11
+  in a browser, 132 not readable, Chad's one not found), chose the same widening (Virginia) and dropped its copy for
+  theirs, as runs did on December 25 (three times), 26 and 31. From now a run's commit goes on the branch `flow-fix/in-hand`
+  before its checks and the next run looks there first (above, "The fixing task"; lesson and row). The watch: no
+  "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check held (484 places,
+  11 kinds, 5,324 plans, baseline met); two schedules late, the heartbeat (4.7 hours) and the waiting check (3.2). CI
+  on main was red on 8c18c9c: its second try got past `test:ask-city` and stopped in `test:site-links`, where the
+  guides' first page moved at 375px (0.0716). It passed that step on 7cae6f3, passed here whole on GitHub's Chromium
+  and fonts, and did not move in 50 more loads: under "Open work", not explained. The walk held on main as it stood
+  (7cae6f3): sectors, agent, home, smart, edges, invariants, jurisdictions, and lessons (777 properties) once the
+  guides were built. No widening: the 08:48 run made today's. Before the push `scripts/push.sh` stopped once on
+  two walks that passed alone (`test:evening`, `test:ask-page`; under "Open work") and was run again.
 - 2027-01-01, the fixing task (08:48 UTC): Chad more than doubled the list of countries whose nationals need no visa, and
   the library was watching four names of it. evisa.td's list went from 22 countries to 56 (most of the rest of Africa,
   and Kuwait); two of the new names fell inside the one run of names the library quoted, so the re-read called the

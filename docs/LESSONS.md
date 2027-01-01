@@ -18455,3 +18455,17 @@ hours, and a list that is always two long is a list nobody reads on the day it i
 **Rule.** A sentence that says another program has stopped is written down as read, word for word, with its day and its row
 (`STOPPED_OTHER`), and left out before the page is asked. Only that sentence: a second one on the same page still counts. Never a
 whole page or a whole row excused, and never a looser pattern.
+
+## 2027-01-01: two runs of the fixing task did the same work, the sixth time (nothing wrong went live; four hours were spent twice)
+
+The fixing task starts every four hours, and the checks before a push take hours on its machine, so a run is often
+still at its gate when the next begins. Nothing on GitHub shows work that isn't pushed: the 12:48 run read all 2,666
+sources again, found what the 08:48 run had found (Chad's list, the two pages the stopped check named), chose the same
+widening, and learned of the other only when its commit reached main. The log says the same of December 25 (three
+times), 26 and 31 ("this run's copy was dropped"), each time as a remark and never as a fault.
+
+Rule:
+- Work that waits hours at a gate is shown where the next worker looks before starting: the fixing task puts its commit
+  on `flow-fix/in-hand` before `scripts/push.sh`, and a run reads that branch before its Step 1 (docs/FLOW-RUNS.md,
+  "The fixing task").
+- The third time a log says the same thing happened, it is a fault with a cause, and gets an entry here.
