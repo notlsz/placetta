@@ -18382,3 +18382,76 @@ month, which the re-read did catch, since the row's sentence carried the number.
 **Rule.** A sentence that stands on a page that says the office has stopped is not a reading. The re-read now looks on every page it finds a sentence on for the page's own words that the service has ended (`stopped`, scripts/eval/proof-read.py)
 and lists those rows by themselves. A row's sentence is the one that carries the fact a person acts on (who must apply, to whom, the number), not a detail lower on the page that outlives it. When a re-read says an agency "changed a
 sentence", read that agency's other pages the same day: three rows gone led to the fourth.
+## 2026-12-31: one piece of the page threw, and the page never answered again (live since December 30; found by leaving /ask alone without 3D)
+
+/ask plays an example by itself when nobody types. On a computer with no 3D (an office machine that forbids it, an old one)
+that example had no planet to land its lights on, and one line read the landing times of nothing. Everything that moves on the
+page is a piece in one loop, and the error ended the loop: whoever typed after two seconds on the page got no answer, with
+nothing on the screen to say so. `test:ask-page` checks "no WebGL" too, but it types at once, before the example begins.
+
+Rules:
+- A loop that runs everything runs each piece by itself. One that fails is one that is missing (`safely`, src/site/ask.ts), and its
+  error still reaches the console, where the tests see it.
+- "Without X" is tested the way people meet it: also left alone for as long as it takes the page to begin by itself.
+- 3D can also be taken away in the middle (a phone does that to a page in the background). The answer stays, and the planet comes
+  back on a canvas of its own (`again`, src/site/ask.ts).
+
+## 2026-12-31: black specks in the cloud (caught before it was live, by looking at a phone's picture twice)
+
+Flying up out of the city a few pixels were black in front of a blue cloud. They weren't dark, they weren't numbers: in the
+buildings' shader a wall seen exactly edge-on has no place between its pixels, and what is worked out from that place runs off
+to infinity. Anything mixed with such a pixel is one too, so a full cloud over it stays black, and the glow would spread it.
+The first guess (a power of a number just under nought) was wrong; leaving out one layer at a time found it.
+
+Rules:
+- A shader that works something out from a position ends by asking whether the sum is a number, before it writes it.
+- The pass that reads the whole picture asks again, so one broken pixel is one dark pixel and never a square of them.
+- The test reads the picture as numbers, not as colours: `npm run test:ask-city` counts the broken ones on the way up.
+
+## 2026-12-31: "Listening." stayed on the page after the microphone was refused (caught before it was live, by its own test)
+
+The way back from listening undid what listening had set, one thing at a time, and had forgotten two.
+
+Rule:
+- A way out of a mode goes through the same door as an empty page (`quit`, src/site/ask.ts): it doesn't list what to put back.
+
+## 2027-01-01: a floor plan's printed address that is not the store's was read as no address at all (live since December 23; found by a new test)
+
+Whose a floor plan's seats are (src/plan/seatsDoc.ts) counted an address as "somewhere else" only when it was no store's
+at all (addressFact "other"). An address whose label names a store but whose place isn't that store's ("Astoria address:
+9 Pell St"), or, with one store, any other street, comes back as "move" or "clash", and was skipped: the plan then went
+on the store its name or the job pointed to, though its own address said another place.
+
+Rule:
+- Reading whose a document is, an address is evidence for a store only when it is that store's place ("same" or "fix").
+  Every other reading of an address with a number (other, move, clash) says the document may be somewhere else, and it
+  goes on no store until the person says whose.
+
+
+## 2027-01-01: Chad's visa-free list went from 22 countries to 56, and four names in a row were all that was watched (found by the re-read the day it showed, fixed before anyone was answered from it)
+
+**What happened.** evisa.td's own list of countries whose nationals need no visa for Chad held 22 names when it was read. On 2027-01-01 it
+held 56 and Chad itself: most of the rest of Africa (South Africa, Algeria, Egypt, Ethiopia, Kenya, Morocco, Tanzania, Tunisia and 25
+more) and Kuwait. The library kept the 22 as codes (`TD_FREE`, src/visas/world.ts) and one quoted run of four names, "Micronésie Niger
+Nigéria République centrafricaine". Mozambique and Namibia happened to be added between the first two, so the re-read called that sentence
+gone. Had every new name fallen anywhere else on the list, all eight of Chad's sentences would have stood, and a Kenyan asking about
+Chad would have been sent to buy an e-Visa that Chad does not ask of Kenyans, for as long as nobody looked.
+
+**Rule.** A list of nationalities read from a page is quoted whole (`listed` on the route, src/visas/routes.ts): in pieces that each begin
+with the name the last one ended on, so a name added or taken out anywhere is a sentence gone at the next re-read. The codes are the
+page's names in the page's order, so the two can be laid side by side. A sentence that samples a list watches only the names it samples.
+The other lists of nationalities in the visa library are not quoted whole yet (docs/FLOW-RUNS.md, open work).
+
+## 2027-01-01: the check for an office that has stopped called two open programs stopped (the re-read's first whole run with it)
+
+**What happened.** The check added on 2026-12-31 (`stopped`, scripts/eval/proof-read.py) looks on a page for its own words that its
+service has ended. On its first whole run it named two rows whose programs are open. New York City's outdoor dining page ends with a
+note on the pandemic's temporary program ("NYC DOT is no longer accepting new applications under the temporary program."), under
+Dining Out NYC, which the row is about and which is open. Gibraltar's notice on Schengen visas says "UK Visa Application Centres (VACs)
+will no longer accept new applications for Gibraltar", which is the reason the Schengen visa the row states is the one to get. Nothing
+was changed by either: the list is for a person to read, and each was read. Left as it was, it would have named the same two every four
+hours, and a list that is always two long is a list nobody reads on the day it is three.
+
+**Rule.** A sentence that says another program has stopped is written down as read, word for word, with its day and its row
+(`STOPPED_OTHER`), and left out before the page is asked. Only that sentence: a second one on the same page still counts. Never a
+whole page or a whole row excused, and never a looser pattern.

@@ -98,6 +98,25 @@ browser can't (Firefox). A paid server ear the founder turns on still hears firs
   within 1.5 s of Done, the clip's quiet never given to the model). A fake microphone stutters when the machine is
   short of CPU, so that check asks for most of the sentence, not all of it.
 
+## On the device: the ear that hears a place, not words (Dec 31)
+
+On `/ask`, "Let it listen" opens the microphone and turns what a place sounds like into what it has to ask for: a dog and its
+license, a crowd and the permit for where people gather, fireworks, a kitchen, a song and the society it's paid to. It hears
+nothing that is said, keeps nothing and sends nothing; the model is fetched only after the press.
+
+- The model: CED-tiny (Xiaomi, [RicherMans/CED](https://github.com/RicherMans/CED), Apache 2.0), as sherpa-onnx packs it, 6.1 MB, run by
+  onnxruntime-web (MIT). `site/media/ask/ear.onnx`; both licenses lie beside it in `ear-licenses.txt`. It knows AudioSet's 527 sounds.
+- The code: `src/site/ask-ear.ts` (the picture of the sound and the model, in a thread of its own), `src/site/askEar.ts` (the microphone),
+  `src/ask/heard.ts` (26 sounds, how sure the model has to be of each, and which of the place's own permissions it means). The row
+  comes from the same engine that answers a typed line, for the same city; where that city's list has none, it says "to confirm".
+- Measured on the same machine as everything else here (two cores, no GPU): two and a half seconds of sound are heard in about 30 ms.
+  The numbers are the original's to about 0.01.
+- On recordings (an open sound pack, not kept here), how sure it was: a dog .81 to .84, typing .89, bees .64 to .96, a cat's purr
+  .96, fireworks .62 to .89, a full bar .53 to .70, a siren .61. Not good enough, and said so: building work in 8 of 24 tries, a washing
+  machine once as a boat (that sound now needs .72), footsteps as hooves (those classes are out).
+- Not tested: a real phone's microphone in a real street. The tests play recordings and made-up sounds into a browser.
+- Checked by `npm run test:ask-ear` (the model, the picture, a microphone's own rate, twelve cities) and `npm run test:ask-city` (the page).
+
 ## Free: what hears each language (the default)
 
 Nothing in the pipeline below the ear costs anything: the business's words, the sound-alikes, the corrections learned

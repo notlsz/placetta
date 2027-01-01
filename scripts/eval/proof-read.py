@@ -420,13 +420,28 @@ def walled(text, url=None):
 STOPPED = re.compile(r"service has to be suspended|有關服務需停用|有关服务需停用|this service (?:has been|is) (?:discontinued|suspended|no longer (?:available|offered))|no longer accept(?:s|ing)? (?:new )?applications", re.I)
 
 
+# sentences that say another program has stopped, on a page whose own is open: each read in its place on the day named, and
+# left out before a page is asked whether it has stopped. Only the sentence as written: a second one on the same page counts.
+# On 2027-01-01, the first whole re-read with `stopped`, these two were called stopped: New York City's outdoor dining page
+# ends with a note on the pandemic's temporary program ("Temporary Open Restaurants Program"), under the Dining Out NYC
+# program the row is about; Gibraltar's notice on Schengen visas says the United Kingdom's visa centres have closed for
+# Gibraltar, which is why the Schengen visa the row states is the one to get (docs/LESSONS.md, 2027-01-01)
+STOPPED_OTHER = [
+    "NYC DOT is no longer accepting new applications under the temporary program.",          # 2027-01-01, nyc-outdoor-dining
+    "UK Visa Application Centres (VACs) will no longer accept new applications for Gibraltar.",   # 2027-01-01, visa:gi-schengen
+]
+
+
 def stopped(text, quote):
     """The page's own words that its service has stopped, when the row's sentence doesn't already say so; else "".
     On 2027-01-01 (Macau's day) IAM's four advertising licences ended with the Advertising Law and each page said "the
     relevant service has to be suspended" above the same list of documents. The shop sign's sentence, about stamp duty,
     still stood there, so the re-read of 2026-12-31 called that row found and the plan went on sending shops to IAM
     (docs/LESSONS.md, 2026-12-31). A sentence that stands on a page that says the office has stopped is not a reading."""
-    m = STOPPED.search(re.sub(r"\s+", " ", text or ""))
+    t = re.sub(r"\s+", " ", text or "")
+    for other in STOPPED_OTHER:
+        t = t.replace(other, " ")
+    m = STOPPED.search(t)
     return m.group(0) if m and not STOPPED.search(quote or "") else ""
 
 

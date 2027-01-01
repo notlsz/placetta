@@ -60,7 +60,7 @@ ok(keys.size === cat.s.length, "every template has its own key");
 // bundles the build writes into site/ (npm run beam, npm run site:check) are the app's code, built in CI before this
 // runs and never committed: they follow the app's rule, so they're not read here (LESSONS.md, 2026-12-11).
 {
-  const BUILT = new Set(["beam.js", "stores-check.js", "email-check.js", "qr.js", "delaware.js", "plan.js", "desk.js", "desk-pdf.js", "door.js", "door-maker.js", "where.js", "sign.js", "flag.js", "fill-kit.js", "fill-page.js", "any.js", "ask.js", "ask-engine.js"]);
+  const BUILT = new Set(["beam.js", "stores-check.js", "email-check.js", "qr.js", "delaware.js", "plan.js", "desk.js", "desk-pdf.js", "door.js", "door-maker.js", "where.js", "sign.js", "flag.js", "fill-kit.js", "fill-page.js", "any.js", "ask.js", "ask-engine.js", "ask-ear.js", "briefing.js"]);
   const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js") && !BUILT.has(f)).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
   ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
   // a bundle a page loads is read by the same old browsers, so the app code it's built from may hold none either:
