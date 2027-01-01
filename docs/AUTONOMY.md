@@ -472,11 +472,11 @@ item in a row on one axis, one focus per screen).
 125. (Done 2027-01-01 17:00 UTC: the copy sheet asks each place's phone and hours beside its seats where that place's
     own forms ask (TargetPlan.asksContact, src/replicate.ts contactLines), so a copy opened with its details typed has no
     form left after.)
-126. Hours in the shape the line asks: "Hours of operation, Sunday to Saturday, one day per line" (Denver),
-    "Mon-Thurs; Fri-Sat; Sun; days closed" (Philadelphia) and the seven "Monday operating hours: opens; closes" lines
-    (now never filled, item 102) take the store's one line of hours as written, or nothing. Read the store's hours into
-    days and times once (Square, Google and Clover keep them by day) and write each line in its own shape, holding any
-    line the hours can't be read into.
+126. (Done 2027-01-01 21:00 UTC: the store's hours are read into the week once (src/hoursShape.ts readWeek) and written
+    in each line's own shape: Denver's one day a line, Philadelphia's four parts, Boston's seven, ABC-258's and Placer's
+    seven day lines, Montgomery County's one time or "Varies", Fort Worth's "open - close" (connectorFacts.ts hoursFor,
+    on storeLines, contactSet and the copy sheet's asksContact); a line they can't be read into is held empty. Remainder:
+    items 168 to 171.)
 127. A Never by place on a call that names no store yet: prepare_application with an official_form_id and a city or
     address ("prepare the Flushing health permit") is for no store until the application is added to one, so "Never
     prepare anything for the Queens store" reads only the words. Read the call's address or city through addressFact's
@@ -765,10 +765,39 @@ item in a row on one axis, one focus per screen).
     value for one place only, contactClean, src/live.ts factsAt), onto the approval card's targets.
 167. The copy sheet's size box cuts its own hint: "Size, the original is 1,150 sq ft" shows as "Size, the original is
     1,150 sq" at 375 and 1280 (src/ReplicateStore.tsx). Say it in fewer words ("1,150 sq ft there") so it fits the box.
-
+168. Hours with no days: "11am-10pm" on the store says no day, so every shaped line is held (src/hoursShape.ts readWeek).
+    Where a connected app keeps the store's days (Square's periods, Google's regularHours) and agrees with those times,
+    read the days from it; otherwise ask once on the store's page "Which days?" with the seven days to tap, and write
+    the week from that answer.
+169. A day said twice: "Mon-Sun 11am-10pm, Fri 11am-11pm" is held (a day with two answers). People write the later
+    day as the exception; read it so only where the second names fewer days than the first and the times are one period.
+170. Half hours on Denver's and Fort Worth's boxes: their `head` and `tail` picks split at the first colon
+    (src/forms/boxes.ts SPLIT), so "11:30am - 10pm" would go in as "11" and "30am - 10pm", and those lines are held.
+    Let `head` and `tail` split a time range at " - " before a colon (checked through every map that uses them,
+    scripts/fixtures/forms-samples.json), then write half hours there.
+171. Hours written in Chinese, Japanese or Spanish: "周二至周日 11:00-22:00", "火曜から日曜 11時から22時",
+    "martes a domingo de 11 a 22" aren't read, so a store whose owner typed them has its shaped lines held. Read the
+    day names src/contactWords.ts already folds, in an address-free line only.
 
 ## Log
 
+- 2027-01-01 21:00 UTC (Jan 1 4pm, Eastern), autonomy builder: the store's hours go on each form in the shape its line
+  asks (item 126; no owner's ask was open: the feedback query returned no rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and
+  104 still wait). Before, a store's hours were one line, put as written on any line that asked the hours as one answer,
+  so Denver's plan review (one day a line, read by its boxes at each " - ") and Fort Worth's "open - close" took the
+  whole week, and Sunday's boxes would have held "MONDAY 11" and "00-22:00"; Philadelphia's four parts, Boston's seven,
+  ABC-258's seven day lines, Placer's seven and Montgomery County's one matched nothing and were typed by hand (19 lines
+  on 7 forms: 17 typed, 2 wrong). Now src/hoursShape.ts reads the app's periods or the owner's words ("Tue-Sun 11am-10pm",
+  "Mon to Fri 9am to 5pm, Sat 10am-4pm, Sun closed", "11am-10pm daily", a period past midnight) into the week and writes
+  each line in its shape, each checked through that form's own boxes; times with no am or pm, a day said twice, two
+  periods where the boxes hold one or a half hour the boxes would cut are held empty, never guessed. It holds on Square's
+  and Google's fill, the owner's change on the store's page (a shaped line the old hours filled takes the new ones, or is
+  emptied) and the copy sheet, which now asks the hours where only a shaped line wants them (0 typed of the 19 when the
+  hours are readable; after: 0 lines wrong). Compared: Sierra and Decagon normalize what a system of record holds into
+  the shape each destination asks, and Harvey fills a court's form field by field from one matter record; none writes a
+  field it can't read. 31 new checks in test:agent (scripts/hours-shape-test.ts, 6 of them red on the old code); lesson
+  and row added. No screen changed (values only), so no screenshots. Score 9.5: every hours label in the library has its
+  shape, the value is proven through its boxes, and the rest fails closed. Next: items 168 to 171.
 - 2027-01-01 17:00 UTC (Jan 1 noon, Eastern), autonomy builder: the copy sheet asks each new place's phone and hours
   (item 125; item 124 settled as not worth building, reason in the list; no database read is open to this run, so the
   feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, "Open a new location"

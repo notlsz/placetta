@@ -18488,3 +18488,21 @@ main that a run can reproduce is that run's to mend, whoever's work it sits in.
 The same day, the same cause in `npm run test:ask-city`: a picture of the city was given Playwright's 30 seconds, GitHub's machine
 took 35 seconds over two of them and more than 30 over a third, and the walk stopped there two runs in three (8c18c9c's first try,
 5f8c835). The picture now takes as long as the machine needs (three minutes at most); what it shows is what is checked.
+
+## 2027-01-01: Denver's one-day-a-line hours took the store's one line whole (found by the autonomy builder, item 126; no filing went out with it)
+
+**What happened.** A store's hours are kept as one line: an app's periods ("MONDAY 11:00-22:00; TUESDAY 11:00-22:00") or
+what the owner typed. Every line whose label matched `HOURS_LINE` took that line as written. Denver's plan review asks
+"Hours of operation, Sunday to Saturday, one day per line: "open - close" or "Closed"", and its boxes read each day's open and
+close by `line1|head` and `line1|tail`, so Sunday's boxes would have held "MONDAY 11" and "00-22:00", a day and a time that
+aren't Sunday's. Fort Worth's "open - close" took the whole week the same way. Philadelphia's four parts, Boston's seven,
+ABC-258's seven day lines, Placer's and Montgomery County's matched nothing and stayed empty for the owner to type.
+
+**Why it got through.** The rule asked only whether a line wanted the hours, never in what shape; the value was tested
+against the label, never through the form's own boxes.
+
+**Rule.** A value Placetta writes on a line is checked through that line's boxes (`pick` in src/forms/boxes.ts), in the
+shape the label asks. The hours are read into the week once (src/hoursShape.ts) and written in each line's shape; a line
+they can't be read into (no am or pm, two periods where the boxes hold one, a time whose colon the boxes would cut, a day
+said twice) is held empty for the owner, never guessed. A new hours label in the library gets its shape there and a check
+in scripts/hours-shape-test.ts.

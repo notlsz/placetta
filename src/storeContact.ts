@@ -16,7 +16,7 @@ import { isCountryName, countryInOtherWords } from "./geo/allCountries";
 import { farPlace } from "./plan/line";
 import { eastParts } from "./geo/eastLine";
 import type { Approval, Store, Workspace } from "./model";
-import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, notStoreHoursLine, notStorePhoneLine, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine, tradeName } from "./connectorFacts";
+import { HOURS_LINE, hoursFor, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, notStoreHoursLine, notStorePhoneLine, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine, tradeName } from "./connectorFacts";
 import { premisesValue } from "./premisesLine";
 import { addressAs } from "./addressAsked";
 import { worldContactWhat, worldNotStore, worldOut } from "./contactWords";
@@ -76,6 +76,19 @@ export function contactSet(w: Workspace, storeId: string, what: ContactWhat, raw
         const was = premisesValue(label, { name: tradeName(w), address: s.address, phone: old }), now = premisesValue(label, { name: tradeName(w), address: s.address, phone: v });
         const mineNow = !f.value.trim() || (!!was && f.value.trim() === was && ours.has(f.from?.en ?? ""));
         if (!mineNow || (now ?? "") === f.value.trim()) return f;
+        changed = true;
+        lines.push({ application: a.id, name: a.name, line: label.replace(/^line [\w.-]+:\s*/i, "") });
+        const { quote: _q, from: _f, ...bare } = f;
+        return now ? { ...bare, value: now, from: B("From Stores", "来自门店") } : { ...bare, value: "" };
+      }
+      // the hours in the line's own shape (item 126): what the old hours made there, and what the new ones make, or
+      // nothing where they can't be read into it (the line is emptied, to be asked, never left with the old hours)
+      if (what === "hours") {
+        const was = hoursFor(label, old), now = hoursFor(label, v);
+        if (now === undefined) return f;
+        const cur = f.value.trim();
+        const held = !!cur && !!was && cur === was.trim() && ours.has(f.from?.en ?? "");
+        if (!(held && cur !== (now ?? "").trim()) && !(!cur && now)) return f;
         changed = true;
         lines.push({ application: a.id, name: a.name, line: label.replace(/^line [\w.-]+:\s*/i, "") });
         const { quote: _q, from: _f, ...bare } = f;

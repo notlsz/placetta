@@ -34,7 +34,7 @@ import type { Concept } from "./forms/meaning";
 import { assemblyAt, assemblyWhy, seatsSet } from "./plan/seatsStep";
 import { seatsLine } from "./plan/seatsLines";
 import { seatsSaid } from "./plan/seats";
-import { HOURS_LINE, MORE_THAN_PLACE, notStoreHoursLine, notStorePhoneLine, OPEN, PHONE_LINE, storeLine } from "./connectorFacts";
+import { asksStoreHours, MORE_THAN_PLACE, notStorePhoneLine, OPEN, PHONE_LINE, storeLine } from "./connectorFacts";
 import { contactClean, contactSet, type ContactWhat } from "./storeContact";
 
 export type ReplicaKind = "same" | "covered" | "new" | "not_needed";
@@ -494,7 +494,7 @@ const LOCAL_LINE = /address|street|city|zip|postal|county|premises|location|parc
 /** A line that asks for the store's own phone (not the owner's, a cell or a fax): one location's, never the template's. */
 const storePhoneLine = (f: Field) => PHONE_LINE.test(f.label.en) && !notStorePhoneLine(f.label.en);
 /** A line that asks when the store is open. */
-const storeHoursLine = (f: Field) => HOURS_LINE.test(f.label.en) && !notStoreHoursLine(f.label.en);
+const storeHoursLine = (f: Field) => asksStoreHours(f.label.en);
 
 /** The new store's forms, filled three ways, nearest first: this location's own details; the same official form the
  *  source store already filled (its template: menu, hours, equipment, contacts, answered once and reused, so the
