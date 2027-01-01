@@ -296,7 +296,7 @@
     const point = i => { if (i === hot) return; hot = i; sky.classList.toggle("hit", i >= 0); tip.hidden = i < 0; if (i >= 0) { const h = to[i].reduce((a, v) => a + v, 0); tip.textContent = KIT.put(D.tip, { city: D.names[i], n: h }); tip.style.left = `${D.at[i][0] * z}px`; tip.style.top = `${(D.at[i][1] - h * STEP * KIT.COS) * z}px`; } if (!raf) paint(); };
     sky.addEventListener("pointermove", e => { if (e.pointerType === "mouse") point(near(e)); }); sky.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") point(-1); });
     sky.addEventListener("click", e => { const i = near(e); if (i < 0) { point(-1); return; } if (hot === i && e.pointerType !== "mouse" || e.pointerType === "mouse") location.href = `${D.plan}?kind=${kind}&city=${D.slugs[i]}`; else point(i); });
-    land.querySelector("[data-all-go]").addEventListener("click", () => { const f = document.querySelector("[data-brief]"), n = f && f.elements.next, s = f && f.elements.scale; if (n && n.dataset.own !== "1") { n.dataset.own = "all"; n.value = `${pick.selectedOptions[0].textContent}, ${D.kinds[kind][2]} ${land.querySelector('[data-all-n="2"]').nextElementSibling.textContent}`; } if (s && !s.value) s.selectedIndex = 3; tell("onto_footprint", { kind }); });
+    land.querySelector("[data-all-go]").addEventListener("click", () => { const f = document.querySelector("[data-brief]"), n = f && f.elements.next; if (n && n.dataset.own !== "1") { n.dataset.own = "all"; n.value = `${pick.selectedOptions[0].textContent}, ${D.kinds[kind][2]} ${land.querySelector('[data-all-n="2"]').nextElementSibling.textContent}`; const all = [0, 1, 2].map(i => land.querySelector(`[data-all-n="${i}"]`)); n.dispatchEvent(new CustomEvent("pl:footprint", { detail: { what: n.value, n: all.map(x => x.textContent), names: all.map(x => x.nextElementSibling.textContent) } })); } tell("onto_footprint", { kind }); });
     addEventListener("resize", () => { if (size() && seen) paint(); });
     try { new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { seen = true; o.disconnect(); go(kind); } }, { threshold: .3 }).observe(sky); } catch { seen = true; go(kind); }
   }
@@ -311,9 +311,13 @@
     btn.disabled = true; out.textContent = w.sending; const company = v("company") || (free.test(host) ? "" : host.toLowerCase());
     try { await window.plPlaces.send({ source: "ontology", industry: biz.value, email, ...(company ? { company: company.slice(0, 300) } : {}), locations: v("scale"), market: v("next").slice(0, 300) || city.selectedOptions[0].textContent, answers: { resolved: `${biz.value} in ${city.value}`, from } }); }
     catch { out.textContent = w.err; btn.disabled = false; return; }
-    tell("ontology_request", { scale: v("scale"), from }); f.classList.add("sent"); const done = f.querySelector("[data-done]"); done.hidden = false; done.querySelector("b").textContent = email; done.focus();
+    tell("ontology_request", { scale: v("scale"), from }); f.classList.add("sent"); const done = f.querySelector("[data-done]"); done.hidden = false; done.querySelector("b").textContent = email; done.focus({ preventScroll: true }); f.dispatchEvent(new CustomEvent("pl:sent", { detail: { email, company } }));
   };
   form?.addEventListener("submit", e => { e.preventDefault(); request(form, "form"); });
+  // what writes the paper and lights the city behind it (src/site/briefing.ts) comes when somebody is on the way there
+  if (form) { const near = () => { const x = document.createElement("script"); x.src = "/briefing.js"; document.head.append(x); }; try { new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); near(); } }, { rootMargin: "1200px 0px" }).observe(form); } catch { near(); } }
+  // the two quick questions after it: when, and how many. The last answer is sent once a hand has rested on it
+  let more = 0; form?.addEventListener("pl:more", e => { clearTimeout(more); const d = e.detail; more = setTimeout(() => { const email = String(form.elements.email.value).trim(), host = email.split("@")[1] ?? ""; window.plPlaces.send({ source: "ontology", industry: biz.value, email, ...(free.test(host) ? {} : { company: host.toLowerCase() }), locations: d.many ?? "", market: String(form.elements.next.value).trim().slice(0, 300), answers: { from: "briefing", when: d.when ?? "", many: d.many ?? "" } }).then(() => tell("ontology_more", { many: d.many ?? "", when: !!d.when })).catch(() => undefined); }, 1600); });
   fin.addEventListener("submit", e => { e.preventDefault(); request(e.target, "walk"); });
 
   // a browser that goes Back keeps what was picked in the lists: answer that, not the page's first example
