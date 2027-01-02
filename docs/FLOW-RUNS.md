@@ -512,7 +512,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   EAA pages, `ms-mdes-ui`, `major:cn-trademark`); 33 sentences read by hand have 15 days or more left (`cbp-5106`
   and `fre-business-tax` first). Gold cases: 236, 226 with curl, 9 by WebFetch, 1 not readable today. No widening: the
   08:48 run made today's. `flow-fix/in-hand` held nothing of another run's when this one began, and held this run's
-  commit from the moment it was made.
+  commit from the moment it was made. CI on that push (eed7840) passed the score checks and stopped in the same file at
+  part 7: the page's address read 850 milliseconds after the answer, while GitHub's machine was drawing a flight and the
+  page had not yet written it. That read waits for the address now, as does the press on the page's own answer, and the
+  rest of part 9's limits are the landing's (second push, 2027-01-02; the lesson says what to do the first time).
 - 2027-01-01, the fixing task (12:48 UTC): this run made the 08:48 run's three changes a second time, and the two runs
   now have a way to see each other. The 08:48 run was still at its checks when this one began and pushed two hours
   later (937e6f7, 14:54 UTC); nothing on GitHub showed its work, so this run read the library again, found the same

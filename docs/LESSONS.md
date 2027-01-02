@@ -18489,6 +18489,11 @@ The same day, the same cause in `npm run test:ask-city`: a picture of the city w
 took 35 seconds over two of them and more than 30 over a third, and the walk stopped there two runs in three (8c18c9c's first try,
 5f8c835). The picture now takes as long as the machine needs (three minutes at most); what it shows is what is checked.
 
+And once more the next run (eed7840, CI's first with both mended): the score checks passed there, and part 7 read the page's
+address 850 milliseconds after the answer, when the page writes it 700 after the last key by its own frames, and GitHub's machine
+was drawing a flight. It waits for the address now. Three of one kind in one file in a day: when one fixed second is found in a
+walk, every other read in that walk that follows something timed is looked at before the push, not after the next red run.
+
 ## 2027-01-01: Denver's one-day-a-line hours took the store's one line whole (found by the autonomy builder, item 126; no filing went out with it)
 
 **What happened.** A store's hours are kept as one line: an app's periods ("MONDAY 11:00-22:00; TUESDAY 11:00-22:00") or
