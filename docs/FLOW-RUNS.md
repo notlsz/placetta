@@ -560,7 +560,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   page had not yet written it. That read waits for the address now, as does the press on the page's own answer, and the
   rest of part 9's limits are the landing's (second push, 2027-01-02; the lesson says what to do the first time). That
   push (4ccebdb) stopped once more, on an eight-second limit for an old browser to reach the home page; e3b241b, with
-  the first mend, had passed whole. Every wait in the file now has the one limit (third push).
+  the first mend, had passed whole. Every wait in the file now has the one limit (third push). On the way to it
+  `scripts/push.sh` stopped twice on `test:does` beside other suites ("a yes says what it did"); another session found
+  the page's own cause and mended it (fec1297), and this run's change to that test was dropped for theirs. Main moved
+  under the gate five times, so that push took six passes.
 - 2027-01-01, the fixing task (12:48 UTC): this run made the 08:48 run's three changes a second time, and the two runs
   now have a way to see each other. The 08:48 run was still at its checks when this one began and pushed two hours
   later (937e6f7, 14:54 UTC); nothing on GitHub showed its work, so this run read the library again, found the same
