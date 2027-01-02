@@ -4,7 +4,11 @@
 // name only that store has: a word of the store's own name the business and the other stores don't share
 // ("flushing-lease.pdf"), or a place its address is in and no other store's is ("Queens certificate", 法拉盛租约,
 // "california-sellers-permit.pdf"). A name that fits two stores, or none, is nobody's in particular: the business's.
+// A document Odelia has read is also a store's when the premises address printed on it is that store's and no other
+// address is (item 130, 2027-01-02: "Scan 0042.pdf" with San Jose's address is San Jose's); that is kept on the
+// document (Doc.store), so every later job finds it without reading it again.
 import { placeNamesOf } from "./geo/storePlace";
+import { addressFact } from "./storeContact";
 import { simpPlace } from "./zhFold";
 import type { Doc, Store, Workspace } from "./model";
 
@@ -46,6 +50,8 @@ export function docStores(w: Workspace, docs: Doc[] = w.docs): Map<string, strin
   for (const d of docs) {
     const byApp = d.app ? stores.find(s => (s.apps ?? []).includes(d.app!)) : undefined;
     if (byApp) { out.set(d.id, byApp.id); continue; }
+    // the store the premises address printed on it is (printedStore), kept when it was read
+    if (d.store && stores.some(s => s.id === d.store)) { out.set(d.id, d.store); continue; }
     const a = d.app ? apps.get(d.app) : undefined;
     const text = [d.name.replace(/\.[a-z0-9]{2,4}$/i, ""), d.tag.en, d.tag.zh, a?.name.en ?? "", a?.name.zh ?? ""].join(" | ");
     const fit = stores.filter(s => (keys.get(s.id) ?? []).some(k => count.get(k) === 1 && says(text, k)));
@@ -69,4 +75,31 @@ export function otherStores(w: Workspace, docs: Doc[], storeId: string): Map<str
   const whose = docStores(w, docs);
   for (const d of docs) { const sid = whose.get(d.id); const s = sid && sid !== storeId ? stores.find(z => z.id === sid) : undefined; if (s) out.set(d.id, s); }
   return out;
+}
+
+/** Papers about the business as a whole, whose address is its office, never one store's premises: formation and
+ *  standing papers, the IRS's EIN letter, a W-9, tax returns and forms, payroll, a bank's papers. */
+const WHOLE_BUSINESS = /\barticles\b|\bcertificate of (formation|organi[sz]ation|incorporation|good standing|status|existence)\b|\boperating agreement\b|\bbylaws\b|\bpartnership agreement\b|\bstatement of information\b|\bannual report\b|\bregistered agent\b|\bbeneficial owner|\bEIN\b|employer identification|\bCP ?575\b|\bW-?9\b|\bW-?2\b|\b1099\b|\btax return\b|\bform (940|941|1065|1120)|\bpayroll\b|\bbank\b|\bloan\b|\bpromissory\b|\bguarant|营业执照|公司章程|章程/i;
+const ADDRESS_LABEL = /\baddress\b|\bpremises\b|\bstorefront\b|地址/i;
+
+/** The store a document is for by what is printed on it (docs/AUTONOMY.md item 130, 2027-01-02): every address it
+ *  states as the business's is one store's own place (addressFact's same place: "same" or "fix"), and that store's
+ *  alone; anything else is nobody's for sure and says nothing. Only with two stores or more, only for a paper about a
+ *  place (a lease, a permit, a certificate, a plan), never one about the business as a whole, and never against the
+ *  store its own name names (docStores' name rule). */
+export function printedStore(w: Workspace, doc: Doc, documentType: string, facts: { label: string; value: string }[]): Store | undefined {
+  const stores = w.stores ?? [];
+  if (stores.length < 2 || WHOLE_BUSINESS.test(documentType) || WHOLE_BUSINESS.test(doc.name)) return undefined;
+  if (doc.app && stores.some(s => (s.apps ?? []).includes(doc.app!))) return undefined;   // its application's store decides
+  const named = new Set<string>();
+  for (const f of facts.filter(f => ADDRESS_LABEL.test(f.label))) {
+    const a = addressFact(w, f.label, f.value);
+    if ((a.kind === "same" || a.kind === "fix") && a.store) named.add(a.store.id);
+    else if (a.kind !== "none" && /\d/.test(f.value)) return undefined;   // an address that is no store's here, or a move
+  }
+  if (named.size !== 1) return undefined;
+  const id = [...named][0];
+  const byName = docStores(w, [{ ...doc, app: undefined, store: undefined }]).get(doc.id);
+  if (byName && byName !== id) return undefined;
+  return stores.find(s => s.id === id);
 }
