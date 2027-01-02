@@ -225,6 +225,10 @@ export const CITIES: City[] = [
   // only the Missouri names match) and Indianapolis (Birdcall's five-unit deal, Hawaiian Bros)
   c("US-KCMO", "US", "Kansas City", "堪萨斯城", ["kansas city, mo", "kansas city, missouri", "kansas city mo", "kcmo", "密苏里州堪萨斯城"], false, "MO"),
   c("US-INDY", "US", "Indianapolis", "印第安纳波利斯", ["indianapolis", "印第安纳波利斯", "印第安纳波利斯市"], false, "IN"),
+  // added in the growth run of 2026-12-21 with the national and state steps until local ones are sourced: Buffalo (Just
+  // Salad into Western New York, Apr 2026; Angie's first New York store planned in Amherst). It matches only with its
+  // state: "buffalo" is also a dish and a sauce.
+  c("US-BUF", "US", "Buffalo", "布法罗", ["buffalo, ny", "buffalo, new york", "buffalo ny", "纽约州布法罗", "布法罗"], false, "NY"),
   c("QCY", "US", "Quincy", "昆西", ["quincy, ma", "quincy, massachusetts", "昆西"], false, "MA"),
   c("ROC", "US", "Rockville", "罗克维尔", ["rockville, md", "rockville, maryland", "rockville md", "罗克维尔", "洛克维尔"], true, "MD"),
   ...([["Detroit", "底特律", "MI"], ["Charlotte", "夏洛特", "NC"], ["Nashville", "纳什维尔", "TN"], ["Salt Lake City", "盐湖城", "UT"], ["Albuquerque", "阿尔伯克基", "NM"]] as const)
