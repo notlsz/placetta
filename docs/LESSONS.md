@@ -18678,6 +18678,23 @@ with the name the last one ended on, so a name added or taken out anywhere is a 
 page's names in the page's order, so the two can be laid side by side. A sentence that samples a list watches only the names it samples.
 The other lists of nationalities in the visa library are not quoted whole yet (docs/FLOW-RUNS.md, open work).
 
+## 2027-01-02: Chad's visa-free list went from 56 countries to 15 the next day, and a name added after the last one would not have been seen (found by the re-read the day it showed)
+
+**What happened.** The day after evisa.td's list grew from 22 names to 56, it held 15 and Chad itself: Barbados, Benin, Bermuda, Cameroon,
+Congo, Côte d'Ivoire, Dominica, Gabon, Equatorial Guinea, Micronesia, Nigeria, the Central African Republic, Saint Vincent and the
+Grenadines, Suriname and Togo. The 34 names of January 1 were gone, and seven of the first 22 with them (Burkina Faso, the Cook Islands,
+Mali, Mauritania, Niger, Rwanda, Senegal). The page was fetched five times with two user agents and gave the same list each time; no
+article on the site says why. The list quoted whole the day before did its work: all five pieces were called gone at the first re-read,
+and the library has the 15 now. From the January 1 push to this one (about a day) a national of any of those 41 countries who asked
+was told Chad needs no visa of them, which is what Chad's own page said on January 1 and does not say today.
+On the way: the last piece ended on the list's last name ("Zambie Zimbabwe"), so a name added after it would have left every piece
+standing.
+
+**Rule.** A list quoted whole is quoted from its heading to whatever the page prints after its last name (here the button, "Fermer"), so
+a name added at either end is a sentence gone like one added in the middle. A name taken off a visa-free list is the direction that
+strands a person, so such a list is re-read every day the re-read runs, and the library follows the office's page the same day, in
+either direction, without waiting to learn why it moved.
+
 ## 2027-01-01: the check for an office that has stopped called two open programs stopped (the re-read's first whole run with it)
 
 **What happened.** The check added on 2026-12-31 (`stopped`, scripts/eval/proof-read.py) looks on a page for its own words that its

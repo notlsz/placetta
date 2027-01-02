@@ -222,7 +222,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
   in Las Vegas, Clark County, Henderson, Tampa, Miami, Milpitas and Alhambra; the
   states' alcohol licences), one a run. Of the states' alcohol licences Georgia's, Florida's, Texas's,
-  Washington's and Virginia's carry a rule (Texas since 2026-12-30, from TABC's own sheet for the permit; Washington since 2026-12-31; Virginia since 2027-01-01); New Jersey's, Massachusetts's,
+  Washington's, Virginia's and Massachusetts's carry a rule (Texas since 2026-12-30, from TABC's own sheet for the permit; Washington since 2026-12-31; Virginia since 2027-01-01; Massachusetts since 2027-01-02); New Jersey's,
   Pennsylvania's and Utah's carry none yet. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
   (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Read on 2026-12-12
   and found to state no term: Milpitas's business licence pages (milpitas.gov/243/Apply and /251/Renew say only that
@@ -246,9 +246,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   is not to be widened for a quote: give renewal sentences a list of code publishers of their own, each with the city
   page that links to it; San Gabriel's § 110.07 waits on the same), and a cycle for "the end of the month before the
   month it was issued" (src/renewal.ts; twelve months from the approval would be up to a month late). Next: the other
-  states' alcohol licences (Utah's licensing page speaks of a renewal month and names none; Pennsylvania, New Jersey and
-  Massachusetts unread).
-  Done: Virginia's ABC retail license (2027-01-01: one to three years, by the date printed on the license, Code of
+  states' alcohol licences (Utah's licensing page speaks of a renewal month and names none; Pennsylvania and New Jersey
+  unread).
+  Done: Massachusetts's section 12 alcohol license (2027-01-02: every year by December 31, M.G.L. c.138 § 23 on the
+  General Court's site, "Every license and permit granted under the provisions of this chapter, unless otherwise
+  provided in such provisions, shall expire on December thirty-first of the year of issue"; read with curl. One issued
+  in November ends that December 31. A seasonal license has its own dates and is not the row's);
+  Virginia's ABC retail license (2027-01-01: one to three years, by the date printed on the license, Code of
   Virginia § 4.1-203(D) on the General Assembly's site, "shall continue until the last day of the twelfth month next
   ensuing or the last day of the designated month and year of expiration", and "The Board may grant licenses for one
   year or for multiple years, not to exceed three years"; read with curl. The term is the Board's to set, so Odelia asks
@@ -500,6 +504,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2027-01-02, the fixing task (08:48 UTC): Chad's visa-free list changed again, and the re-read caught it the day it
+  showed. evisa.td held 56 names on January 1 and holds 15 and Chad itself today, every one from the first 22 (the 34
+  added yesterday are gone, and Burkina Faso, the Cook Islands, Mali, Mauritania, Niger, Rwanda and Senegal with them);
+  five fetches, two user agents, the same list; nothing on the site says why. The library has the 15 (`TD_FREE`,
+  src/visas/world.ts), the e-Visa is for everybody else again, and the list is quoted from its heading to the button
+  under its last name, so a name added at the end is seen too (lesson, row, two properties). For about a day a
+  national of one of the 41 countries taken off was told Chad asks no visa of them, as Chad's page said on January 1.
+  The rest of evisa.td's rows (the e-Visa, its fees article, the legal notice) were read again and stand. The watch:
+  no "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check held (484
+  places, 11 kinds, 5,324 plans, baseline met); two schedules late at the start and two now (the sentinel 3.1 hours,
+  the waiting check 6.9), so the watch's two checks ran here. CI on main: 648a4a7's run was cancelled when d2ac13d
+  (another session's) came in, and d2ac13d's was still running when this was written; the sentinel's #308 is about
+  4ccebdb and closes on the next finished pass, #306 (`test:lessons` with no guides built) as before. The walk held on
+  main as it stood: types, sectors, agent (5,119), lessons (779 properties, 130,081 cases), home, smart, edges,
+  invariants (26,174 cases), jurisdictions, 1,151 deno tests, the build, leak, seo (506). The sources were read again
+  (2,670 proofs: 2,474 with curl today, 60 by WebFetch, 11 in a browser, 125 unreadable today and kept at their last
+  day, none not found once Chad's were mended; the four that answer a not-found page are the four under Open work; 33
+  sentences read by hand have 14 days or more left, `cbp-5106` and `fre-business-tax` first). Gold cases: 236, 226 with
+  curl, 9 by WebFetch, 1 unreadable today (`ga-food-manager`), none missing. Widened (Open work, renewal rules):
+  Massachusetts's section 12 alcohol license renews every year by December 31, from M.G.L. c.138 § 23 on the General
+  Court's own site, read today with curl. `flow-fix/in-hand` held another session's two commits (the /ask walk's
+  waits, and `test:does`), under eight hours old and not on main, so nothing of this run's went there.
 - 2027-01-02, the fixing task (04:48 UTC): CI on 4ccebdb stopped at 05:15 UTC in part 8 of `test:ask-page` (an old
   browser's line had eight seconds to reach the home page), and two sessions went to mend it again. This run said so on
   `flow-fix/in-hand` at 05:35; the session that made 4ccebdb was watching its own push, mended it and wrote over that

@@ -162,6 +162,12 @@ export const BEACHHEAD: OfficialForm[] = [
     agency: B("Your city or town's licensing board, with the Alcoholic Beverages Control Commission", "所在市镇许可委员会（会同酒类饮料管理委员会）"), level: "city", where: "MA", segments: [R], needs: { alcohol: true }, method: "in_person", order: 71,
     how: B("A licensed common victualler applies to the local licensing authority for a wines-and-malt or all-alcohol license; the ABCC approves it.", "持普通餐饮执照者向地方许可机关申请葡萄酒与麦芽饮料或全酒类执照，由酒类饮料管理委员会批准。"),
     url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXX/Chapter138/Section2", info: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXX/Chapter138/Section2", fee: null,
+    // M.G.L. c.138 § 23, on the General Court's own site (read 2027-01-02 with curl): every license under the chapter ends
+    // December 31 of the year it is issued, "unless otherwise provided in such provisions"; a section 12 license held
+    // for the whole year is an annual one, so one issued in November still ends that December 31 (as Georgia's, above).
+    // A seasonal license has its own dates and is not this row's
+    renews: B("Every year by December 31.", "每年 12 月 31 日前。"),
+    renewsProof: { quote: "shall expire on December thirty-first of the year of issue", read: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXX/Chapter138/Section23", checked: "2027-01-02" },
     proof: P("sell or expose or keep for sale, store, transport, import or export alcoholic beverages or alcohol, except as authorized by this chapter", "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXX/Chapter138/Section2") }),
   f({ id: "pa-plcb", form: "Restaurant liquor license (new, or by transfer)", title: B("Pennsylvania restaurant liquor license", "宾夕法尼亚州餐厅酒类执照"),
     agency: B("Pennsylvania Liquor Control Board", "宾夕法尼亚州酒类管理委员会"), level: "state", where: "PA", segments: [R], needs: { alcohol: true }, method: "online", order: 71,
