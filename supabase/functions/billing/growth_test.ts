@@ -5,7 +5,7 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { chargeStep, filingFactsOf, filingQuote, HQ_MINIMUM, hqCheckout, hqSyncStep, moduleApproval, moduleOf, modulePriceOk, moduleQuote, moduleUnits, ownerPriceOk, prorationCents, QUOTE_TTL_S, termOf, termPriceEnv, termPriceOk } from "./logic.ts";
 import { quoteFiling } from "../../../src/overage.ts";
-import { APPROVED, PUBLISHED } from "../../../src/pricing.ts";
+import { APPROVED, PLAN_STORE_YEAR_USD, PUBLISHED } from "../../../src/pricing.ts";
 
 const month = (o: Partial<{ locations: number; used: number; chargedCents: number; capCents: number; packCents: number; assistedCents: number | null }> = {}) =>
   ({ locations: 2, used: 0, chargedCents: 0, capCents: 0, packCents: 4900, assistedCents: 19900, ...o });
@@ -111,7 +111,7 @@ Deno.test("the brand plan: headquarters pays only when it chose to, with the pub
   const f = hqCheckout({ billTo: "franchisee", tier: "essentials", locations: 12, people: 50 });
   assert(!f.ok && f.quote.yearUsd === 0);
   const small = hqCheckout({ billTo: "hq", tier: "essentials", locations: 3, people: 4 });
-  assert(small.ok && small.quote.locationsUsd === 3 * PUBLISHED.essentialsMonth * 12 && small.quote.yearUsd === PUBLISHED.hqFromYear && small.quote.topUpUsd > 0);
+  assert(small.ok && small.quote.locationsUsd === 3 * PLAN_STORE_YEAR_USD && small.quote.yearUsd === PUBLISHED.hqFromYear && small.quote.topUpUsd > 0);
   const big = hqCheckout({ billTo: "hq", tier: "pro", locations: 20, people: 70 });
   const extra = 70 - 20 * APPROVED.includedPeoplePerLocation;
   assert(big.ok && big.quote.extraPeople === extra && big.quote.peopleUsd === extra * APPROVED.personYearUsd && big.quote.topUpUsd === 0
@@ -119,18 +119,18 @@ Deno.test("the brand plan: headquarters pays only when it chose to, with the pub
   assert(!hqCheckout({ billTo: "hq", tier: "essentials", locations: 0, people: 0 }).ok);
 });
 Deno.test("a paying headquarters: the count follows its locations, and the minimum shrinks as they join", () => {
-  const plan = { id: "si_loc", quantity: 1, price: { unit_amount: 178800, product: { id: "prod_plan", name: "Placetta store plan" } } }, top = { id: "si_min", quantity: 1, price: { unit_amount: 2321200, product: { id: "prod_min", name: HQ_MINIMUM } } };
-  const x = { locationUsd: PUBLISHED.essentialsMonth * 12, floorUsd: PUBLISHED.hqFromYear, peopleUsd: 0 };
+  const plan = { id: "si_loc", quantity: 1, price: { unit_amount: 149000, product: { id: "prod_plan", name: "Placetta store plan" } } }, top = { id: "si_min", quantity: 1, price: { unit_amount: 2351000, product: { id: "prod_min", name: HQ_MINIMUM } } };
+  const x = { locationUsd: PLAN_STORE_YEAR_USD, floorUsd: PUBLISHED.hqFromYear, peopleUsd: 0 };
   assertEquals(hqSyncStep([plan, top], plan, { ...x, locations: 1 }), null);
-  // 11 locations: $19,668 for them and $5,332 to the minimum, $25,000 in all
+  // 11 locations: $16,390 for them and $8,610 to the minimum, $25,000 in all
   const at11 = hqSyncStep([plan, top], plan, { ...x, locations: 11 })!;
-  assertEquals([at11["items[0][id]"], at11["items[0][quantity]"], at11["items[1][id]"], at11["items[1][price_data][unit_amount]"], at11["items[1][price_data][product]"]], ["si_loc", "11", "si_min", "533200", "prod_min"]);
-  assertEquals(11 * 178800 + Number(at11["items[1][price_data][unit_amount]"]), PUBLISHED.hqFromYear * 100);
+  assertEquals([at11["items[0][id]"], at11["items[0][quantity]"], at11["items[1][id]"], at11["items[1][price_data][unit_amount]"], at11["items[1][price_data][product]"]], ["si_loc", "11", "si_min", "861000", "prod_min"]);
+  assertEquals(11 * 149000 + Number(at11["items[1][price_data][unit_amount]"]), PUBLISHED.hqFromYear * 100);
   // past it, the minimum charges nothing; and with no location left, one is still counted and the minimum is whole
   assertEquals(hqSyncStep([plan, top], plan, { ...x, locations: 40 })!["items[1][price_data][unit_amount]"], "0");
   assertEquals(hqSyncStep([plan, top], plan, { ...x, locations: 0 }), null);
   // people already on the subscription count toward the minimum, and a brand with no minimum line changes its count alone
-  assertEquals(hqSyncStep([plan, top], plan, { ...x, locations: 1, peopleUsd: 5 * APPROVED.personYearUsd })!["items[0][price_data][unit_amount]"], String(2321200 - 5 * APPROVED.personYearUsd * 100));
+  assertEquals(hqSyncStep([plan, top], plan, { ...x, locations: 1, peopleUsd: 5 * APPROVED.personYearUsd })!["items[0][price_data][unit_amount]"], String(2351000 - 5 * APPROVED.personYearUsd * 100));
   assertEquals(hqSyncStep([plan], plan, { ...x, locations: 20 }), { "items[0][id]": "si_loc", "items[0][quantity]": "20", proration_behavior: "create_prorations" });
 });
 Deno.test("the term: one, two or three years, else one", () => {

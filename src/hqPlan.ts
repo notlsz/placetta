@@ -8,7 +8,7 @@
                  billed from STRIPE_PRICE_HQ_PERSON), with the published "from $25,000 a year" as the floor
    Headquarters' own people who only look at the dashboard are never counted. No imports but the price list, so the
    billing function (Deno) prices it with the same code. */
-import { APPROVED, PUBLISHED } from "./pricing.ts";
+import { APPROVED, PLAN_STORE_YEAR_USD, PUBLISHED, SIMPLE } from "./pricing.ts";
 
 type Bi = { en: string; zh: string };
 const B = (en: string, zh: string): Bi => ({ en, zh });
@@ -26,10 +26,13 @@ const money = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 export function hqQuote(x: HqPlanIn): HqQuote {
   const locations = Math.max(0, Math.floor(x.locations)), people = Math.max(0, Math.floor(x.people));
   const includedPeople = locations * APPROVED.includedPeoplePerLocation, extraPeople = Math.max(0, people - includedPeople);
-  const per = (x.tier === "pro" ? PUBLISHED.proMonth : PUBLISHED.essentialsMonth) * 12;
+  // a location is the store plan's yearly price, the Stripe price its checkout uses ($1,490, two months free); Pro is quoted by the team
+  const per = x.tier === "pro" ? PUBLISHED.proMonth * 12 : PLAN_STORE_YEAR_USD;
   if (x.billTo === "franchisee") {
     return { billTo: x.billTo, locations, people, includedPeople, extraPeople, locationsUsd: 0, peopleUsd: 0, floorUsd: 0, topUpUsd: 0, yearUsd: 0,
-      lines: [B(`Each franchisee pays for its own stores at ${money(per / 12)} a location a month, billed yearly. Headquarters pays nothing to see them all.`, `每位加盟商按每店每月 ${money(per / 12)}（按年计费）为自己的门店付费。总部查看所有门店无需付费。`)] };
+      lines: [x.tier === "pro"
+        ? B(`Each franchisee pays for its own stores at ${money(per / 12)} a location a month, billed yearly. Headquarters pays nothing to see them all.`, `每位加盟商按每店每月 ${money(per / 12)}（按年计费）为自己的门店付费。总部查看所有门店无需付费。`)
+        : B(`Each franchisee pays for its own stores at ${money(SIMPLE.planStoreMonthlyUsd)} a location a month, or ${money(per)} a year. Headquarters pays nothing to see them all.`, `每位加盟商为自己的门店付费：每店每月 ${money(SIMPLE.planStoreMonthlyUsd)}，或每年 ${money(per)}。总部查看所有门店无需付费。`)] };
   }
   const locationsUsd = locations * per, peopleUsd = extraPeople * APPROVED.personYearUsd;
   const floorUsd = PUBLISHED.hqFromYear, sum = locationsUsd + peopleUsd, topUpUsd = locations > 0 ? Math.max(0, floorUsd - sum) : 0;

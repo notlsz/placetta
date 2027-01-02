@@ -16,7 +16,7 @@
    Expansion prompts: when a customer adds a market or a module, say what it adds before anything is bought. Nothing in
    this file charges anything. No imports but the price list, so the monitor (Deno) sends the same notice. */
 import { nOf } from "./count.ts";
-import { APPROVED, termYearCents } from "./pricing.ts";
+import { APPROVED, PLAN_STORE_YEAR_USD, termYearCents } from "./pricing.ts";
 
 type Bi = { en: string; zh: string };
 const B = (en: string, zh: string): Bi => ({ en, zh });
@@ -45,7 +45,7 @@ export function disclosure(t: Omit<Term, "tier"> & { tier?: Term["tier"];
    *  until 2027-01-01 as the locations alone: "$1,788 a year" beside a charge of $25,000 */ hqYearUsd?: number }): Bi {
   const n = Math.max(1, Math.floor(t.locations));
   if (t.hqYearUsd !== undefined) {
-    const y = money(t.hqYearUsd), each = money(yearUsd({ ...t, tier: t.tier ?? "essentials", locations: 1 }));
+    const y = money(t.hqYearUsd), each = money(t.tier === "pro" ? yearUsd({ ...t, tier: "pro", locations: 1 }) : PLAN_STORE_YEAR_USD);
     return B(`Renews automatically. Your plan is for one year at ${y} a year, for ${n === 1 ? "the 1 location" : `the ${n} locations`} that ${n === 1 ? "has" : "have"} joined, then renews every year at the same price until you cancel. A location that joins later costs ${each} a year, past the headquarters minimum. Cancel online any time on this page: one click, no call. Government fees are separate and paid to each agency.`,
       `自动续费。您的方案期限为一年，已加入的 ${n} 家门店合计每年 ${y}，到期后按相同价格每年自动续费，直到您取消。之后加入的门店，超出总部最低额后每家每年 ${each}。可随时在本页在线取消：点一下即可，无需致电。政府费用另计，直接付给各机构。`);
   }

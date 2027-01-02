@@ -23,7 +23,7 @@ import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, HQ_MINIM
   returnOrigins, safeReturn, simpleApproval, simpleQuote, type Store, storesFrom, STRIPE_FAILED, LIVE_SUB, packCheckoutParams, SIMPLE_PACK_CREDIT_USD, syncStep } from "./logic.ts";
 import { moduleById } from "../../../src/modules.ts";
 import { giftCreditParams, normalizeCode } from "./gift.ts";
-import { APPROVED, chargedOnApproval, MODULE_PRICES, planTerms, OWNER_PRICE_ENV, priceModelOf, PUBLISHED, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
+import { APPROVED, chargedOnApproval, MODULE_PRICES, planTerms, OWNER_PRICE_ENV, PLAN_STORE_YEAR_USD, priceModelOf, PUBLISHED, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
 import { OUTCOME_NOTICE, stripeRaw, sweep, type Claimed, type Notice } from "../_shared/outcome.ts";
 // The simple model (src/pricing.ts SIMPLE, docs/PRICING.md), for every workspace that wasn't a customer before it shipped
 // (billing.price_model = 'simple'). Customers from before ('legacy') keep the plans above, and the old checkouts stay
@@ -290,7 +290,7 @@ async function hqAction(body: Record<string, unknown>, user: { id: string; email
         // the location line: the store plan's yearly price (or, for a brand plan from before, its own price)
         const item = (sub.items?.data ?? []).find((i: { price?: { id?: string; lookup_key?: string | null } }) => storePlanItemOf(i.price, env) === "plan" || !!itemOf(i.price, env) && itemOf(i.price, env) !== "pack");
         const people = (sub.items?.data ?? []).find((i: { price?: { id?: string } }) => !!i.price?.id && i.price.id === env(OWNER_PRICE_ENV.hqPerson.env))?.quantity ?? 0;
-        const step = hqSyncStep(sub.items?.data ?? [], item, { locations: c.locations, locationUsd: PUBLISHED.essentialsMonth * 12, floorUsd: PUBLISHED.hqFromYear, peopleUsd: people * APPROVED.personYearUsd });
+        const step = hqSyncStep(sub.items?.data ?? [], item, { locations: c.locations, locationUsd: PLAN_STORE_YEAR_USD, floorUsd: PUBLISHED.hqFromYear, peopleUsd: people * APPROVED.personYearUsd });
         if (step) await stripe(`subscriptions/${encodeURIComponent(String(plan.subscription_id))}`, step);
       }
       const { data: n } = await admin.rpc("hq_cover_apply", { p_email: email });
