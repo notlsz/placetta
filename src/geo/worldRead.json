@@ -1,6 +1,6 @@
 {
  "embargo": {
-  "read": "2027-01-01",
+  "read": "2027-01-02",
   "programs": [
    {
     "name": "Afghanistan-Related Sanctions",
@@ -185,7 +185,7 @@
   ]
  },
  "conflicts": {
-  "read": "2027-01-01",
+  "read": "2027-01-02",
   "listed": [
    {
     "name": "Conflict With Iran",

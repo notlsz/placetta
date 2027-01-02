@@ -934,9 +934,16 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     const q = v.listed!.map(l => l.quote.trim().split(/\s+/));
     return (q.length > 0 && !!v.only?.nationals.length && v.listed!.every(l => l.read === v.proof.read)
       && q.every((w, i) => i === 0 || [1, 2, 3, 4].some(n => w.slice(0, n).join(" ") === q[i - 1].slice(-n).join(" ")))) || `${v.id}: its list has a gap between two pieces`; });
-  forEvery("visa: Chad's exempt list is held as the page has it, and its e-Visa is for nobody on it", [["KE", true], ["KW", true], ["ZA", true], ["MA", true], ["NG", true], ["CM", true], ["US", false], ["CN", false], ["FR", false], ["TD", false]] as [string, boolean][], ([c, free]) => {
+  // 2027-01-02: the next day the list was 15 names, all from the first 22: the 34 of January 1 were gone, and seven of the
+  // first ones with them (Niger and Senegal among them). The whole quote saw it that day. Taking a name off is the
+  // direction that strands somebody: told they need no visa, refused at the border. And the last piece had ended on the
+  // list's last name, so a name added after it would have been seen by nothing: the pieces now run from the list's
+  // heading to the button under it.
+  forEvery("visa: Chad's exempt list is held as the page has it, and its e-Visa is for nobody on it", [["NG", true], ["CM", true], ["BJ", true], ["FM", true], ["TG", true], ["KE", false], ["KW", false], ["ZA", false], ["MA", false], ["NE", false], ["SN", false], ["US", false], ["CN", false], ["FR", false], ["TD", false]] as [string, boolean][], ([c, free]) => {
     const f = VISAS.find(v => v.id === "td-visa-free"), e = VISAS.find(v => v.id === "td-evisa");
-    return (!!f?.listed && f.only?.nationals.length === 56 && new Set(f.only.nationals).size === 56 && f.only.nationals.includes(c) === free && !!e?.notFor && e.notFor.includes(c) === free && e.notFor.length === 56) || `${c}: free is not ${free}`; });
+    return (!!f?.listed && f.only?.nationals.length === 15 && new Set(f.only.nationals).size === 15 && f.only.nationals.includes(c) === free && !!e?.notFor && e.notFor.includes(c) === free && e.notFor.length === 15) || `${c}: free is not ${free}`; });
+  forEvery("visa: Chad's list is quoted from its heading to the button under its last name, so a name added at either end is a sentence gone", [VISAS.find(v => v.id === "td-visa-free")], f =>
+    (!!f?.listed?.length && f.listed[0].quote.startsWith("Les pays exemptés de visa : ") && f.listed[f.listed.length - 1].quote.endsWith(" Togo Fermer")) || "the list's first piece doesn't begin at its heading, or its last doesn't end past its last name");
   // 2026-12-03 (night): a compiled Python file was tracked, and a test run changed it under a rebase. The rule lived
   // only in .gitignore; this reads what git tracks.
   { const tracked = spawnSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout?.split("\n").filter(Boolean) ?? [];
