@@ -52,6 +52,8 @@ site/ask.js
 site/ask-engine.js
 site/ask-ear.js
 site/briefing.js
+site/rollout.js
+site/data/ask/moonleaf.json
 site/media/ask/ear.wasm
 dist-single/
 leads/

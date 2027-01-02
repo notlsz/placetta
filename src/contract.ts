@@ -40,8 +40,15 @@ export function yearUsd(t: Term): number {
 
 /** The terms, said before checkout, next to the button that agrees to them (§ 17602(a)(1)). With no tier chosen yet,
  *  both published prices are said. */
-export function disclosure(t: Omit<Term, "tier"> & { tier?: Term["tier"] }): Bi {
+export function disclosure(t: Omit<Term, "tier"> & { tier?: Term["tier"];
+  /** headquarters paying for its brand (src/hqPlan.ts hqQuote): the whole year's charge, its minimum and the people past those included with it. Said
+   *  until 2027-01-01 as the locations alone: "$1,788 a year" beside a charge of $25,000 */ hqYearUsd?: number }): Bi {
   const n = Math.max(1, Math.floor(t.locations));
+  if (t.hqYearUsd !== undefined) {
+    const y = money(t.hqYearUsd), each = money(yearUsd({ ...t, tier: t.tier ?? "essentials", locations: 1 }));
+    return B(`Renews automatically. Your plan is for one year at ${y} a year, for ${n === 1 ? "the 1 location" : `the ${n} locations`} that ${n === 1 ? "has" : "have"} joined, then renews every year at the same price until you cancel. A location that joins later costs ${each} a year, past the headquarters minimum. Cancel online any time on this page: one click, no call. Government fees are separate and paid to each agency.`,
+      `自动续费。您的方案期限为一年，已加入的 ${n} 家门店合计每年 ${y}，到期后按相同价格每年自动续费，直到您取消。之后加入的门店，超出总部最低额后每家每年 ${each}。可随时在本页在线取消：点一下即可，无需致电。政府费用另计，直接付给各机构。`);
+  }
   const ess = money(yearUsd({ ...t, tier: "essentials" })), pro = money(yearUsd({ ...t, tier: "pro" }));
   const price = t.tier ? B(`${money(yearUsd({ ...t, tier: t.tier }))} a year`, `每年 ${money(yearUsd({ ...t, tier: t.tier }))}`)
     : B(`${ess} a year for Essentials or ${pro} for Pro`, `基础版每年 ${ess}，专业版每年 ${pro}`);

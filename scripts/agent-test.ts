@@ -24,7 +24,7 @@ import { family, proven } from "../src/jobs";
 import { applyChange, confirmChange, normalizeState, type Step } from "../src/core";
 import { eastLine } from "../src/geo/eastLine";
 import { addressFact, confirmFact, factContactWhat, factStores, factToStore, labelSaysWhose } from "../src/storeContact";
-import { docStores } from "../src/storeDocs";
+import { docStores, printedStore } from "../src/storeDocs";
 import { addUsed, sourceLinks, usedBy } from "../src/sources";
 import { apiModel, DOCS_PER_RUN, factFor, liveAgent, makeTools, messagesModel, pdfPages, READ_ONLY, rules, runAll, runTool, type Block, type Made, type Role, type Services } from "../src/live";
 import { MAX_TOOLS, tokenLimit, TOKEN_LIMIT_DEFAULT } from "../supabase/functions/agent-run/limits";
@@ -4983,6 +4983,51 @@ async function contactByFactForStore() {
     ok(rec.ok && rec.parsed?.other_store === "Flushing, Main St" && /never count its rows or totals as San Jose/.test(String(rec.parsed?.note)), "San Jose's job: read_records reads Flushing's payroll and marks it Flushing's", rec.parsed);
     const recMain = callNamed(await run([["read_records", { document: "flushing-payroll.csv" }]], {}), "read_records")[0];
     ok(recMain.ok && recMain.parsed?.other_store === undefined, "the main Odelia's read_records marks nothing");
+  }
+  // item 130: a document is the store whose premises address is printed on it, kept on the document once it was read
+  {
+    const doc = (id: string, name: string, extra: Record<string, unknown> = {}) => ({ id, name, kind: "pdf" as const, size: 100, by: "you" as const, at: "2026-12-20T00:00:00Z", tag: same("Uploaded"), ...extra });
+    const SJA = "1 N First St, San Jose, CA 95113", FLA = "136-20 Roosevelt Ave, Flushing, NY 11354";
+    const at = (v: string, label = "Address") => [{ label, value: v }];
+    const scan = doc("s", "Scan 0042.pdf");
+    ok(printedStore(twoJob, scan, "Certificate of Occupancy", at(SJA))?.id === "sj" && printedStore(twoJob, scan, "Lease", at("1 North First Street, San Jose, CA 95113", "Premises"))?.id === "sj",
+      "a scan whose name says nothing, with San Jose's premises printed on it (as written or spelled out), is San Jose's");
+    ok(printedStore(twoJob, scan, "Lease", [...at(SJA), ...at(FLA)]) === undefined && printedStore(twoJob, scan, "Lease", at("500 Market St, San Francisco, CA 94105")) === undefined
+      && printedStore(twoJob, scan, "Lease", [...at(SJA), ...at("500 Market St, San Francisco, CA 94105")]) === undefined,
+      "two stores' addresses, an address that is no store's, or a store's beside another place: nobody's for sure");
+    ok(printedStore(twoJob, scan, "Articles of Organization", at(SJA)) === undefined && printedStore(twoJob, scan, "IRS EIN confirmation letter (CP 575)", at(SJA)) === undefined && printedStore(twoJob, doc("w9", "w9-signed.pdf"), "Form", at(SJA)) === undefined,
+      "a paper about the business as a whole (its articles, its EIN letter, a W-9) stays the business's, whatever office it names");
+    ok(printedStore(twoJob, doc("n", "flushing-lease.pdf"), "Lease", at(SJA)) === undefined && printedStore(twoJob, doc("a", "plan.pdf", { app: "sj-health" }), "Plan", at(FLA)) === undefined,
+      "never against the store its own name names, nor over its application's store");
+    ok(printedStore({ ...twoJob, stores: [twoJob.stores![1]] } as Workspace, scan, "Lease", at(SJA)) === undefined, "with one store there is nothing to tell apart");
+    ok(docStores({ ...twoJob, docs: [doc("k", "Scan 0042.pdf", { store: "sj" }), doc("g", "Scan 0043.pdf", { store: "gone" })] } as Workspace).get("k") === "sj"
+      && docStores({ ...twoJob, docs: [doc("g", "Scan 0043.pdf", { store: "gone" })] } as Workspace).get("g") === "", "docStores reads the store kept on a document, and not one that no longer exists");
+    const docs = [doc("x-sj", "Scan 0042.txt"), doc("x-fl", "Scan 0043.txt"), doc("x-art", "Scan 0044.txt"), doc("x-lease", "lease-old.txt")];
+    const files = new Map([["Scan 0042.txt", fileOf("Scan 0042.txt", `CERTIFICATE OF OCCUPANCY. Location: ${SJA}. Occupant: Lucky Leaf Tea LLC`)],
+      ["Scan 0043.txt", fileOf("Scan 0043.txt", `LEASE. Premises: ${FLA}. Tenant: Lucky Leaf Tea LLC`)], ["Scan 0044.txt", fileOf("Scan 0044.txt", `ARTICLES OF ORGANIZATION. Lucky Leaf Tea LLC. Principal office: ${SJA}`)],
+      ["lease-old.txt", fileOf("lease-old.txt", "LEASE. Tenant: Lucky Leaf Tea LLC")]]);
+    const json = (p: string) => /Scan 0042/.test(p) ? { document_type: "Certificate of Occupancy", facts: [{ label: "Address", value: SJA, quote: SJA }], quotes: {} }
+      : /Scan 0043/.test(p) ? { document_type: "Lease", facts: [{ label: "Premises address", value: FLA, quote: FLA }, { label: "Legal name", value: "Lucky Leaf Tea LLC", quote: "Lucky Leaf Tea LLC" }], quotes: {} }
+      : /Scan 0044/.test(p) ? { document_type: "Articles of Organization", facts: [{ label: "Address", value: SJA, quote: SJA }], quotes: {} } : { document_type: "Lease", quotes: {} };
+    const ws = { ...twoJob, docs } as Workspace;
+    const run = (w: Workspace, o: Record<string, unknown>, calls: [string, Record<string, unknown>][]) => agent({ ws: w, files, json, prompt: "Go through our papers.", script: [() => ask(...calls), () => say("Done.")], ...o } as Parameters<typeof agent>[0]);
+    type Rev = { reviewed: { name: string; store?: string; store_because?: string; other_store?: string; business_facts?: unknown[] }[]; do_next?: string };
+    const main = await run(ws, {}, [["review_documents", {}]]), mainP = callNamed(main, "review_documents")[0].parsed as Rev, kept = (r: typeof main, id: string) => r.w.docs.find(d => d.id === id)?.store;
+    const row = (p: Rev, n: string) => p.reviewed.find(r => r.name === n);
+    ok(kept(main, "x-sj") === "sj" && kept(main, "x-fl") === "fl" && kept(main, "x-art") === undefined && kept(main, "x-lease") === undefined,
+      "the main Odelia's review keeps on each scan the store whose premises it prints; the articles and a lease that prints none stay the business's", main.w.docs.map(d => [d.name, d.store]));
+    ok(row(mainP, "Scan 0042.txt")?.store === "San Jose, First St" && /premises address/.test(String(row(mainP, "Scan 0042.txt")?.store_because)) && row(mainP, "Scan 0044.txt")?.store === undefined && main.w.audit.some(e => e.action.en === "Put a document with its store"),
+      "and says so in what it returns and in the audit trail", mainP.reviewed);
+    const after = { ...ws, docs: main.w.docs } as Workspace, whose = docStores(after);
+    ok(whose.get("x-sj") === "sj" && whose.get("x-fl") === "fl" && whose.get("x-art") === "", "from then on every job finds Scan 0042 as San Jose's and Scan 0043 as Flushing's, without reading them again");
+    const sjFind = callNamed(await run(after, child, [["find_documents", { query: "scan" }]]), "find_documents")[0].parsed as { documents: { name: string; store?: string; other_store?: string }[] };
+    ok(sjFind.documents[0]?.name === "Scan 0042.txt" && sjFind.documents[0].store === "San Jose, First St" && sjFind.documents.find(d => d.name === "Scan 0043.txt")?.other_store === "Flushing, Main St",
+      "San Jose's job: its own scan first, Flushing's marked Flushing's", sjFind.documents);
+    const sjLater = callNamed(await run(after, child, [["review_documents", {}]]), "review_documents")[0].parsed as Rev & { other_stores_left_out?: number };
+    ok(!sjLater.reviewed.some(r => r.name === "Scan 0043.txt") && sjLater.other_stores_left_out === 1, "and San Jose's review with none named leaves Flushing's scan out", sjLater);
+    const sjFirst = callNamed(await run(ws, child, [["review_documents", {}]]), "review_documents")[0].parsed as Rev;
+    ok(row(sjFirst, "Scan 0043.txt")?.other_store === "Flushing, Main St" && !row(sjFirst, "Scan 0043.txt")?.business_facts && row(sjFirst, "Scan 0042.txt")?.store === "San Jose, First St",
+      "San Jose's job reading an unsorted Flushing lease: it is found Flushing's on reading, and nothing it states is handed on to be saved as San Jose's", sjFirst.reviewed);
   }
 }
 // A store's phone or hours said to Odelia (docs/AUTONOMY.md item 78, 2026-12-19): update_store takes them and the

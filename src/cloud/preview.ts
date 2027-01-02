@@ -382,6 +382,44 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
         return w ? [{ workspace_id: w.id, name: w.name, brand: l.brand ?? null, stores: hqSummary((w.state ?? {}) as Row) }] : [];
       }));
     }
+    case "hq_review": {
+      const e = userOf(c.sub).email.toLowerCase();
+      return json(!mfaOk(c) ? [] : t("hq_links").filter(l => l.hq_email === e && !l.revoked_at).flatMap(l => { const w = t("workspaces").find(x => x.id === l.workspace_id); return w ? [{ workspace_id: w.id, name: w.name, brand: l.brand ?? null, stores: hqReviewOf((w.state ?? {}) as Row) }] : []; }));
+    }
+    // the brand plan, by the database's own rules (supabase/migrations/20261022140000_growth_mechanics.sql)
+    case "hq_plan_view": return json(mfaOk(c) ? hqPlan(userOf(c.sub).email.toLowerCase()) : null);
+    case "hq_plan_set": {
+      const e = userOf(c.sub).email.toLowerCase(), had = t("hq_plans").find(p => p.hq_email === e), bill = String(body.p_bill_to), tier = String(body.p_tier);
+      if (!mfaOk(c)) return pgErr("Sign in with a confirmed email first.");
+      if (!["hq", "franchisee"].includes(bill) || !["essentials", "pro"].includes(tier)) return pgErr("Choose who pays and a plan.");
+      if (had?.bill_to === "hq" && bill !== "hq" && hqPaying(e)) return pgErr("Headquarters is paying now. Cancel that plan in billing first, then switch who pays.");
+      const next = { hq_email: e, brand: String(body.p_brand ?? "").trim().slice(0, 120) || null, bill_to: bill, tier };
+      if (had) Object.assign(had, next); else t("hq_plans").push({ ...next, subscription_status: null, current_period_end: null });
+      save(); return json(hqPlan(e));
+    }
+    case "hq_invite_create": {
+      const e = userOf(c.sub).email.toLowerCase();
+      if (!t("hq_plans").some(p => p.hq_email === e)) return pgErr("Set up the brand plan first.");
+      if (t("hq_invites").filter(i => i.hq_email === e && !i.used_at && !i.revoked_at && String(i.expires_at) > now()).length >= 200) return pgErr("Up to 200 open invites. Revoke some first.");
+      const code = (uuid() + uuid()).replace(/-/g, "");
+      t("hq_invites").push({ id: uuid(), hq_email: e, code, label: String(body.p_label ?? "").trim().slice(0, 120) || null, created_at: now(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString(), used_at: null, used_by_ws: null, revoked_at: null });
+      save(); return json(code);
+    }
+    case "hq_invite_revoke": {
+      const i = t("hq_invites").find(x => x.id === body.p_id && x.hq_email === userOf(c.sub).email.toLowerCase() && !x.used_at && !x.revoked_at); if (i) { i.revoked_at = now(); save(); }
+      return json(null);
+    }
+    case "hq_invite_redeem": {
+      if (!isOwner(ws, c)) return pgErr("Only an owner can join a brand plan.");
+      const i = t("hq_invites").find(x => x.code === body.p_code);
+      if (!i || i.revoked_at || String(i.expires_at) < now()) return pgErr("This invite is not valid. Ask headquarters for a new one.");
+      if (i.used_at && i.used_by_ws !== ws) return pgErr("This invite was already used. Ask headquarters for a new one.");
+      const p = t("hq_plans").find(x => x.hq_email === i.hq_email);
+      if (!t("hq_links").some(l => l.workspace_id === ws && l.hq_email === i.hq_email && !l.revoked_at)) t("hq_links").push({ id: uuid(), workspace_id: ws, hq_email: i.hq_email, brand: p?.brand ?? null, created_by: c.sub, created_at: now(), revoked_at: null });
+      i.used_at ??= now(); i.used_by_ws = ws;
+      audit(ws, c.sub, "you", "Shared store status with headquarters", "与总部共享门店状态", { en: String(i.hq_email), zh: String(i.hq_email) });
+      save(); return json({ hq_email: i.hq_email, brand: p?.brand ?? null, bill_to: p?.bill_to ?? "franchisee" });
+    }
     // the same rule as the database's (supabase/migrations/20261203100000_rename_document.sql), by the same function the
     // app checks a name with before it asks (src/upload.ts cleanName)
     case "rename_document": {
@@ -393,7 +431,7 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
       if (n !== d.name) { audit(String(d.workspace_id), c.sub, "you", "Renamed a document", "重命名了文件", { en: n, zh: n }); d.name = n; save(); }
       return json(n);
     }
-    case "paywall_status": return json({ paid: !unpaid(), grace_until: null });
+    case "paywall_status": return json({ paid: !unpaid() || hqCovers(ws), grace_until: null });
     // the whole audit trail for owners and admins, the export recorded first, as public.audit_export does (Dec 9: the
     // preview answered "Not in the preview", and Settings showed "audit_export" in its toast)
     case "audit_export": {
@@ -411,6 +449,28 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
   }
 }
 
+/** The preview's copy of public.hq_plan_view(): the plan, what it covers, and its invites, never their codes. */
+function hqPlan(e: string) {
+  const p = t("hq_plans").find(x => x.hq_email === e), linked = [...new Set(t("hq_links").filter(l => l.hq_email === e && !l.revoked_at).map(l => String(l.workspace_id)))];
+  const stores = (id: string) => { const w = t("workspaces").find(x => x.id === id)?.state as Row | undefined; return Array.isArray(w?.stores) ? (w.stores as Row[]).length : 0; };
+  return { plan: p ? { brand: p.brand, bill_to: p.bill_to, tier: p.tier, status: p.subscription_status ?? null, period_end: p.current_period_end ?? null } : null,
+    counts: { workspaces: linked.length, locations: linked.reduce((n, id) => n + stores(id), 0), people: new Set(t("workspace_members").filter(m => linked.includes(String(m.workspace_id))).map(m => m.user_id)).size },
+    invites: t("hq_invites").filter(i => i.hq_email === e).reverse().slice(0, 200).map(i => ({ id: i.id, label: i.label, created_at: i.created_at, expires_at: i.expires_at, used_at: i.used_at, workspace: i.used_by_ws ? t("workspaces").find(w => w.id === i.used_by_ws)?.name ?? null : null, revoked: !!i.revoked_at })) };
+}
+const hqPaying = (e: string) => t("hq_plans").some(p => p.hq_email === e && p.bill_to === "hq" && ["active", "trialing", "past_due"].includes(String(p.subscription_status)));
+/** Headquarters pays for this workspace (public.hq_cover_apply). */
+const hqCovers = (ws: string) => t("hq_links").some(l => l.workspace_id === ws && !l.revoked_at && hqPaying(String(l.hq_email)));
+
+/** The preview's copy of the database's hq_review_of(): each store's licenses by name, status and dates. Never their lines, documents or people. */
+function hqReviewOf(st: Row) {
+  const arr = (v: unknown) => (Array.isArray(v) ? v : []) as Row[], day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
+  const bi = (v: unknown) => (v && typeof v === "object" ? { en: String((v as Row).en ?? (v as Row).zh ?? ""), zh: String((v as Row).zh ?? (v as Row).en ?? "") } : { en: String(v ?? ""), zh: String(v ?? "") });
+  const stores = arr(st.stores), apps = arr(st.apps).filter(a => a?.id), dated = (id: unknown, kinds: string[]) => arr(st.deadlines).filter(d => d.app === id && kinds.includes(String(d.kind))).map(d => day(d.date)).filter((x): x is string => !!x).sort()[0] ?? null;
+  return stores.map((s, i) => ({ id: String(s.id ?? `store-${i + 1}`), name: bi(s.name), stage: s.stage === "open" ? "open" : "opening", address: String(s.address ?? ""), planned_open: day(s.plannedOpen), projected_open: day(s.projectedOpen), opened: day(s.opened),
+    apps: apps.filter(a => stores.length === 1 || (Array.isArray(s.apps) && s.apps.includes(a.id))).map(a => ({ id: a.id, name: bi(a.name), level: a.level ?? null, official: a.official ?? null, status: a.status ?? "todo",
+      missing: arr(a.checklist).some(x => x?.state === "missing" && !x.dep), due: dated(a.id, ["due", "estimate", "milestone"]), renews: dated(a.id, ["renewal"]), comments: 0 })),
+    permits: arr(s.permits).map(x => ({ name: bi(x.name), expires: day(x.expires) })), certs: [] }));
+}
 /** The preview's copy of the database's hq_summary(): per store, only stage, address, counts and the next item due. */
 function hqSummary(st: Row) {
   const arr = (v: unknown) => (Array.isArray(v) ? v : []) as Row[];

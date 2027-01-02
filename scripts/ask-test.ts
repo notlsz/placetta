@@ -11,6 +11,7 @@ import { load, read } from "../src/site/where";
 import { ask, type Asked, type Read } from "../src/ask";
 import { HELD } from "../src/ask/held";
 import { spotOf, start } from "../src/site/ask-engine";
+import AT from "../src/ask/at.json";
 import { ASK_WORDS } from "./seo/ask-page.mjs";
 import type { PageShard } from "../src/licenses/pages";
 
@@ -155,7 +156,9 @@ for (const [k, h] of Object.entries(HELD)) { if (h.says.split(/\s+/).length > 30
 /* the Earth turns to the right place: a town, a neighborhood's city, a state's capital, a country's, and Washington for what is asked of the country */
 { const bin = readFileSync(`${ROOT}/src/ask/towns.bin`), names = text("site/where.txt"), n = names.slice(names.lastIndexOf("\n\n") + 2).split("\n").filter(l => l && l[0] !== "=").length; if (bin.length / 4 !== n) fail("towns.bin", `${bin.length / 4} places for the ${n} towns of where.txt: node scripts/ask-places.mjs`);
   await start({ "/where.txt": names, "/guides/plan/index.json": text("site/guides/plan/index.json") });
-  for (const [l, la, lo] of [["Open an office in London", 51.5, -.1], ["Get married in Las Vegas", 36.2, -115.1], ["build a deck in Palo Alto", 37.4, -122.1], ["coffee shop in Shibuya", 35.7, 139.7], ["LLC in Wyoming", 41.1, -104.8], ["Trip to Japan", 35.7, 139.7], ["Renew my passport", 38.9, -77], ["在洛杉矶开咖啡店", 34.1, -118.2], ["launch a rocket from Cape Canaveral", 28.4, -80.6]] as [string, number, number][]) { const r = read(l) as unknown as Read, p = spotOf(ask(l, r, { today: TODAY }), r); if (!p || Math.abs(p[0] - la) > .6 || Math.abs(p[1] - lo) > .8) fail(l, `the Earth turns to ${p}, not ${la}, ${lo}`); } }
+  for (const [l, la, lo] of [["Open an office in London", 51.5, -.1], ["Get married in Las Vegas", 36.2, -115.1], ["build a deck in Palo Alto", 37.4, -122.1], ["coffee shop in Shibuya", 35.7, 139.7], ["LLC in Wyoming", 41.1, -104.8], ["Trip to Japan", 35.7, 139.7], ["Renew my passport", 38.9, -77], ["在洛杉矶开咖啡店", 34.1, -118.2], ["launch a rocket from Cape Canaveral", 28.4, -80.6], ["Coffee shop in Washington, DC", 38.9, -77], ["Open a gym in Querétaro", 20.6, -100.4]] as [string, number, number][]) { const r = read(l) as unknown as Read, p = spotOf(ask(l, r, { today: TODAY }), r); if (!p || Math.abs(p[0] - la) > .6 || Math.abs(p[1] - lo) > .8) fail(l, `the Earth turns to ${p}, not ${la}, ${lo}`); } }
+/* and every US city with a list of its own stands in its own state: a name shared with another town put Washington, DC in Utah until 2027-01-01 */
+{ const at = AT as unknown as { cities: Record<string, number[]>; states: Record<string, number[]> }, R = Math.PI / 180; for (const c of JSON.parse(text("site/guides/plan/index.json")).cities as string[][]) { if (c[5] !== "United States") continue; const p = at.cities[c[0]], s = at.states[`US|${c[7]}`], km = p && s ? 6371 * Math.acos(Math.min(1, Math.sin(p[0] * R) * Math.sin(s[0] * R) + Math.cos(p[0] * R) * Math.cos(s[0] * R) * Math.cos((p[1] - s[1]) * R))) : Infinity; if (km > (c[7] === "CA" || c[7] === "TX" ? 1000 : 700)) fail(c[1], `stands ${Math.round(km)} km from the capital of ${c[7]}: src/ask/at.json has another town of that name`); } }
 /* the page's own examples, in both languages, each have a whole answer */
 for (const w of [ASK_WORDS.en, ASK_WORDS.zh] as { eg: string[]; ph: string }[]) for (const l of [w.ph, ...w.eg]) { const a = answer(l); if (a.act === "none" || !a.rows.length && !a.free && !a.no || a.needs) fail(l, "is one of the page's own examples, and isn't answered whole", a); }
 for (const k of Object.keys(ASK_WORDS.en)) if (!(k in ASK_WORDS.zh)) fail(k, "is a word the page has in one language only");

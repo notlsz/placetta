@@ -73,6 +73,27 @@ vec4 pr(vec3 p){vec3 d=transpose(M)*(p-CA);return vec4(d.xy/V.zw+V.xy*(-d.z),0.,
 void main(){vec4 f=pr(r),t=pr(k);vec2 A=f.xy/f.w/PX,B=t.xy/t.w/PX,d=B-A;float l=max(length(d),.001);d/=l;vec2 n=vec2(-d.y,d.x);vec2 at=mix(A-d*W,B+d*W,a.y)+n*(a.x*2.-1.)*W;q=vec2(a.x*2.-1.,a.y);c=s;gl_Position=vec4(at*PX,0.,1.);}`;
 const SF = `#version 300 es
 precision highp float;in vec2 q;in vec2 c;out vec4 o;void main(){float x=abs(q.x);o=vec4(mix(vec3(.42,.60,1.),vec3(1.,.66,.30),c.y)*(exp(-x*x*22.)*3.2+exp(-x*x*3.5)*.25)*smoothstep(0.,.5,q.y)*c.x,1.);}`;
+/* a store of a brand's (src/site/rollout.ts): a post as tall as everything it has to be given. r its foot and that height; k how much of it is in hand,
+   how open it is, a flash, and whether somebody is looking at it. Shut, it's a thin cold line that fills from the ground; open, it's a lamp */
+const TV = `#version 300 es
+precision highp float;in vec2 a;in vec4 r;in vec4 k;uniform mat3 M;uniform vec3 CA;uniform vec4 V;uniform vec2 PX;uniform float W;out vec2 q;out vec4 c;out vec3 at3;out float L;
+vec4 pr(vec3 p){vec3 d=transpose(M)*(p-CA);return vec4(d.xy/V.zw+V.xy*(-d.z),0.,-d.z);}
+void main(){float h=r.w*(1.+k.y*.5+k.z*.35);vec4 f=pr(r.xyz),t=pr(r.xyz*(1.+h));if(f.w<=0.||t.w<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}vec2 A=f.xy/f.w/PX,B=t.xy/t.w/PX,d=B-A;float l=max(length(d),.001);d/=l;vec2 n=vec2(-d.y,d.x);float w=W*(1.+k.y*.2+k.z*.9+k.w*.45);vec2 at=mix(A-d*w,B+d*w*.5,a.y)+n*(a.x*2.-1.)*w;q=vec2(a.x*2.-1.,(a.y*(l+w*1.5)-w)/l);c=k;L=l;at3=r.xyz*(1.+clamp(q.y,0.,1.)*h);gl_Position=vec4(at*PX,0.,1.);}`;
+const TF = `#version 300 es
+precision highp float;in vec2 q;in vec4 c;in vec3 at3;in float L;uniform float N;uniform vec3 CA;out vec4 o;void main(){vec3 d=at3-CA;float far=length(d);d/=far;float b=dot(CA,d),e=b*b-dot(CA,CA)+1.;if(e>0.&&-b-sqrt(e)<far-.02)discard;float x=abs(q.x),y=clamp(q.y,0.,1.),core=exp(-x*x*190.)*3.4+exp(-x*x*11.)*.16,on=smoothstep(-.03,0.,q.y)*(1.-smoothstep(1.,1.03,q.y));
+float got=1.-smoothstep(c.x-.012,c.x+.012,y),head=exp(-pow((y-c.x)*L*.16,2.))*smoothstep(0.,.02,c.x);vec3 cool=vec3(.40,.60,1.),shut=(cool*core*(.060+.040*c.w+.30*got)+vec3(.62,.78,1.)*exp(-x*x*52.)*head*1.25)*on;
+vec3 warm=mix(vec3(1.,.86,.64),vec3(1.,.56,.22),smoothstep(0.,.5,x)+y*.45);float foot=exp(-(q.y*q.y*1400.+x*x*16.))*3.2*N;vec3 lit=warm*(core*pow(1.-y,1.6)*smoothstep(-.03,0.,q.y)+foot)*(1.+c.z*2.2+c.w*.5);o=vec4(mix(shut,lit,c.y),1.);}`;
+/* and where it stands, marked on the ground */
+const HV = `#version 300 es
+precision highp float;in vec2 a;in vec4 r;in vec4 k;uniform mat3 M;uniform vec3 CA;uniform vec4 V;uniform float S;out vec2 q;out vec4 c;
+void main(){vec3 n=r.xyz,e=normalize(cross(vec3(0.,1.,0.),n)),o=cross(n,e),p=n*1.0004+(e*(a.x*2.-1.)+o*(a.y*2.-1.))*S*(1.+k.y*.30+k.z*.8+k.w*.5),d=p-CA;vec3 v=transpose(M)*d;q=a*2.-1.;c=k;gl_Position=dot(n,normalize(-d))<.03||v.z>=0.?vec4(2.,2.,2.,1.):vec4(v.xy/V.zw+V.xy*(-v.z),0.,-v.z);}`;
+const HF = `#version 300 es
+precision highp float;in vec2 q;in vec4 c;out vec4 o;void main(){float r=length(q),w=fwidth(r),g=smoothstep(.085+w,.085,abs(r-.74))*min(1.,.16/max(w,1e-4)*.5);vec3 k=mix(vec3(.16,.27,.52)*(.62+c.w*1.6),vec3(1.,.62,.28)*(.55+c.z*2.),c.y);o=vec4(k*(g+exp(-r*r*3.4)*.14*step(r,1.)),1.);}`;
+/* a light in the sky, where it stands on the picture: what the stores send up when they're all open */
+const SKV = `#version 300 es
+precision highp float;in vec2 a;in vec4 r;uniform vec2 PX;uniform float W;out vec2 q;out float f;void main(){q=a*2.-1.;f=r.w;gl_Position=vec4(r.xy+q*W*r.z*PX,0.,1.);}`;
+const SKF = `#version 300 es
+precision highp float;in vec2 q;in float f;out vec4 o;void main(){float r=dot(q,q);if(r>1.)discard;o=vec4(mix(vec3(1.,.64,.30),vec3(1.,.92,.78),exp(-r*9.))*(exp(-r*26.)*4.2+exp(-r*5.)*.34)*f,1.);}`;
 /* the glow begins a sixteenth the size: four looks see all sixteen pixels, and the ball and its air are worked out where they're needed */
 const BOX = HEAD + `uniform sampler2D F,L;uniform vec2 S;uniform vec4 K,KL;` + EDGE + `void main(){vec2 q=v*K.xy;vec3 r=vec3(0.);for(int i=0;i<4;i++)r+=min(texture(F,min(q+S*vec2(i<2?-1.:1.,(i&1)==0?-1.:1.),K.zw)).rgb,vec3(24.));o=vec4(r*.25+sky(texture(L,min(v*KL.xy,KL.zw)).rgb,v),1.);}`;
 /* developed as film would be (AgX), darker where the words stand: Q is the side or the top they're on */
@@ -117,6 +138,29 @@ export class Earth {
   town(): Promise<City> {
     return (this.raising ??= (async () => { const h: Host = { gl: this.gl, make: (n, v, f) => this.make(n, v, f), take: (n, to, w, hh) => this.use(n, to, w, hh), tex: (u, n, i, t) => this.tex(u, n, i, t), fill: () => this.fill(), pic: (w, hh) => this.pic(w, hh) }; City.programs(h); this.make("copy", QV, COPY); await this.ready(); return (this.city = new City(h)); })());
   }
+  /** A brand's stores, anywhere there is ground (src/site/rollout.ts). p: how much of what it takes is in hand; open: 0 to 1; hit: just now; hot: looked at. */
+  posts: { r: V3; h: number; p: number; open: number; hit: number; hot: number }[] = []; /** how thick they stand: less on a phone, where the whole country is as wide as a hand */ slim = 1; private tb: WebGLBuffer | null = null; private tv: WebGLVertexArrayObject | null = null; private hv: WebGLVertexArrayObject | null = null; private kv: WebGLVertexArrayObject | null = null; private kb: WebGLBuffer | null = null;
+  /** Lights in the sky: where each is on the picture (-1 to 1 each way), its size and how bright. */
+  sky: Float32Array | null = null; /** How bright the towns are, 1 as they always were. */ lamp = 1;
+  /** Made when somebody has stores: what draws them. */
+  async stores(): Promise<void> {
+    if (this.tv) return; const gl = this.gl; this.make("post", TV, TF); this.make("hoop", HV, HF); this.make("star", SKV, SKF); const q = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); this.tb = gl.createBuffer()!; this.kb = gl.createBuffer()!;
+    const of = (b: WebGLBuffer, at: [number, number][], step: number) => { const v = gl.createVertexArray()!; gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, q); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, b); for (const [i, o] of at) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, step, o); gl.vertexAttribDivisor(i, 1); } return v; };
+    this.tv = of(this.tb, [[2, 0], [1, 16]], 32); this.hv = of(this.tb, [[2, 0], [1, 16]], 32); this.kv = of(this.kb, [[2, 0]], 16); gl.bindVertexArray(null); await this.ready();
+  }
+  /** One of them opens, and the ground knows it. big: 1 for the first and the last of them, less for one of many. */
+  burst(r: V3, big = 1, many = 9): void { this.still = 0; this.strike({ r, h: 0, k: 1, v: 0, sure: 1, hot: 0, on: 1, id: "", wait: 0, fall: 0, hit: 0, i: 0, n: many }, big); }
+  /** How the camera stands to have all of these inside one part of the picture (x0, y0, x1, y1: 0 to 1 from the top left), as near as it can, looking at the middle
+   *  of them: how far, and where the middle of the picture goes (frame's ox and oy, with its close beyond where the camera is). up: how high each of them
+   *  reaches. Looks only; it moves nothing. */
+  fit(l: V3[], box: [number, number, number, number], o: { pitch: number; yaw?: number; up?: number; near?: number; far?: number }): { p: [number, number]; dist: number; pitch: number; ox: number; oy: number } {
+    const was = [this.at, this.dist, this.pitch, this.head, this.f] as const, c = (this.at = unit(l.reduce((a, b) => add(a, b), [0, 0, 0] as V3))); this.f = { ...this.frame, ox: 0, oy: 0, close: 9, far: 9.1 }; this.pitch = o.pitch; this.head = o.yaw ?? 0;
+    const span = () => { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const C = this.camera().C; for (const n of l) { if (dot(n, C) < 1.01) { x0 = -9; x1 = 9; continue; } for (const u of [0, o.up ?? 0]) { const [x, y] = this.seen(n, u); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } return [x0, y0, x1, y1]; };
+    let a = o.near ?? .22, b = o.far ?? 2.8; for (let i = 0; i < 18; i++) { this.dist = (a + b) / 2; const [x0, y0, x1, y1] = span(); if (x1 - x0 <= box[2] - box[0] && y1 - y0 <= box[3] - box[1]) b = this.dist; else a = this.dist; } this.dist = b; const [x0, y0, x1, y1] = span(), ok = x1 < 5;
+    [this.at, this.dist, this.pitch, this.head, this.f] = was; return { p: [Math.asin(c[1]) / R, Math.atan2(c[0], c[2]) / R], dist: b, pitch: o.pitch, ox: ok ? box[0] + box[2] - x0 - x1 : 0, oy: ok ? y0 + y1 - box[1] - box[3] : 0 };
+  }
+  /** Something the page changed: another frame is wanted. */
+  wake(): void { this.still = 0; }
   private make(n: string, vs: string, fs: string): void { const gl = this.gl, p = gl.createProgram()!, l = ([[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const).map(([t, src]) => { const x = gl.createShader(t)!; gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(p, x); return x; }); ["a", "k", "r", "s"].forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); this.making.push([n, p, l]); }
   /** The programs are made side by side, away from the page where the browser can: asking after one too early would make the page wait for it. */
   async ready(): Promise<void> {
@@ -221,8 +265,11 @@ export class Earth {
     gl.disable(gl.BLEND); const now = new Float32Array([...V, ...M, ...C, lw, rn, 1, lh]); if (rn || now.some((x, i) => x !== this.stood[i])) { const u = this.use("low", low, lw, lh); cam(u); rung(u); this.tex(u, "L", 0, this.land); this.fill(); } this.stood = now;
     gl.bindFramebuffer(gl.FRAMEBUFFER, hdr.f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     let u = this.use("line", hdr, w, h); cam(u); gl.uniform2f(u.PX, 2 / w, 2 / h); gl.uniform1f(u.W, .34 * px); const st = .45 + .55 * k; this.lines.forEach(([v, n], i) => { const q = (i ? .54 * st : 1) * 1.12; gl.uniform3f(u.C, .024 * q, .042 * q, .076 * q); gl.bindVertexArray(v); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); });
-    u = this.use("pts", hdr, w, h); cam(u); gl.uniform1f(u.PX, px); gl.uniform1f(u.SZ, 1.7); gl.uniform1f(u.LM, px); rung(u); gl.uniform1i(u.WN, wn); if (wn) gl.uniform4fv(u.WV, wv); gl.uniform1f(u.GB, this.glow); gl.uniform1f(u.A, .62); gl.bindVertexArray(this.pts); gl.drawArrays(gl.POINTS, 0, this.np);
+    u = this.use("pts", hdr, w, h); cam(u); gl.uniform1f(u.PX, px); gl.uniform1f(u.SZ, 1.7); gl.uniform1f(u.LM, px); rung(u); gl.uniform1i(u.WN, wn); if (wn) gl.uniform4fv(u.WV, wv); gl.uniform1f(u.GB, this.glow); gl.uniform1f(u.A, .62 * this.lamp); gl.bindVertexArray(this.pts); gl.drawArrays(gl.POINTS, 0, this.np);
     const all = [...this.beams, ...this.gone].filter((b) => b.k > .004).slice(0, 80), old = this.kept.filter((q) => !this.beams.length || !this.near || dot(q.r, this.to) < .999995); if (all.length || old.length) { u = this.use("beam", hdr, w, h); cam(u); gl.uniform2f(u.PX, 2 / w, 2 / h); gl.uniform1f(u.W, 20 * px * (f.side ? .85 : 1)); gl.uniform1f(u.N, Math.max(.28, 1.15 - all.length * .07)); const d = new Float32Array((all.length + old.length) * 8); old.forEach((q, i) => d.set([...q.r, q.h, .62, 1, 0, 0], i * 8)); all.forEach((b, i) => d.set([...b.r, b.h, b.k, b.sure, b.hot + b.hit * b.hit * 1.5, b.fall], (old.length + i) * 8)); gl.bindBuffer(gl.ARRAY_BUFFER, this.bb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.bindVertexArray(this.bv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, all.length + old.length); }
+    if (this.posts.length && this.tv) { const l = this.posts, d = new Float32Array(l.length * 8); l.forEach((x, i) => { d[i * 8] = x.r[0]; d[i * 8 + 1] = x.r[1]; d[i * 8 + 2] = x.r[2]; d[i * 8 + 3] = x.h; d[i * 8 + 4] = x.p; d[i * 8 + 5] = x.open; d[i * 8 + 6] = x.hit * x.hit; d[i * 8 + 7] = x.hot; }); gl.bindBuffer(gl.ARRAY_BUFFER, this.tb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); const fit = Math.min(1, 9 / Math.sqrt(l.length));
+      u = this.use("hoop", hdr, w, h); cam(u); gl.uniform1f(u.S, .0125 * (.55 + .45 * fit) * (.4 + .6 * this.slim)); gl.bindVertexArray(this.hv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, l.length); u = this.use("post", hdr, w, h); cam(u); gl.uniform2f(u.PX, 2 / w, 2 / h); gl.uniform1f(u.W, 20 * px * (.6 + .4 * fit) * this.slim); gl.uniform1f(u.N, .35 + .35 * fit); gl.bindVertexArray(this.tv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, l.length); }
+    if (this.sky?.length && this.kv) { u = this.use("star", hdr, w, h); gl.uniform2f(u.PX, 2 / w, 2 / h); gl.uniform1f(u.W, 5 * px); gl.bindBuffer(gl.ARRAY_BUFFER, this.kb); gl.bufferData(gl.ARRAY_BUFFER, this.sky, gl.DYNAMIC_DRAW); gl.bindVertexArray(this.kv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.sky.length / 4); }
     if (this.sparks.length) { u = this.use("spark", hdr, w, h); cam(u); gl.uniform2f(u.PX, 2 / w, 2 / h); gl.uniform1f(u.W, 2.6 * px); const l = this.sparks, d = new Float32Array(l.length * 8); l.forEach((x, i) => d.set([...x.q, ...x.p, (1 - x.t / x.m) ** 1.4 * 2.2, x.warm], i * 8)); gl.bindBuffer(gl.ARRAY_BUFFER, this.sb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.bindVertexArray(this.sv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, l.length); }
     gl.disable(gl.BLEND); u = this.use("box", g[0]); cam(u); gl.uniform2f(u.S, 1 / hdr.w, 1 / hdr.h); part(u.K, hdr, w, h); part(u.KL, low, lw, lh); this.tex(u, "F", 0, hdr.t); this.tex(u, "L", 1, low.t); this.fill();
     for (let i = 1; i < 4; i++) { u = this.use("down", g[i]); gl.uniform2f(u.S, 1 / g[i - 1].w, 1 / g[i - 1].h); this.tex(u, "F", 0, g[i - 1].t); this.fill(); }

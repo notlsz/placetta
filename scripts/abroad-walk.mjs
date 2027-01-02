@@ -155,8 +155,15 @@ async function runCase(c, width) {
     await shot("3-home"); await wide("Home");
     const home = await p.locator("body").innerText();
     if (!c.at.test(home)) problems.push("Home doesn't name the place");
-    // the workspace is named for the business, not for the whole line ("澳门在澳門開奶茶店")
-    if (/在.{1,4}[开開]|Opening a /.test(home.split("\n").slice(0, 12).join("\n"))) problems.push("the workspace's name is the whole line, not the business");
+    // the workspace is named for the business, not for the whole line ("澳门在澳門開奶茶店"). The store's picture (src/road/HomeRoom.tsx,
+    // on Home since 2027-01-02) is read apart: the papers framed on its wall are the licences' own names, and Shenzhen's is
+    // "在深圳企业开办平台一网通办", which the top of Home now begins with on a phone. What was typed may be nowhere on Home, the
+    // picture's sign and papers too; and the top of Home outside the picture is read as it always was.
+    const room = await p.locator(".dk-room").first().innerText().catch(() => "");
+    const typed = c.line.replace(/^我想/, "");
+    if (/在.{1,4}[开開]|Opening a /.test(home.replace(room, "").split("\n").slice(0, 12).join("\n")) || (/在.{1,4}[开開]|Opening a /.test(typed) && home.includes(typed)))
+      problems.push("the workspace's name is the whole line, not the business");
+    if (room && !home.includes(room)) problems.push("the store's picture on Home can't be told from the rest of Home's words");
     // the first application Home offers is one Odelia takes, never one handed in at a counter
     const firstApp = /(?:Fill your first application: |填写您的第一份申请：)([^\n]+)/.exec(home)?.[1] ?? "";
     if (IN_PERSON.test(firstApp)) problems.push(`Home's first application is an in-person step: "${firstApp}"`);

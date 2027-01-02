@@ -627,6 +627,24 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   console.log(`deploy-starts: ${n} deploy workflows read`);
 }
 
+/* top-lines: a walk that tests a pattern against the first lines of a whole page, counted (LESSONS 2027-01-02 "the store's
+   picture on Home put a licence's name where a walk read the workspace's"). Whatever is put at the top of the page next is
+   read as the thing the check is about. A check reads its own element; where it must read the top of a page, the line itself
+   takes out what isn't its business (`.replace(room, "")`, scripts/abroad-walk.mjs). */
+{
+  const L = "2027-01-02: the store's picture on Home put a licence's name where a walk read the workspace's";
+  const cut = (line: string) => /\.split\("\\n"\)\.slice\(0, ?\d+\)\.join\(/.test(line) && /\.test\(/.test(line) && !/\.replace\(\w+, ""\)\.split/.test(line);
+  let n = 0;
+  for (const f of readdirSync("scripts").filter(x => /\.(mjs|ts)$/.test(x) && x !== "edge-finder.ts")) {
+    const src = readFileSync(`scripts/${f}`, "utf8"); if (!/innerText\(/.test(src)) continue; n++;
+    src.split("\n").forEach((line, i) => { if (cut(line)) add("top-lines", L, "error", `scripts/${f}:${i + 1}`, "a pattern is tested against the first lines of a page, counted from the top: the next thing put there is read as what this check is about", "read the element the check is about, or take out of the page's words what isn't (the store's picture: .dk-room)"); });
+  }
+  // the check itself still sees the line that stopped the nightly walk, and passes the one that replaced it
+  if (!cut('if (/x/.test(home.split("\\n").slice(0, 12).join("\\n"))) problems.push("y");') || cut('if (/x/.test(home.replace(room, "").split("\\n").slice(0, 12).join("\\n"))) problems.push("y");'))
+    add("top-lines", L, "error", "scripts/edge-finder.ts", "it no longer tells the line that stopped the walk from the one that replaced it", "fix cut()");
+  console.log(`top-lines: ${n} scripts that read a page's words`);
+}
+
 /* report */
 const errors = found.filter(f => f.level === "error"), warns = found.filter(f => f.level === "warn");
 const byDet = (xs: Finding[]) => Object.entries(xs.reduce((m, f) => ((m[f.detector] = (m[f.detector] ?? 0) + 1), m), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(", ");

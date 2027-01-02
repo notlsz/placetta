@@ -1446,7 +1446,7 @@ html[lang^="zh"] #cn .cnq p{font-family:var(--zh);letter-spacing:.08em}
 
 /* pricing math: one big number per side, the second line quieter, no rules */
 .frcap{margin-top:14px;text-align:center;font-size:14px;color:var(--ink2)}
-.frcap.frhq{margin-top:4px;color:var(--ink)}
+.frcap.frhq{margin-top:4px;color:var(--ink)}.frcap.frgo a{color:var(--ink);font-weight:600;text-underline-offset:4px}
 /* industries: Alven's "does what property managers do" sticky list + grey panel */
 .insec{margin-top:160px}
 @media (min-width:1024px){.inscroll{height:185vh}.instick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center}}

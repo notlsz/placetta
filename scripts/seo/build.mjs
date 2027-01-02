@@ -24,6 +24,7 @@ import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks, REG, REG_META, RE
 import { DE, deBody, deFaq, DE_META, DE_PATHS, deThanks } from "./delaware.mjs";
 import { PLAN_EARLY, PLAN_META, PLAN_PATHS, planBody } from "./plan-page.mjs";
 import { ASK_META, ASK_PATHS, askBody } from "./ask-page.mjs";
+import { ROLL_META, ROLL_PATHS, rollBody } from "./rollout-page.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 import { startBody } from "./start-page.mjs";
@@ -91,9 +92,11 @@ const DATES = existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, "utf8
 const NEXT = {};
 // hashed with every address as the page answers at it (prettyUrls), so writing a page's .html links without the .html
 // doesn't move its day; `was` is the hash before that rule (2026-12-18), accepted once so no page is re-dated by it
+// a line added to every page's menu is no change to what that page says, so it never moves the day: Franchises (2027-01-01), on 281 pages
+const MENU_NEW = /<a class="dd-big" href="(?:\/zh|\/zh-hant)?\/franchise"><b [^>]*>[^<]*<\/b><span [^>]*>[^<]*<\/span><\/a>|\s*<a href="(?:\/zh|\/zh-hant)?\/franchise"[^>]*(?:data-n|data-i18n)="cu\.fr"[^>]*>[^<]*<\/a>/g;
 const dated = (path, html) => {
   // the analytics tag (GA4, below) is no change to what a page says, so it never moves the day; nor is a new year in the footer (2027-01-01)
-  const body = hantUnswitch(html.replace(/© 2016–20\d\d/g, "© 2016–2026").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, "").replace('\n<script defer src="/ga.js"></script>', ""));
+  const body = hantUnswitch(html.replace(/© 2016–20\d\d/g, "© 2016–2026").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, "").replace('\n<script defer src="/ga.js"></script>', "").replace(MENU_NEW, ""));
   const h = createHash("sha256").update(prettyUrls(body)).digest("hex").slice(0, 16), was = createHash("sha256").update(body).digest("hex").slice(0, 16);
   const prev = DATES[path], d = prev && (prev.h === h || prev.h === was) ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
 };
@@ -307,7 +310,7 @@ const HOME_DESC = { en: "Opening a store in the USA? Placetta gets every license
   }
   page = page.replace('<p class="prps" id="prPs">Billed yearly</p>', '<p class="prps" id="prPs">按年计费</p>');
   // the footer's money links go to the Chinese pages on /zh (the founder, 2026-12-21: 美国开店 / 美国商标注册 / 价格 / L1签证)
-  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace(/href="\/permission-ontology"/g, 'href="/zh/permission-ontology"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"').replace('href="/stuck"', 'href="/zh/stuck"').replace('href="/empty-shop"', 'href="/zh/empty-shop"')
+  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"').replace('href="/why"', 'href="/zh/why"').replace(/href="\/permission-ontology"/g, 'href="/zh/permission-ontology"').replace(/href="\/franchise"/g, 'href="/zh/franchise"').replace('href="/door"', 'href="/zh/door"').replace('href="/plan?form=', 'href="/zh/plan?form=').replace('href="/inspect"', 'href="/zh/inspect"').replace('href="/someday"', 'href="/zh/someday"').replace('href="/stuck"', 'href="/zh/stuck"').replace('href="/empty-shop"', 'href="/zh/empty-shop"')
     .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
@@ -1699,7 +1702,7 @@ const MONEY_CSS = `<style>.mlead{font-size:1.1em}.mcta{display:flex;flex-wrap:wr
 function moneyPage(m, lang) {
   const path = m[lang], zhish = lang !== "en", L = lang === "en" ? "en" : "zh";
   // the pay page is one page in every script: a link from the Traditional page opens it in Traditional (site/hant.js)
-  const conv = x => lang === "hant" ? toHant(x).replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"').replace(/href="\/zh\/(fda-renewal|fda-registration|delaware|permission-ontology)"/g, 'href="/zh-hant/$1"') : x;
+  const conv = x => lang === "hant" ? toHant(x).replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"').replace(/href="\/zh\/(fda-renewal|fda-registration|delaware|permission-ontology|franchise)"/g, 'href="/zh-hant/$1"') : x;
   const title = conv(m.title[L]), desc = conv(m.desc[L]), h1 = conv(m.h1[L]), body = conv(m.body[L].join("\n"));
   const htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], store = L;
   let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
@@ -1780,6 +1783,11 @@ for (const lang of ["en", "zh", "hant"]) onePage({ paths: PLAN_PATHS, meta: PLAN
   for (const lang of ["en", "zh", "hant"]) onePage({ paths: ASK_PATHS, meta: ASK_META, og: "og-ask", ogx: "jpg", bare: "ak-b", headExtra: `\n<style>${readFileSync("scripts/seo/ask.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n+/g, "\n").trim()}</style>\n<meta name="theme-color" content="#04060b">\n<meta name="placetta-copy" content="none">\n<script src="/ask.js" defer></script>\n`,
     body: l => askBody(l, { leads: LEADS, fill, permissions, mark, lang, legal: ["privacy", "terms", "trust"].map(k => [`/${k}.html`, LEGAL_UI[l]?.[k] ?? { privacy: "Privacy Policy", terms: "Terms of Service", trust: "Trust and security" }[k]]) }),
     ld: ({ path, htmlLang }) => [{ "@context": "https://schema.org", "@type": "WebApplication", "@id": ORIGIN + path + "#app", name: "Placetta", applicationCategory: "BusinessApplication", operatingSystem: "Any", inLanguage: htmlLang, isAccessibleForFree: true, url: ORIGIN + path, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, provider: { "@id": ORG_ID } }] }, lang); }
+/* ------------------------------------------------------------ a franchisor's signed stores that haven't opened (scripts/seo/rollout-page.mjs, src/site/rollout.ts) */
+{ const mark = shellHead.match(/<span class="wm">[\s\S]*?<\/span>/)[0], css = f => readFileSync(`scripts/seo/${f}.css`, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n+/g, "\n").trim();
+  for (const lang of ["en", "zh", "hant"]) onePage({ paths: ROLL_PATHS, meta: ROLL_META, og: "og-franchise", ogx: "jpg", bare: "ak-b", headExtra: `\n<style>${css("ask")}\n${css("rollout")}</style>\n<meta name="theme-color" content="#04060b">\n<meta name="placetta-copy" content="none">\n<script src="/rollout.js" defer></script>\n`,
+    body: l => rollBody(l, { leads: LEADS, mark, lang, legal: ["privacy", "terms", "trust"].map(k => [`/${k}.html`, LEGAL_UI[l]?.[k] ?? { privacy: "Privacy Policy", terms: "Terms of Service", trust: "Trust and security" }[k]]) }),
+    ld: ({ path, htmlLang }) => [{ "@context": "https://schema.org", "@type": "WebApplication", "@id": ORIGIN + path + "#app", name: htmlLang.startsWith("zh") ? "加盟门店开业日历" : "Franchise opening calendar", applicationCategory: "BusinessApplication", operatingSystem: "Any", inLanguage: htmlLang, isAccessibleForFree: true, url: ORIGIN + path, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, provider: { "@id": ORG_ID } }] }, lang); }
 { const p = paperFiles(); put("site/paper.js", p.js); put("site/paper.css", p.css); }
 /* one buyer's page after paying, never for search */
 const thanksPage = o => { infoPage({ type: "WebPage", wide: true, ...o }); put(o.file, out.get(o.file).replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">')); };
@@ -1902,7 +1910,7 @@ for (const [id, P] of Object.entries(READERS)) for (const lang of ["en", "zh", "
 }
 const MONEY_PATHS = [...Object.values(PRICE_PATHS), ...MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant])];
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...Object.values(ASK_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), ...Object.values(READERS).flatMap(P => Object.values(P.paths)), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/run.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...Object.values(ASK_PATHS), ...Object.values(ROLL_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), ...Object.values(READERS).flatMap(P => Object.values(P.paths)), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/run.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1971,6 +1979,7 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 - [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](${ORIGIN}/feed.xml) (Atom; [RSS](${ORIGIN}/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](${ORIGIN}/openapi.json)
+- [Franchise openings](${ORIGIN}/franchise): paste a brand's signed stores (cities, states, or a spreadsheet's rows) and see the day each could open, every permit it waits for with its agency's own time where one is published, the faster lanes agencies sell, and what the wait comes to in royalties. Free, no account; an estimate, not a promise.
 - [The Permission Ontology](${ORIGIN}/permission-ontology): Placetta's model of the authority, obligation, evidence and action behind each license, permit and registration a business needs, resolved in filing order for one location. Try it on the page with any of 55 US cities.
 - [Placetta's MCP server](${ORIGIN}/.well-known/mcp/server-card.json): at ${ORIGIN}/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices, a priced quote, ordering Placetta for a business and a start link for the person; a customer's own stores are read only and ask them to sign in
 - [Buying Placetta for a business](${ORIGIN}/agents.txt): quote, then request_order once your person agrees; nothing is filed or charged without the business's approval

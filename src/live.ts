@@ -120,7 +120,7 @@ import { withFound } from "./placesFound";
 import { closedOnto } from "./placesClosed";
 import { countyFor, nycCity, storeAddress, twinStore, withStore, type NewStore } from "./newStore";
 import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, updateAddress, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, labelSaysWhose, type ContactWhat } from "./storeContact";
-import { otherStores, ownFirst } from "./storeDocs";
+import { otherStores, ownFirst, printedStore } from "./storeDocs";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
@@ -751,7 +751,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   /** A store's bot (item 129): of these documents, the ones that are another store's, with why (src/storeDocs.ts). */
   const elsewhere = (docs: Doc[]) => {
     const mine = ownStore(), o = mine ? otherStores(get(), docs, mine.id) : new Map<string, Store>();
-    return { mine, of: (d: Doc) => { const s = o.get(d.id); return s ? { store: s, why: d.app && (s.apps ?? []).includes(d.app) ? "it belongs to that store's application" : "its name or label names that store and no other" } : undefined; } };
+    return { mine, of: (d: Doc) => { const s = o.get(d.id); return s ? { store: s, why: d.app && (s.apps ?? []).includes(d.app) ? "it belongs to that store's application" : d.store === s.id ? "the premises address printed on it is that store's" : "its name or label names that store and no other" } : undefined; } };
   };
   /** The sentence that stops a fill or a send of another store's document as this store's, until the person says so. */
   const notYours = (d: Doc, o: { store: Store; why: string }, mine: Store, doing: string) =>
@@ -3308,6 +3308,18 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           apply(addDeadline({ id: "dl-renew-" + slug(name), date: exp, kind: "renewal", title: B(`${what} expires`, `${what}到期`), agency: str(o.issuer) ? same(str(o.issuer, 120)) : undefined,
             ask: B(`Renew the ${what}`, `续办${what}`), prompt: B(`Start the renewal of the ${what} (${name}), expiring ${exp}.`, `开始续办${what}（${name}），到期日 ${exp}。`) }));
         }
+        // Whose store each one is, by the premises address printed on it (docs/AUTONOMY.md item 130, src/storeDocs.ts
+        // printedStore): kept on the document, so the next job finds "Scan 0042.pdf" as San Jose's without reading it again
+        const tied = new Map<string, Store>();
+        for (const [name, o] of rows) {
+          const d = picked.find(p => p.name === name), now = d && get().docs.find(z => z.id === d.id);
+          if (!now || !o?.business_facts?.length) continue;
+          const st = printedStore(get(), now, str(o.document_type, 100), o.business_facts);
+          if (!st) continue;
+          tied.set(name, st);
+          if (now.store === st.id) continue;
+          apply(w => audit("agent", L("Put a document with its store", "把文件归到门店"), same(name), L(`${st.name.en}: the premises address printed on it is that store's`, `${st.name.zh || st.name.en}：上面印的经营地址是这家店的`))({ ...w, docs: w.docs.map(z => (z.id === now.id ? { ...z, store: st.id } : z)) }));
+        }
         // A floor plan's seats on the store it is for (docs/AUTONOMY.md item 118, src/plan/seatsDoc.ts): with several stores,
         // the store its application belongs to or its printed address names takes the count, which decides the place of
         // assembly permit and fills that store's open seats lines (seatsNow), so the owner no longer types it on the page.
@@ -3363,10 +3375,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         mark();
         // another store's document read in this store's job (item 129): what it states about the business is that store's,
         // so it is never handed on to be saved here (remember in a store's job pins to this store)
-        const theirs = new Map<string, string>();
-        for (const [name, o] of rows) { const d = picked.find(p => p.name === name), t = d ? away.of(d) : undefined; if (!t) continue; theirs.set(name, t.store.name.en); if (o) delete o.business_facts; }
+        // (read again after the addresses above: a file that was the business's may have turned out to be another store's)
+        const theirs = new Map<string, string>(), after = elsewhere(picked.map(p => get().docs.find(z => z.id === p.id) ?? p));
+        for (const [name, o] of rows) { const d = picked.find(p => p.name === name), t = d ? after.of(get().docs.find(z => z.id === d.id) ?? d) : undefined; if (!t) continue; theirs.set(name, t.store.name.en); if (o) delete o.business_facts; }
         const stated = rows.some(([, o]) => o?.business_facts?.length);
-        return { reviewed: rows.map(([name, o]) => ({ name, ...(o ?? { unreadable: true }), ...(theirs.has(name) ? { other_store: theirs.get(name) } : {}) })),
+        return { reviewed: rows.map(([name, o]) => ({ name, ...(o ?? { unreadable: true }), ...(theirs.has(name) ? { other_store: theirs.get(name) } : tied.has(name) && (get().stores ?? []).length > 1 ? { store: tied.get(name)!.name.en, store_because: "the premises address printed on it is that store's" } : {}) })),
           ...(away.mine ? { only_store: away.mine.name.en, ...(leftOut ? { other_stores_left_out: leftOut } : {}), ...(theirs.size ? { scope: `A document marked other_store is that store's, not ${away.mine.name.en}'s: say whose it is, and save nothing from it as ${away.mine.name.en}'s.` } : {}) } : {}),
           renewal_reminders_added: rows.filter(([, o]) => dated(o?.expires)).length,
           ...(stated ? { do_next: "business_facts is what each document states about the business, with the words it came from. Save each one that differs from the workspace's facts with remember (its label, its value), and tell the person each change with its quote. Leave alone what the workspace already has." } : {}),

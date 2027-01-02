@@ -115,7 +115,8 @@ export type FormVersion = {
 };
 
 export type DocKind = "pdf" | "xlsx" | "jpg" | "docx" | "csv" | "ics" | "zip";
-export type Doc = { id: string; name: string; kind: DocKind; size: number; by: Actor; at: string; app?: string; tag: Bi; path?: string };   // path: stored file in the account
+export type Doc = { id: string; name: string; kind: DocKind; size: number; by: Actor; at: string; app?: string; tag: Bi; path?: string;   // path: stored file in the account
+  store?: string };   // store: the store it is for, by the premises address printed on it (src/storeDocs.ts printedStore; docs/AUTONOMY.md item 130)
 
 export type Deadline = { id: string; date: string; kind: "due" | "renewal" | "estimate" | "milestone"; title: Bi; agency?: Bi; app?: string; ask?: Bi; prompt?: Bi };
 export type Nudge = { id: string; tone: "warn" | "info"; text: Bi; ask: Bi; prompt: Bi; sample?: boolean };

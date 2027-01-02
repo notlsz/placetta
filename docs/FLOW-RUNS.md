@@ -504,6 +504,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2027-01-02, the fixing task (16:48 UTC): the nightly walk was red (#311, on 10eaaad): `test:abroad`, six sign-ups in
+  Shenzhen, Shanghai and Wuhan, in Chinese at 375 and 768, "the workspace's name is the whole line, not the business".
+  The product was right and the check misread it. The store's picture came to Home that morning (2924643) with the
+  licences framed on its wall, and on a phone its words are the first on the page; the check asked its question of
+  Home's first twelve lines, and Shenzhen's one-stop step is named "在深圳企业开办平台一网通办", which reads like a line somebody
+  typed. Every workspace was named for its business ("深圳奶茶店"). The walk now reads the picture apart, asks that what was
+  typed is nowhere on Home (the picture's sign and papers too), and reads the top of Home as before: 38 of 38 on
+  GitHub's Chromium and fonts, and red on the six with the old line. Lesson, row, and a detector (`top-lines`: no walk
+  tests a pattern against a page's first lines by count; red on the walk as it was). Said on `flow-fix/in-hand` before
+  the mend; nobody else had it. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held
+  (484 places, 11 kinds, 5,324 plans, baseline met); three schedules late at the start (the sentinel, the waiting check
+  and one more) and one at the end (the sentinel, 3.3 hours), so the watch's two checks ran here. CI on main: 4db225b
+  passed, fe5d54c's run was two hours in and not done when this was written, and another session's 1a18953 came in
+  behind it; #308 and #306 as before. The walk on fe5d54c with the mend: types, sectors, agent (5,135), lessons (785
+  properties, 131,590 cases), home, smart, edges, invariants (26,565 cases), jurisdictions, the build. The sources
+  were not read a third time today: all 2,474 that curl can read carry today's date from the 08:48 run (proof-log),
+  and that run's count of the rest stands. Nothing widened: Massachusetts's renewal rule was today's one.
 - 2027-01-02, the fixing task (08:48 UTC): Chad's visa-free list changed again, and the re-read caught it the day it
   showed. evisa.td held 56 names on January 1 and holds 15 and Chad itself today, every one from the first 22 (the 34
   added yesterday are gone, and Burkina Faso, the Cook Islands, Mali, Mauritania, Niger, Rwanda and Senegal with them);

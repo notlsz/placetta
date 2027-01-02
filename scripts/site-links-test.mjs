@@ -317,8 +317,9 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   // line.html is the front of somebody's own store, and one button
   // card.html is a guest's own card at somebody's store: their scarf, and what they had
   // shift.html is the crew's games, at somebody's store
-  // ask.html is one screen with the Earth on it and one line to type in, as /demo is: the name at the top goes home, and there is no menu over the picture
-  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html", "d.html", "line.html", "card.html", "shift.html", "ask.html"]);
+  // ask.html is one screen with the Earth on it and one line to type in, as /demo is: the name at the top goes home, and there is no menu over the picture;
+  // franchise.html is the same, with a headquarters' stores on it and their calendar
+  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html", "d.html", "line.html", "card.html", "shift.html", "ask.html", "franchise.html"]);
   const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n) && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n),
     ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
   const LINKS = ["/how-it-works", "/customers", "/visas", "/pricing", "/faq"];  // the Customers and Visas menus' panels (.dd-p) are not counted (Dec 20, Dec 25)
@@ -367,7 +368,7 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
       else if (w < 1024) {
         await p.click(".snav .mnb");
         const m = await p.evaluate(() => { const s = document.getElementById("snSheet"); return { open: !s.hidden, links: s.querySelectorAll("nav a").length, langs: s.querySelectorAll("[data-lang]").length, cta: !!s.querySelector(".cta") }; });
-        if (!m.open || m.links !== 11 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
+        if (!m.open || m.links !== 12 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
         else ok(`${where}: the menu opens with its links, the language and Get my plan${r.text !== null ? ", the wordmark over the text" : ""}`);
         // on a short phone the menu is taller than the screen: its last button must still come into reach (LESSONS, 2026-12-27)
         await p.setViewportSize({ width: w, height: 600 }); const low = await p.evaluate(() => { const s = document.getElementById("snSheet"); s.scrollTop = 1e5; return Math.round(s.querySelector(".cta").getBoundingClientRect().bottom); });

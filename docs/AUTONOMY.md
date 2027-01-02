@@ -491,9 +491,8 @@ item in a row on one axis, one focus per screen).
     draft_message's attach stop on another store's file, saying whose and why, until the person says to
     (other_store_ok), and then the approval card names whose it is; read_records marks it. src/storeDocs.ts
     otherStores. Remainder: item 172, a drive file imported in a store's job.)
-130. A document's store from what it says: docStores reads only the name, label and application; review_documents
-    already reads the premises address on a lease or certificate (business_facts Address). Tie the document to the store
-    whose address that is (addressFact's same-place rule), so "Scan 0042.pdf" with San Jose's address is San Jose's.
+130. (Done 2027-01-02 13:00 UTC: review_documents keeps on a document the store whose premises address is printed on
+    it (Doc.store, src/storeDocs.ts printedStore), and docStores reads it after the application; log.)
 131. An upload in a store's job is that store's: a file sent to a store's bot with no application lands in Documents
     with no store. Tie it to the job's store (a store field on Doc, read first by docStores), so the next job finds it.
 132. Kyoto and Yokohama written in Japanese: farPlace reads 京都府, 京都市, 神奈川県 and 横浜市 as no place (京都 is left out
@@ -785,8 +784,30 @@ item in a row on one axis, one focus per screen).
     application's checklist by id, so San Jose's job can put "flushing-lease.pdf" from the drive on San Jose's health
     permit. Read its name by docStores' rule before it lands, and say whose it is, as fill_document now does
     (item 129's otherStores and notYours).
+173. Documents read before the second store: printedStore ties a document only with two stores or more, so a lease
+    reviewed while the business had one store stays the business's once a second is added. Keep the address a review
+    read on the document (with its quote), and tie it by that when add_store makes the second store, with no model call.
+174. Whose store on the Documents screen: a document's store (by its application, its name or its printed address) is
+    known to every job but shown nowhere, so an owner with two stores can't see which lease is which without opening it.
+    Show the store's name beside it, and let a tap move it to another store or the business (Doc.store), one focus kept.
 
 ## Log
+
+- 2027-01-02 13:00 UTC (Jan 2 8am, Eastern), autonomy builder: a document is the store whose premises address is printed
+  on it (item 130; no owner's ask was open; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, docStores
+  read only a file's name, label and application, so "Scan 0042.pdf", a certificate of occupancy printing San Jose's
+  address, was the business's in every job: San Jose's bot didn't lead with it, Flushing's read it as its own, and in
+  San Jose's job an unsorted Flushing lease handed its address on to remember, which pins to San Jose and puts up a
+  move card the owner has to decline (1 touch a file, or a wrong store unseen). Now review_documents ties each one to
+  the store whose own place every address it prints is (addressFact's same place), keeps it on the document (Doc.store,
+  in the audit trail), and docStores reads it after the application, so every later job finds it without reading it
+  again; in a store's job a file that turns out to be another store's is marked other_store and nothing it states is
+  handed on (0 touches). Never for a paper about the business as a whole (articles, the EIN letter, a W-9, payroll, a
+  bank's), two stores' or another place's address, against the store its own name names, or with one store.
+  src/storeDocs.ts printedStore, src/live.ts review_documents. 13 new checks in test:agent (7 red on the old code). No
+  screen changed, so no screenshots. Score 9.5: matter assignment by what a document says, as Harvey's and Legora's
+  vaults sort files into matters, with a stated reason and the business's own papers kept whole; shown on the Documents
+  screen is next (item 174).
 
 - 2027-01-02 05:00 UTC (Jan 2 midnight, Eastern), autonomy builder: a store's bot reads, fills and sends its own
   store's documents (item 129; no owner's ask was open: the feedback query returned no rows; items 1 to 5, 12, 16, 17,
