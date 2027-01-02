@@ -399,3 +399,89 @@ export function readPage(x: unknown): Page | null {
   const strs = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === "string").slice(0, 40).map((s) => (s as string).slice(0, 300)) : []);
   return { url: p.url.slice(0, 2000), title: String(p.title ?? "").slice(0, 300), text: String(p.text ?? "").slice(0, MAX_TEXT), els, frames: strs(p.frames), markers: strs(p.markers), embeds: strs(p.embeds).slice(0, 8), ...(p.dialog === true ? { dialog: true } : {}) };
 }
+
+/* ------------------------------ live: Odelia on the page while the owner talks (Skydive-style) ------------------------------
+ * In a live session (extension/live.js) Odelia acts by voice, many steps a minute, with nobody pressing Approve between
+ * them. So the line is drawn tighter than judge()'s: a step the owner must take is never done by Odelia at all, not even
+ * after a yes. She points at it (guide mode: a ring on the page and one spoken sentence) and the owner does it with their
+ * own hand. That covers: a password, code, card or ID number; a signature or initials; a box that agrees, certifies or
+ * attests; choosing a file to upload; creating an account; and any click that submits, files, pays, sends or agrees. A
+ * government application is the owner's to submit, so Submit is always theirs, after a review of what Odelia filled. */
+
+export type LiveAction =
+  | { kind: "fill"; i: number; text: string }
+  | { kind: "choose"; i: number; option: string }
+  | { kind: "tick"; i: number; on: boolean }
+  | { kind: "click"; i: number }
+  | { kind: "scroll"; dir: "down" | "up" }
+  | { kind: "open"; url: string }
+  | { kind: "point"; i: number; note: string };
+export type OwnerStep = "secret" | "sign" | "attest" | "upload" | "account" | "submit" | "pay";
+export type LiveVerdict =
+  | { go: LiveAction }
+  | { guide: { i: number; step: OwnerStep; say: Bi } }
+  | { stop: Bi; reason: "captcha" | "unsafe_url" | "bad_action" };
+
+const SIGN = /\b(signature|sign here|e-?signature|signed by|initials?|type your (full |legal )?name to sign|firma|signature du)\b|签名|簽名|签字|簽字|署名|서명/i;
+const ATTEST = /\b(i (have )?read|i agree|agree|accept(ed)?|certify|certification|attest|acknowledge|affirm|declare|swear|under penalty|perjury|i understand|consent|terms( and conditions| of (use|service))?|disclaimer|acepto|certifico|declaro|j'accepte|je certifie|ich stimme)\b|同意|确认|確認|声明|聲明|保证|保證|证明属实|證明屬實|承诺|承諾|宣誓|條款|条款|免责|免責/i;
+const ACCOUNT = /\b(create (an |your |new )?account|sign up|register|registration|new user)\b|注册|註冊|创建账户|建立帳戶|开户|開戶/i;
+const PAY = /\b(pay|payment|checkout|check out|fees?|purchase|card|billing)\b|付款|支付|缴费|繳費|费用|費用|pagar|pago|payer|bezahlen/i;
+const boxy = (e: El) => e.type === "checkbox" || e.type === "radio" || e.role === "checkbox" || e.role === "radio" || e.role === "switch";
+const say = (en: string, zh: string): Bi => ({ en, zh });
+
+/** The step on this element that only the owner may take, if it is one; for typing (fill, choose) or for a click (click, tick). */
+export function ownerStep(e: El, how: "type" | "click"): OwnerStep | null {
+  if (e.type === "file") return "upload";
+  // a signature line first: the secret rule reads "signature" too (2026-12-16), and "sign it yourself" is what the owner needs to hear
+  if (SIGN.test(e.label)) return "sign";
+  if (how === "type" && secretEl(e)) return "secret";
+  if (how === "click" && boxy(e) && ATTEST.test(e.label)) return "attest";
+  if (how === "click" && !boxy(e) && ACCOUNT.test(e.label)) return "account";
+  if (how === "click" && !boxy(e) && commitEl(e)) return PAY.test(e.label) ? "pay" : "submit";
+  return null;
+}
+
+/** What Odelia tells the owner the step is, in both languages. */
+export function ownerSay(step: OwnerStep, label: string): Bi {
+  const l = label.slice(0, 60);
+  switch (step) {
+    case "secret": return say(`"${l}" is yours to type. I've circled it.`, `“${l}”需要您亲自填写，我已圈出。`);
+    case "sign": return say(`Sign "${l}" yourself. I've circled it.`, `请您亲自签署“${l}”，我已圈出。`);
+    case "attest": return say(`Read and tick "${l}" yourself if it's true. I've circled it.`, `请阅读“${l}”，属实的话请您亲自勾选。我已圈出。`);
+    case "upload": return say(`Choose the file for "${l}" yourself. I've circled it.`, `请您亲自为“${l}”选择文件，我已圈出。`);
+    case "account": return say(`Creating the account is yours to do. I've circled "${l}".`, `创建账户需要您亲自完成，我已圈出“${l}”。`);
+    case "pay": return say(`Check the fee, then press "${l}" yourself. I've circled it.`, `请核对费用，然后亲自点击“${l}”。我已圈出。`);
+    case "submit": return say(`Check what I filled, then press "${l}" yourself. I've circled it.`, `请核对我填写的内容，然后亲自点击“${l}”。我已圈出。`);
+  }
+}
+
+/** The one rule set every live step passes through, in the extension (before it touches the page) and in tests. */
+export function judgeLive(a: LiveAction, p: Page): LiveVerdict {
+  if (a.kind === "scroll") return { go: a };
+  if (a.kind === "open") return safeUrl(a.url) ? { go: a } : { stop: say("That address isn't a web page.", "该地址不是网页。"), reason: "unsafe_url" };
+  const e = p.els.find((x) => x.i === a.i);
+  if (!e) return { stop: say("That part of the page is gone. I'll look again.", "页面已变化，我重新看一下。"), reason: "bad_action" };
+  if (a.kind === "point") return { go: a };
+  if (captchaOn(p)) return { stop: STOP_CAPTCHA, reason: "captcha" };
+  const how = a.kind === "click" || a.kind === "tick" ? "click" : "type";
+  const step = ownerStep(e, how) ?? (a.kind === "fill" && boxy(e) ? ownerStep(e, "click") : null);
+  if (step) return { guide: { i: e.i, step, say: ownerSay(step, e.label) } };
+  return { go: a };
+}
+
+/** A live tool call, read strictly: anything else is not an action. */
+export function readLiveAction(name: string, input: unknown): LiveAction | null {
+  const x = (input ?? {}) as Record<string, unknown>, s = (k: string) => (typeof x[k] === "string" ? (x[k] as string) : "");
+  const i = Number(x.i);
+  const el = Number.isInteger(i) && i > 0;
+  switch (name) {
+    case "fill": return el && typeof x.text === "string" ? { kind: "fill", i, text: s("text").slice(0, 2000) } : null;
+    case "choose": return el && s("option") ? { kind: "choose", i, option: s("option").slice(0, 300) } : null;
+    case "tick": return el ? { kind: "tick", i, on: x.on !== false } : null;
+    case "click": return el ? { kind: "click", i } : null;
+    case "scroll": return { kind: "scroll", dir: x.dir === "up" ? "up" : "down" };
+    case "open": return s("url") ? { kind: "open", url: s("url").slice(0, 2000) } : null;
+    case "point": return el ? { kind: "point", i, note: s("note").slice(0, 200) } : null;
+    default: return null;
+  }
+}

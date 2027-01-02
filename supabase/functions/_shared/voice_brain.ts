@@ -24,7 +24,7 @@
 export type Lang = "en" | "zh";
 export type BrainId = "openai" | "openai_mini" | "telnyx" | "gemini" | "grok";
 export type TtsId = "elevenlabs_flash" | "elevenlabs_multilingual" | "cartesia_sonic3" | "minimax" | "telnyx_included";
-export type Surface = "owner_phone" | "agency_phone" | "interpreter_phone" | "app_talk" | "app_interpreter" | "rehearse";
+export type Surface = "owner_phone" | "agency_phone" | "interpreter_phone" | "app_talk" | "app_interpreter" | "rehearse" | "app_browser";
 export type Env = (k: string) => string | undefined;
 
 export type Brain = {
@@ -144,7 +144,32 @@ export function perMinute(o: { brain: BrainId; tts?: TtsId; surface: Surface; re
   const phone = o.surface.endsWith("_phone");
   const tts = o.brain === "telnyx" && o.tts ? TTS[o.tts].usdPer1kChars * ODELIA_CHARS_PER_MIN / 1000 : 0;
   const tel = phone ? telephonyPerMin({ direction: o.surface === "owner_phone" ? "in" : "out", brain: o.brain, recorded: !!o.recorded, parties: o.surface === "interpreter_phone" ? 3 : 2 }) : 0;
-  return round4(BRAINS[o.brain].usdPerMin.typical + tts + tel);
+  return round4(BRAINS[o.brain].usdPerMin.typical + tts + tel + (o.surface === "app_browser" ? screenPerMinute(o.brain) : 0));
+}
+
+/* ------------------------------ live on the page (the Chrome extension's live mode) ------------------------------ */
+
+/** What Odelia seeing the page adds to a minute of talk, in the extension's live mode (extension/live.js): the page's own
+ *  fields as text, and a small frame of the tab, sent only when the page changes (never a stream at a fixed rate), with
+ *  the last snapshot deleted from the conversation when a new one arrives so the context stays small. Tokens per
+ *  minute are what a wizard like NYC's Online Licensing makes (about four page changes a minute while she fills, a
+ *  frame at most 1024 px wide: 765 image tokens by OpenAI's tile count, and up to 1,500 tokens of fields), the
+ *  responses a minute include her tool calls. Prices are the list prices on the model pages, read 2026-12-16:
+ *  gpt-realtime-2.1 text $4 in, $0.40 cached, $24 out, image $5, $0.50 cached; the mini $0.60, $0.06, $2.40, image
+ *  $0.80, $0.08. Gemini and Grok aren't built for this mode; their figure is OpenAI's, so a switch is never cheaper on
+ *  paper than it is. */
+export const SCREEN = { snapshotsPerMin: 4, frameTokens: 765, fieldTokens: 1500, responsesPerMin: 8, contextTokens: 12000, outTokensPerResponse: 60 };
+const SCREEN_PRICE: Partial<Record<BrainId, { text: number; textCached: number; textOut: number; image: number; imageCached: number }>> = {
+  openai: { text: 4, textCached: 0.4, textOut: 24, image: 5, imageCached: 0.5 },
+  openai_mini: { text: 0.6, textCached: 0.06, textOut: 2.4, image: 0.8, imageCached: 0.08 },
+};
+export function screenPerMinute(brain: BrainId): number {
+  const p = SCREEN_PRICE[brain] ?? SCREEN_PRICE.openai!, S = SCREEN, M = 1e6;
+  const fresh = S.snapshotsPerMin * (S.frameTokens * p.image + S.fieldTokens * p.text) / M;
+  // each response re-reads the context, nearly all of it from the cache; a frame is a sixth of it
+  const reread = S.responsesPerMin * S.contextTokens * ((5 / 6) * p.textCached + (1 / 6) * p.imageCached) / M;
+  const out = S.responsesPerMin * S.outTokensPerResponse * p.textOut / M;
+  return round4(fresh + reread + out);
 }
 const round4 = (n: number) => Math.round(n * 10000) / 10000;
 
@@ -254,6 +279,8 @@ export type SessionSpec = {
   /** The brain joins a call already under way (after a hold, or a failover): what was said for it just now, if anything,
    *  and what happened so far. It doesn't greet again. */
   resume?: { said: string | null; context: string };
+  /** How soon a turn ends: "high" in live mode on a page, so Odelia acts on each phrase while the owner keeps talking. */
+  eagerness?: "low" | "medium" | "high" | "auto";
 };
 
 const VOICES = { openai: { en: "marin", zh: "marin" }, grok: { en: "Ara", zh: "Ara" } };
@@ -271,7 +298,7 @@ export function sessionConfig(brain: BrainId, s: SessionSpec, env: Env, tts?: Tt
       instructions,
       audio: {
         // semantic VAD ends a turn when the words sound finished, not after a fixed silence; a person talking over Odelia stops her
-        input: { turn_detection: { type: "semantic_vad", eagerness: "auto", create_response: true, interrupt_response: true }, noise_reduction: { type: "near_field" },
+        input: { turn_detection: { type: "semantic_vad", eagerness: s.eagerness ?? "auto", create_response: true, interrupt_response: true }, noise_reduction: { type: "near_field" },
           transcription: { model: "gpt-4o-transcribe", language: s.lang, prompt: s.terms.join(", ").slice(0, 900) } },
         output: { voice: env(`OPENAI_VOICE_${s.lang.toUpperCase()}`) ?? VOICES.openai[s.lang] },
       },

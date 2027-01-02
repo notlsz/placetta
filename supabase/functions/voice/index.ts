@@ -7,6 +7,9 @@
 //   model. "talk": Odelia, with the workspace and three tools the app answers (start_task, call_agency, hand_to_team).
 //   "interpreter": the phone on the counter between a Chinese-speaking owner and an English-speaking clerk.
 //   "rehearse": try an agency call live, with the person playing the clerk: nothing is dialed or written.
+//   "screen": live on the page the owner has open, in the Chrome extension (extension/live.js): Odelia sees the tab's
+//   fields and a small frame as it changes, hears the owner and fills while they talk. Her tools are answered in the
+//   extension, each through the hard rules in browser-step/policy.ts (judgeLive) first. Send url (the tab's address).
 // POST {action: "end", workspace_id, call_id, seconds, transcript}   the session's transcript, its price and summary
 // POST {action: "tool", workspace_id, call_id, name, args}           a tool the brain called in a "talk" session
 // POST {action: "agency_call" | "interpret_call", workspace_id, filing_id, lang}   Odelia phones the agency (odelia-voice)
@@ -20,6 +23,7 @@ import { AGENCY_TOOLS, planAgencyCall, type FilingRow, type TeamNumber } from ".
 import { disclosure, redactForVoice } from "../_shared/voice_rules.ts";
 import { bilingualTranscript, GLOSSARY, interpreterGreeting, interpreterInstructions, registryTerms } from "../_shared/interpreter.ts";
 import { zdrAllows } from "../_shared/zdr.ts";
+import { pickPlaybook, SCREEN_TOOLS, screenGreeting, screenInstructions } from "../_shared/live_screen.ts";
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -84,9 +88,9 @@ async function session(req: Request, body: Record<string, unknown>) {
   const a = await authed(req, body);
   if ("error" in a) return a.error!;
   if (!a.acts) return fail(403, "forbidden", "View-only access can listen to calls but not start one. Ask an owner for member access.");
-  const mode = body.mode === "interpreter" ? "interpreter" : body.mode === "rehearse" ? "rehearse" : "talk";
+  const mode = body.mode === "interpreter" ? "interpreter" : body.mode === "rehearse" ? "rehearse" : body.mode === "screen" ? "screen" : "talk";
   const lang: Lang = body.lang === "zh" ? "zh" : "en";
-  const surface: Surface = mode === "interpreter" ? "app_interpreter" : mode === "rehearse" ? "rehearse" : "app_talk";
+  const surface: Surface = mode === "interpreter" ? "app_interpreter" : mode === "rehearse" ? "rehearse" : mode === "screen" ? "app_browser" : "app_talk";
   const pick = pickBrain({ surface, lang: mode === "interpreter" ? "zh" : lang, env });
   const key = env("OPENAI_API_KEY");
   if (!key || (pick.brain !== "openai" && pick.brain !== "openai_mini") || !zdrAllows(env, "openai")) return fail(503, "not_configured", REFUSE.not_configured[lang]);
@@ -111,6 +115,15 @@ async function session(req: Request, body: Record<string, unknown>) {
     if (!plan.ok) return fail(409, plan.code, plan.say[lang]);
     spec = { ...plan.spec, client: true, tools: AGENCY_TOOLS, toolUrl: "", token: "",
       instructions: `${plan.spec.instructions}\n\nThis is a rehearsal in the Placetta app: the person you're talking to plays the agency's clerk. Run the call exactly as you would for real.` };
+  } else if (mode === "screen") {
+    const [{ data: filings }, { data: updates }] = await Promise.all([
+      admin.from("filings").select("title, status, confirmation_number, updated_at").eq("workspace_id", a.ws).neq("status", "canceled").order("updated_at", { ascending: false }).limit(12),
+      admin.from("updates").select("title, created_at").eq("workspace_id", a.ws).order("created_at", { ascending: false }).limit(6),
+    ]);
+    const brief = redactForVoice(workspaceBrief({ name: business, state: w?.state ?? {}, filings: filings ?? [], updates: updates ?? [], lang, today: new Date().toISOString().slice(0, 10) }));
+    const playbook = pickPlaybook(String(body.url ?? ""), typeof body.playbook === "string" ? body.playbook : "nyc-fse");
+    spec = { lang, client: true, tools: SCREEN_TOOLS, eagerness: "high", instructions: screenInstructions({ lang, business, brief, playbook }), greeting: screenGreeting(lang, playbook),
+      terms: [business, "Placetta", "Odelia", "Food Service Establishment", "Online Licensing", "DOHMH"], toolUrl: "", token: "" };
   } else {
     const [{ data: filings }, { data: updates }] = await Promise.all([
       admin.from("filings").select("title, status, confirmation_number, updated_at").eq("workspace_id", a.ws).neq("status", "canceled").order("updated_at", { ascending: false }).limit(12),
@@ -132,6 +145,10 @@ async function session(req: Request, body: Record<string, unknown>) {
 /* ------------------------------ after a session, tools, calls ------------------------------ */
 
 type Line = { who?: string; at?: number; text?: string; translated?: string };
+const DID_WORDS: Record<string, { en: string; zh: string }> = {
+  filled: { en: "Filled", zh: "填写：" }, chose: { en: "Chose", zh: "选择：" }, ticked: { en: "Ticked", zh: "勾选：" }, clicked: { en: "Clicked", zh: "点击：" },
+  opened: { en: "Opened", zh: "打开：" }, pointed: { en: "Circled for you:", zh: "已为您圈出：" },
+};
 async function end(req: Request, body: Record<string, unknown>) {
   const a = await authed(req, body);
   if ("error" in a) return a.error!;
@@ -148,9 +165,19 @@ async function end(req: Request, body: Record<string, unknown>) {
   const n = transcript.length, mins = Math.max(1, Math.round(secs / 60));
   const summary = row.kind === "app_interpreter"
     ? { en: `Interpreted at the counter, ${mins} min, ${n} lines in English and Chinese.`, zh: `现场翻译 ${mins} 分钟，共 ${n} 句中英对照。` }
+    : row.kind === "app_browser" ? { en: `Worked on a page with Odelia live, ${mins} min.`, zh: `与 Odelia 在网页上实时办理 ${mins} 分钟。` }
     : row.kind === "rehearse" ? { en: `Rehearsed the agency call, ${mins} min. Nothing was dialed or saved to the filing.`, zh: `演练机构通话 ${mins} 分钟，未拨出电话，也未写入申请。` }
     : { en: `Talked with Odelia, ${mins} min.`, zh: `与 Odelia 语音对话 ${mins} 分钟。` };
-  await admin.from("voice_calls").update({ transcript, summary, status: "ended", ended_at: new Date().toISOString() }).eq("id", id);
+  // live on a page: what Odelia did there (field labels and what she typed or chose, the owner's steps she pointed at)
+  const steps = row.kind === "app_browser" ? (Array.isArray(body.actions) ? body.actions : []).slice(0, 300).map((x) => {
+    const s = (x ?? {}) as Record<string, unknown>;
+    const did = clean(s.did).slice(0, 20), label = clean(s.label).slice(0, 120), value = clean(s.value).slice(0, 200);
+    const w = DID_WORDS[did] ?? { en: did, zh: did }, name = label.replace(/[\s:*]+$/, "");
+    const what = [name, did === "pointed" ? "" : value].filter(Boolean).join(": ");
+    // the title is what the Calls list shows (src/Calls.tsx): "Filled Business Name: Lotus Tea LLC", "Circled for you: Pay Fees"
+    return { at: new Date().toISOString(), kind: "page", did, label, value, title: { en: `${w.en} ${what}`.trim(), zh: `${w.zh}${what}`.trim() } };
+  }) : null;
+  await admin.from("voice_calls").update({ transcript, summary, status: "ended", ended_at: new Date().toISOString(), ...(steps ? { actions: steps } : {}) }).eq("id", id);
   await admin.rpc("voice_finish", { p_call: id, p_seconds: secs, p_cost: Math.round(Math.ceil(secs / 60) * perMinute({ brain: row.brain, surface: row.kind }) * 10000) / 10000 });
   if (row.kind === "app_interpreter" && row.filing_id) {
     // the bilingual transcript is attached to the filing, on its timeline
@@ -247,12 +274,12 @@ async function media(req: Request, body: Record<string, unknown>) {
 
 /** Whether talking, the interpreter and rehearsals can start here, without starting one: the app shows those buttons
  *  only when they can (a button that opens onto "isn't set up" is a broken action). The same test session() makes. */
-export function voiceReady(get: (k: string) => string | undefined): { talk: boolean; interpreter: boolean; rehearse: boolean } {
+export function voiceReady(get: (k: string) => string | undefined): { talk: boolean; interpreter: boolean; rehearse: boolean; screen: boolean } {
   const ok = (surface: Surface, lang: Lang) => {
     const pick = pickBrain({ surface, lang, env: get });
     return !!get("OPENAI_API_KEY") && (pick.brain === "openai" || pick.brain === "openai_mini") && zdrAllows(get, "openai");
   };
-  return { talk: ok("app_talk", "en") || ok("app_talk", "zh"), interpreter: ok("app_interpreter", "zh"), rehearse: ok("rehearse", "en") || ok("rehearse", "zh") };
+  return { talk: ok("app_talk", "en") || ok("app_talk", "zh"), interpreter: ok("app_interpreter", "zh"), rehearse: ok("rehearse", "en") || ok("rehearse", "zh"), screen: ok("app_browser", "en") || ok("app_browser", "zh") };
 }
 async function ready(req: Request, body: Record<string, unknown>) {
   const a = await authed(req, body);

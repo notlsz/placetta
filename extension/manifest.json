@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Placetta Spectre: Odelia on any government site",
   "short_name": "Spectre",
-  "version": "0.4.0",
-  "description": "Spectre: Odelia fills the official form on the agency's own site while you watch, or shows you how. Filing and paying wait for you.",
+  "version": "0.5.0",
+  "description": "Spectre: Odelia fills the official form on the agency's own site as you watch or talk, or shows you how. You file and pay.",
   "minimum_chrome_version": "116",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "action": { "default_title": "Open Spectre", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
@@ -15,5 +15,5 @@
     "stop": { "suggested_key": { "default": "Alt+Shift+X" }, "description": "Stop Odelia" }
   },
   "host_permissions": ["<all_urls>"],
-  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://esquxzcfsylffuijvzec.supabase.co" }
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://esquxzcfsylffuijvzec.supabase.co https://api.openai.com" }
 }

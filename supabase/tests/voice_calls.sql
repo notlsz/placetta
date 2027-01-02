@@ -88,6 +88,13 @@ begin
   res := res || jsonb_build_object('no plan, no voice', g->>'code' = 'plan_required');
   g := public.voice_gate(w, a, 'app_talk', null, 0.035);
   res := res || jsonb_build_object('a store plan may talk, 20 minutes a session at most', (g->>'ok')::boolean and (g->>'max_minutes')::int = 20);
+  -- live on a page (migration 20261216090000_voice_live_page): its own kind, under the same caps as talking
+  g := public.voice_gate(w, a, 'app_browser', null, 0.1708);
+  res := res || jsonb_build_object('live on a page: the gate knows it, 20 minutes a session at most', (g->>'ok')::boolean and (g->>'max_minutes')::int = 20);
+  begin insert into public.voice_calls (workspace_id, user_id, kind, brain, status) values (w, a, 'app_browser', 'openai', 'ended'); ok := true; exception when others then ok := false; end;
+  res := res || jsonb_build_object('live on a page: a call of that kind is kept', ok);
+  begin perform public.voice_gate(w, a, 'app_screen', null, 0.1); ok := false; exception when others then ok := sqlerrm = 'unknown kind'; end;
+  res := res || jsonb_build_object('a kind the gate doesn''t know is still refused', ok);
   g := public.voice_gate(w, a, 'agency_phone', f, 0.093);
   res := res || jsonb_build_object('an agency call, 30 minutes at most', (g->>'ok')::boolean and (g->>'max_minutes')::int = 30);
   insert into public.voice_calls (workspace_id, filing_id, kind, brain, status, started_at) values (w, f, 'agency_phone', 'openai', 'ended', now() - interval '1 hour'), (w, f, 'agency_phone', 'openai', 'ended', now() - interval '90 minutes');

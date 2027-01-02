@@ -15,7 +15,14 @@
    presses on past a box that appeared; Stop in the panel ends a run at once; a word from the owner mid-run is heard;
    Show me hands every step to the owner (or does one for them); a box only the owner types is framed and waited for;
    leaving the site waits for a yes; a site that forbids automated tools is never read; what the owner wants every
-   time goes with each look; the meter; the microphone (a stand-in recognizer); the stop key. */
+   time goes with each look; the meter; the microphone (a stand-in recognizer); the stop key.
+
+   Live by voice (2026-12-17), on a page shaped like NYC's food service permit application (fixtures/extension/aca.html):
+   read() says what is required, what the site marked wrong, its errors and each box's section; a live step through run()
+   types, chooses and ticks with her cursor, and the page refuses the owner's own steps (attest, sign, file, a Social
+   Security number) whatever is asked; hold frames Pay Fees with a note and presses nothing; secret and file boxes are
+   blurred before a picture; watch() says when the page changed and when the owner's hands are on it. The live session
+   itself is tested in scripts/extension-live-test.mjs. */
 import { createServer } from "node:http";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,13 +38,14 @@ const check = (c, what, d = "") => { if (c) console.log("ok   " + what); else { 
 const manifest = JSON.parse(readFileSync(join(EXT, "manifest.json"), "utf8"));
 check(manifest.manifest_version === 3 && manifest.side_panel && !manifest.permissions.includes("debugger"), "manifest: version 3, a side panel, no debugger permission");
 check(manifest.description.length <= 132 && manifest.commands && manifest.commands._execute_action && manifest.commands.stop, "manifest: a description Chrome accepts (132 characters), a key to open Spectre and a key to stop her", String(manifest.description.length));
-const shipped = ["background.js", "content.js", "sidepanel.js", "sidepanel.html", "mic.js", "mic.html"].map((f) => readFileSync(join(EXT, f), "utf8")).join("\n");
+check(/connect-src [^;]*https:\/\/api\.openai\.com/.test(manifest.content_security_policy.extension_pages) && !/unsafe/.test(manifest.content_security_policy.extension_pages), "manifest: the panel may reach Placetta and OpenAI's realtime voice, and run only its own scripts");
+const shipped = ["background.js", "content.js", "sidepanel.js", "sidepanel.html", "mic.js", "mic.html", "live.js", "panel-live.js", "policy.js"].map((f) => readFileSync(join(EXT, f), "utf8")).join("\n");
 check(!/service_role|sk-ant-|ANTHROPIC|You are Odelia/i.test(shipped), "no key and none of Odelia's instructions ship in the extension");
 check(!/[·•—]/.test(shipped.replace(/\/\*[\s\S]*?\*\//g, "")), "no dot separators or em dashes in what the owner reads");
 
 const fx = (f) => readFileSync(join(ROOT, "scripts/fixtures/extension", f));
-const page = fx("form.html"), long1 = fx("long-form.html"), long2 = fx("long-form-2.html"), odd = fx("odd-form.html"), cond = fx("cond-form.html"), shadow = fx("shadow-form.html"), agency = fx("agency-form.html");
-const server = createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(/[?&]p=2/.test(q.url) ? long2 : q.url.startsWith("/long") ? long1 : q.url.startsWith("/cond") ? cond : q.url.startsWith("/odd") ? odd : q.url.startsWith("/shadow") ? shadow : q.url.startsWith("/agency") ? agency : page); }).listen(0);
+const page = fx("form.html"), long1 = fx("long-form.html"), long2 = fx("long-form-2.html"), odd = fx("odd-form.html"), cond = fx("cond-form.html"), shadow = fx("shadow-form.html"), agency = fx("agency-form.html"), aca = fx("aca.html");
+const server = createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(/[?&]p=2/.test(q.url) ? long2 : q.url.startsWith("/long") ? long1 : q.url.startsWith("/cond") ? cond : q.url.startsWith("/odd") ? odd : q.url.startsWith("/shadow") ? shadow : q.url.startsWith("/agency") ? agency : q.url.startsWith("/aca") ? aca : page); }).listen(0);
 const url = `http://127.0.0.1:${server.address().port}/`;
 const ctx = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "odelia-ext-")), { headless: true, channel: "chromium", args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
 try {
@@ -335,6 +343,45 @@ try {
   // each look is one answer from the model, which is where the seconds go; the work in the page is small either way
   console.log(`     in the page itself: ${one.ms} ms one step at a time, ${many.ms} ms with runs (the twelve boxes alone: ${fastMs} ms)`);
 
+  // ---------------------------------------------------------------- live by voice, on the permit application
+  await p.goto(url + "aca");
+  const LV = await run("read");
+  const at = (re) => LV.els.find((e) => re.test(e.label));
+  check(at(/Business Name/).required && at(/Business Name/).invalid && at(/Business Name/).section === "Business Information" && LV.errors.includes("Business Name is required."), "live read: required, invalid, its section, and the page's error", JSON.stringify(at(/Business Name/)) + JSON.stringify(LV.errors));
+  const one_ = (a) => run("run", [{ ...a, live: true }], { glide: 0, dwell: 0 }).then((r) => (r.results || [])[0] || { ok: false, stopped: r.stopped });
+  const typedL = await one_({ kind: "type", i: at(/Business Name/).i, text: "Lotus Tea LLC" });
+  const choseL = await one_({ kind: "select", i: at(/Permit Type/).i, option: "Food Service Establishment (General)" });
+  const seatL = await one_({ kind: "click", i: at(/outdoor/).i });
+  const lv = await p.evaluate(() => ({ bn: document.getElementById("bn").value, pt: document.getElementById("pt").value, out: document.getElementById("out").checked }));
+  const shownLive = await run("peek");
+  check(typedL.ok && choseL.ok && seatL.ok && lv.bn === "Lotus Tea LLC" && lv.pt === "Food Service Establishment (General)" && lv.out && shownLive.cursor, "live: a step goes through run(), with her cursor; she types, chooses and ticks", JSON.stringify([lv, shownLive.cursor]));
+  const liveRefused = [];
+  for (const [what, a] of [["attest", { kind: "click", i: at(/accepted the above terms/).i }], ["signature", { kind: "type", i: at(/Signature/).i, text: "Mei Chen" }], ["file", { kind: "click", i: at(/Upload/).i }], ["ssn", { kind: "type", i: at(/Social Security/).i, text: "000" }]]) {
+    if ((await one_(a)).ok) liveRefused.push(what);
+  }
+  const ownersL = await p.evaluate(() => ({ att: document.getElementById("att").checked, sig: document.getElementById("sig").value, ssn: document.getElementById("ssn").value }));
+  check(!liveRefused.length && !ownersL.att && ownersL.sig === "" && ownersL.ssn === "123-45-6789" && at(/Social Security/).value === "filled", "live: the page itself refuses the owner's steps (attest, sign, file, a Social Security number), whatever is asked", liveRefused.join(", ") + JSON.stringify(ownersL));
+  await run("hold", at(/Pay Fees/).i, true, "Check the fee, then press Pay Fees yourself.");
+  const heldLive = await run("peek"), paidL = await p.evaluate(() => document.body.dataset.paid || "");
+  await run("hold", 0, false);
+  const unheldL = await run("peek");
+  check(heldLive.framed && heldLive.note === "Check the fee, then press Pay Fees yourself." && !paidL && !unheldL.framed, "live: a step that is the owner's is framed with a note, nothing pressed, and the frame goes after", JSON.stringify(heldLive));
+  await run("veil", true);
+  const blurL = await p.evaluate(() => [getComputedStyle(document.getElementById("ssn")).filter, getComputedStyle(document.getElementById("doc")).filter, getComputedStyle(document.getElementById("bn")).filter]);
+  await run("veil", false);
+  const unblurL = await p.evaluate(() => getComputedStyle(document.getElementById("ssn")).filter);
+  check(/blur/.test(blurL[0]) && /blur/.test(blurL[1]) && blurL[2] === "none" && unblurL === "none", "live: secret and file boxes are blurred before a picture of the tab, and back after", JSON.stringify(blurL));
+  await sw.evaluate(() => { globalThis.__heard = []; chrome.runtime.onMessage.addListener((m) => { if (m && m.odelia) globalThis.__heard.push(m.odelia); }); });
+  await run("glow", true); await run("watch", true);
+  await p.evaluate(() => { const d = document.createElement("p"); d.textContent = "Step 2: Documents"; document.body.appendChild(d); });
+  await p.waitForTimeout(800);
+  await p.mouse.click(5, 300);
+  await p.keyboard.press("Escape"); await p.keyboard.press("Escape");
+  await p.waitForTimeout(300);
+  const heardL = await sw.evaluate(() => globalThis.__heard);
+  check(heardL.includes("changed") && heardL.includes("took") && heardL.includes("stop"), "live: the page tells the panel it changed, the owner's hands are on it, and Esc twice", JSON.stringify(heardL));
+  await run("watch", false); await run("glow", false);
+
   const panel = await ctx.newPage(); const errs = []; panel.on("pageerror", (e) => errs.push(e.message));
   // a stand-in for Chrome's speech recognition (no microphone and no speech service here): it hears one sentence, or
   // says the microphone isn't allowed
@@ -352,6 +399,7 @@ try {
   });
   await panel.goto(sw.url().replace("background.js", "sidepanel.html")); await panel.waitForTimeout(500);
   check(!errs.length && await panel.locator("#signin").isVisible(), "the side panel opens on sign-in with no error", errs.join(" | "));
+  check(await panel.locator("#liveGo").count() === 1 && await panel.locator("#liveIdea").count() === 1 && await panel.evaluate(() => !!window.odeliaPanel && !!window.odeliaLive && !window.odeliaLive.on()), "the side panel loads live by voice (its module and the bundled rules), off until Live is pressed");
   const seen = () => panel.evaluate(() => Object.fromEntries(["signin", "emailForm", "codeForm", "work", "hello", "card", "taskForm", "mode", "speed", "prefs", "gear", "mic", "stop", "out"].map((id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return [id, r.width > 0 && r.height > 0]; })));
   let vis = await seen();
   check(vis.signin && vis.emailForm && !vis.codeForm && !vis.work && !vis.card && !vis.taskForm && !vis.out && !vis.gear, "signed out: only the email form shows (what is marked hidden is not drawn)", JSON.stringify(vis));
