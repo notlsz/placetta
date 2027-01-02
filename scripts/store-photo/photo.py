@@ -191,7 +191,7 @@ for i, l in enumerate(spec["lamps"]):
     if l["kind"] == "ball": d = bpy.data.lights.new(f"l{i}", "POINT"); d.shadow_soft_size = l["size"][0] + .004
     elif l["kind"] == "spot": d = bpy.data.lights.new(f"l{i}", "SPOT"); d.shadow_soft_size = l["size"][0]; d.spot_size = l["size"][1] * 2; d.spot_blend = .8
     else: d = bpy.data.lights.new(f"l{i}", "AREA"); d.shape = "RECTANGLE"; d.size, d.size_y = l["size"]
-    d.energy = l["watts"] * lamp; d.color = warm(l["warm"] * float(opt.get("lampk", 1))); o = bpy.data.objects.new(d.name, d); scene.collection.objects.link(o); o.location = P(l["at"]); o.visible_camera = False
+    d.energy = l["watts"] * lamp * float(opt.get(l["kind"], 1)); d.color = warm(l["warm"] * float(opt.get("lampk", 1))); o = bpy.data.objects.new(d.name, d); scene.collection.objects.link(o); o.location = P(l["at"]); o.visible_camera = False
     if l.get("to"): o.rotation_euler = (P(l["to"]) - P(l["at"])).to_track_quat("-Z", "Y").to_euler()
 
 

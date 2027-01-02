@@ -101,6 +101,8 @@ let dict = null;          // active dictionary or null for English
 let activeLocale = 'en-US';
 
 export const t = (s) => dict?.[s] ?? s;
+/** More of the interface's words for the language in use (the live build brings every one it shows). */
+export const addWords = (more) => { dict = { ...(dict || {}), ...more }; };
 export const dateLocale = () => activeLocale;
 
 /**

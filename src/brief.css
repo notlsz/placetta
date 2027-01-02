@@ -4,6 +4,7 @@
 :root[data-theme="dark"] .panel.full { background: none; }   /* her page is the page: no slab of its own colour under it */
 .page.odelia.chat .feed > .ob-brief { margin-top: 0; }
 .page.odelia.chat .feed:has(> .ob-brief) { margin-inline: -20px; padding-inline: 20px; }   /* room for her arms and her hat when she hops: the list scrolls, so it clips */
+@media (max-width: 859px) { .page.odelia.chat .feed:has(> .ob-brief) { margin-inline: -16px; padding-inline: 16px; } }   /* a phone's page has 16 on each side */
 .ob-her { display: block; width: 84px; height: 76px; margin: 0 0 10px; }
 .ob-brief h1 { margin: 0; font: 400 36px/43px var(--serif); letter-spacing: -.018em; color: var(--ink); text-wrap: balance; }
 .ob-say { max-width: 620px; margin: 8px 0 0; font-size: 16.5px; line-height: 25px; color: var(--ink2); text-wrap: pretty; font-variant-numeric: tabular-nums; }

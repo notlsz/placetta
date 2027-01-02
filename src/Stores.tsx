@@ -35,6 +35,7 @@ import { checksFor, tally } from "./controls";
 import { FoundPlaces } from "./FoundPlaces";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
 import { RoadSection } from "./road/RoadSection";
+import { Getting } from "./travel/Getting";
 import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
@@ -508,6 +509,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
       </div>}
 
       <Suspense fallback={null}><DoorRow id={s.id} /></Suspense>
+      <Getting s={s} />
 
       <StoreChecks s={s} />
 

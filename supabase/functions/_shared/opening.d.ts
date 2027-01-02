@@ -9,6 +9,8 @@ export type OpeningPath = {
 };
 export declare function openingPath(s: Record<string, unknown>, w: Record<string, unknown>, today: string, ev?: { submitted?: Record<string, string>; stats?: { form: string; n: number; median_days: number; p90_days: number; rejected_pct: number }[] }): OpeningPath;
 export declare function openingLine(p: OpeningPath): Bi | null;
+/** The week's line for a business without the store plan (src/week.ts). */
+export declare function weekSay(w: Record<string, unknown>, today: string): { title: Bi; body: Bi; week: string } | null;
 export declare function normalizeState(name: string, s: Record<string, unknown>): Record<string, unknown> & { stores?: Record<string, unknown>[] };
 export declare function publishedDays(takes?: Bi): number | null;
 export type Routine = { id: string; title: Bi; prompt: string; every: "daily" | "weekly" | "monthly"; day?: number; from: string; paused?: boolean; last?: string; created: string };

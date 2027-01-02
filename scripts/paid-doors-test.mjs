@@ -72,5 +72,8 @@ for (const [name, { f, code }] of last) for (const m of code.matchAll(/net\.http
 }
 if (jobs < 8) { bad++; console.log(`FAIL  only ${jobs} of the database's own calls found: the pattern no longer reads them`); } else console.log(`ok    ${jobs} calls the database makes on its own, each let in`);
 const bill = readFileSync(`${DIR}billing/index.ts`, "utf8"), serve = bill.slice(bill.indexOf("Deno.serve("));
+/* 2026-12-31: the weekly check was asked of her for every business, and for those without the store plan it could only stop at the door. The clock asks
+   who pays first, and says their week from their own record. */
+{ const m = readFileSync("supabase/functions/monitor/index.ts", "utf8"), at = m.indexOf('action: "watch", workspace_id: id'), asks = m.lastIndexOf('rpc("plan_paid", { ws: id })', at), says = m.lastIndexOf("weekSay(", at); if (!(at > 0 && asks > 0 && at - asks < 2500 && says > asks && /continue;/.test(m.slice(says, at)))) { bad++; console.log("FAIL  monitor: the weekly check is asked for before it is known whether the business is on the store plan"); } }
 if (!(serve.indexOf("monitor_key_ok") > 0 && serve.indexOf("monitor_key_ok") < serve.indexOf("auth.getUser("))) { bad++; console.log("FAIL  billing asks who is signed in before it reads the monitor's key: its own job has nobody signed in"); }
 console.log(bad ? `${bad} failed` : `${n} functions that cost money, each behind the plan`); process.exit(bad ? 1 : 0);

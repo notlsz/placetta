@@ -16,7 +16,7 @@ export const fmtDay = (iso: string, l: L) => (l === "zh" ? iso.replace(/^(\d+)-0
 export const seenDay = (iso: string, l: L | (typeof WORLD_DAY)[number]) => `\u0001${l}|${iso.replace(/-/g, "|")}\u0001`;
 const SEEN_DAY = /\u0001(en|zh|de|fr|el|it|es|ja|ko|vi|cs|ru)\|(\d{4})\|(\d\d)\|(\d\d)\u0001/g;
 const dayIn = (iso: string, l: string) => (l === "en" || l === "zh" ? fmtDay(iso, l) : fmtWorld(iso, l));
-// The footer's copyright line ("Placetta © 2016–2026", the founder, 2026-12-10) is not what a page says: it hashes as the
+// The footer's copyright line ("Placetta © 2016–2027", the founder, 2026-12-10) is not what a page says: it hashes as the
 // line it replaced ("© 2026 Placetta"), so changing it, now or in a new year, re-dates no page.
 const COPYRIGHT = /<small>(?:Placetta|快哉) © \d{4}(?:–\d{4})?<\/small>|<small>© \d{4} (?:Placetta|快哉)<\/small>/g;
 // the Chinese fonts' own sheet (scripts/fonts.mjs, 2026-12-10) is where the faces are, not what the page says

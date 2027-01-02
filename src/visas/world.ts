@@ -79,11 +79,12 @@ const GY_ISS = "https://eservices.iss.gov.gy/";
 const TD_EVISA = "https://www.evisa.td/";
 const TD_RATES = "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad";
 const TD_LEGAL = "https://www.evisa.td/legal-notice";
-/** "Les pays exemptés de visa", evisa.td's own list, in its order (read 2027-01-01: 56 countries and Chad itself; it was 22
- *  when first read, and the 34 added that day are most of the rest of Africa and Kuwait). The list is held whole: a
- *  nationality on the page and not here is told to buy a visa it doesn't need. */
-const TD_FREE = ["ZA", "DZ", "AO", "BB", "BJ", "BM", "BW", "BF", "BI", "CM", "CV", "CG", "CD", "CI", "DJ", "DM", "EG", "ER", "ET", "GA", "GM", "GH", "GN", "GW", "GQ", "CK", "KE", "KW",
-  "LS", "LR", "LY", "MG", "MW", "ML", "MA", "MR", "FM", "MZ", "NA", "NE", "NG", "CF", "RW", "VC", "SN", "SL", "SO", "SD", "SS", "SR", "TZ", "TG", "TN", "UG", "ZM", "ZW"];
+/** "Les pays exemptés de visa", evisa.td's own list, in its order. Read 2027-01-02: 15 countries and Chad itself. It
+ *  was 22 when first read, 56 on 2027-01-01 and 15 the day after, every one of them among the first 22 (Burkina Faso,
+ *  the Cook Islands, Mali, Mauritania, Niger, Rwanda and Senegal are gone with the 34 of January 1). The list is held
+ *  whole, both ways: a nationality on the page and not here is told to buy a visa it doesn't need, and one here and
+ *  no longer on the page is told it needs none and is turned back at the border (docs/LESSONS.md, 2027-01-01, 2027-01-02). */
+const TD_FREE = ["BB", "BJ", "BM", "CM", "CG", "CI", "DM", "GA", "GQ", "FM", "NG", "CF", "VC", "SR", "TG"];
 const MD_VISA = "https://mfa.gov.md/ro/content/regimul-de-vize";
 const MD_EVISA = "https://www.evisa.gov.md/";
 /** "Lista străinilor care au obligația deținerii unei vize": the nationalities Moldova's own list says need a visa (read 2026-12-04). */
@@ -667,18 +668,16 @@ export const WORLD_VISAS: VisaRoute[] = [
       more("Not refundable.", "不予退还。", "Non, il n’est pas possible de se faire rembourser.", TD_EVISA),
       more("Run by the Director of Immigration.", "由移民局局长主管。", "Directeur de publication : Directeur de l’immigration.", TD_LEGAL)] }),
   visit({ id: "td-visa-free", country: "TD", short: "Visa-free (listed countries)", name: ["Visa-free entry to Chad", "免签入境乍得"],
-    who: ["Nationals of the countries on Chad's exempt list: most African states, plus Kuwait, Barbados, Bermuda, Dominica, Saint Vincent and the Grenadines, Suriname, the Cook Islands and Micronesia.", "乍得免签名单所列国家的公民：大多数非洲国家，另有科威特、巴巴多斯、百慕大、多米尼克、圣文森特和格林纳丁斯、苏里南、库克群岛和密克罗尼西亚。"],
+    who: ["Nationals of the countries on Chad's exempt list: Benin, Cameroon, the Central African Republic, Congo, Côte d'Ivoire, Equatorial Guinea, Gabon, Nigeria and Togo, plus Barbados, Bermuda, Dominica, Saint Vincent and the Grenadines, Suriname and Micronesia.", "乍得免签名单所列国家的公民：贝宁、喀麦隆、中非共和国、刚果（布）、科特迪瓦、赤道几内亚、加蓬、尼日利亚和多哥，另有巴巴多斯、百慕大、多米尼克、圣文森特和格林纳丁斯、苏里南和密克罗尼西亚。"],
     employer: ["Work or residence needs the matching visa or permit.", "工作或居留须办理相应签证或许可。"],
     agency: ["Directorate of Emigration and Immigration, Chad", "乍得移民局"], url: TD_EVISA,
     only: { nationals: [...TD_FREE], text: B("Nationals of the countries on Chad's visa-exempt list.", "乍得免签名单所列国家的公民。") },
     proof: { quote: "Si vous êtes un ressortissant d'un des pays figurant dans la liste ci-contre, vous êtes exempté de visa pour entrer en République du Tchad.", read: TD_EVISA },
-    more: [more("The list includes Niger, Nigeria and the Central African Republic.", "名单包括尼日尔、尼日利亚和中非共和国。", "Niger Nigéria République centrafricaine", TD_EVISA)],
-    // the list itself, whole (TD_FREE is these names, in this order)
-    listed: ["Les pays exemptés de visa : Afrique du Sud Algérie Angola Barbade Bénin Bermudes Botswana Burkina Faso Burundi Cameroun Cap Vert Congo Congo (Rép. dém.)",
-      "Congo (Rép. dém.) Côte d'Ivoire Djibouti Dominique Égypte Érythrée Éthiopie Gabon Gambie Ghana Guinée Guinée-Bissau Guinée-Équatoriale Îles Cook Kenya",
-      "Kenya Koweït Lesotho Liberia Libye Madagascar Malawi Mali Maroc Mauritanie Micronésie Mozambique Namibie Niger",
-      "Niger Nigéria République centrafricaine Rwanda Saint-Vincent-et-les-Grenadines Sénégal Sierra Leone Somalie Soudan Soudan du Sud",
-      "Soudan du Sud Surinam Tanzanie Tchad Togo Tunisie Uganda Zambie Zimbabwe"].map(quote => ({ quote, read: TD_EVISA })) }),
+    more: [more("The list includes Nigeria and the Central African Republic.", "名单包括尼日利亚和中非共和国。", "Nigéria République centrafricaine", TD_EVISA)],
+    // the list itself, whole (TD_FREE is these names, in this order), from its heading to the button under its last
+    // name ("Fermer"), so a name added at either end is a sentence gone too
+    listed: ["Les pays exemptés de visa : Barbade Bénin Bermudes Cameroun Congo Côte d'Ivoire Dominique Gabon",
+      "Gabon Guinée-Équatoriale Micronésie Nigéria République centrafricaine Saint-Vincent-et-les-Grenadines Surinam Tchad Togo Fermer"].map(quote => ({ quote, read: TD_EVISA })) }),
   visit({ id: "md-evisa", country: "MD", short: "e-Visa from the foreign ministry", name: ["Moldova e-Visa", "摩尔多瓦电子签证"],
     who: ["Nationals of the countries on Moldova's visa list, China among them, who don't hold one of the visas or residence permits that exempt them.", "摩尔多瓦签证名单所列国家（含中国）的公民，且未持有可免签的签证或居留许可。"],
     employer: ["Applied for online with the Ministry of Foreign Affairs; some nationalities also need an invitation from the General Inspectorate for Migration.", "通过外交部在线申请；部分国家的公民还需移民总局签发的邀请函。"],

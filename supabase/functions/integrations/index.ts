@@ -64,7 +64,8 @@ import { wechatBundle } from "../_shared/wechat_db.ts";
 import { teamsIdsOk, teamsWorks } from "../_shared/teams.ts";
 import { tgBotId, tgDeepLink, tgDeleteWebhook, tgGetMe, tgNewSecret, tgSetWebhook, tgTokenOk } from "../_shared/telegram.ts";
 import { telegramBot } from "../_shared/telegram_db.ts";
-import { type Call, lastFullMonth, monthsBetween, PosError, type SavedToken, squareSales, squareStaff, teamOnly, type ToastCtx, toastMatches, toastPlace, type ToastPlace, toastSales, toastStaff, toastTokens } from "./pos.ts";
+import { squareDays, toastDays } from "./days.ts";
+import { type Call, lastFullMonth, monthsBetween, PosError, type SavedToken, squareLocations, squareSales, squareStaff, teamOnly, type ToastCtx, toastMatches, toastPlace, type ToastPlace, toastSales, toastStaff, toastTokens } from "./pos.ts";
 import { mayRead, mayReadUnattended, READ_REFUSED } from "./access.ts";
 import { booksStaff } from "./books.ts";
 import { cloverPlaces, gbpPlaces, type Place, shopifyPlaces, squarePlaces, toastLocations, xeroProfile } from "./places.ts";
@@ -1796,6 +1797,18 @@ const posSales: Action = async (c) => {
   } catch (e) { posFail(e); }
 };
 
+/** Each store's days from Square or Toast for its forecast (days.ts): orders by the hour and how many of each thing, never who
+ *  paid. 400 days at most in one ask, newest first; what didn't fit in the time is asked for again. */
+const posDays: Action = async (c) => {
+  const kind = await pickKind(c.ws, c.body.source, POS, "Connect Square or Toast in Settings."), location = optText(c.body.location, "location", 120), day = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, from = String(c.body.from ?? ""), to = String(c.body.to ?? "");
+  if (!day.test(from) || !day.test(to) || from > to || Date.parse(to) - Date.parse(from) > 400 * 86_400_000) throw new HttpError("bad_request", "Ask for at most 400 days, from and to.", "每次最多读取 400 天，请给出起止日期。");
+  const deadline = Date.now() + 50_000;
+  try {
+    if (kind === "square") { const conn = await openToRead(c, "square"), call = squareCall(conn), base = squareBaseOf(conn), v = SQUARE_VERSION(), locs = await squareLocations(call, base, v, location); return ok({ source: "square", ...(await squareDays(call, base, v, locs.map((l) => ({ id: l.id, name: l.name, business_name: l.business_name, timezone: l.timezone, address: [l.address?.address_line_1, l.address?.locality, l.address?.administrative_district_level_1, l.address?.postal_code].filter(Boolean).join(", ") || undefined })), from, to, { deadline })) }); }
+    const { places } = await toastPlaces(c.ws, location); return ok({ source: "toast", ...(await toastDays(toastCtx(), places, from, to, { deadline })) });
+  } catch (e) { posFail(e); }
+};
+
 /** The team from Square or Toast: who works, their schedules and the hours they worked with breaks, up to 28 days.
  *  Owners only: it's people's names, hours and emails. */
 const posStaff: Action = async (c) => {
@@ -2189,6 +2202,7 @@ const ACTIONS: Record<string, Action> = {
   toast_setup: toastSetup,
   toast_connect: toastConnect,
   pos_sales: posSales,
+  pos_days: posDays,
   pos_staff: posStaff,
   places_read: placesRead,
   company_profile: companyProfile,

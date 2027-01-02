@@ -16,6 +16,7 @@
    Opening the locations creates records only: new stores, their own applications (each with its own timeline), facts
    reused by reference to the source's approved facts, documents by reference to the source's documents. Nothing is
    filed: every application goes through the normal pipeline, Autopilot's caps and the agent authority. Pure. */
+import { cityName } from "./geo/places";
 import { B, type Bi } from "./bi";
 import type { Application, CheckItem, Field, Level, Store, Workspace } from "./model";
 import { FORMS, formById, formsEntity, placeInfo, placesOf } from "./forms/registry";
@@ -34,7 +35,7 @@ import type { Concept } from "./forms/meaning";
 import { assemblyAt, assemblyWhy, seatsSet } from "./plan/seatsStep";
 import { seatsLine } from "./plan/seatsLines";
 import { seatsSaid } from "./plan/seats";
-import { HOURS_LINE, MORE_THAN_PLACE, notStoreHoursLine, notStorePhoneLine, OPEN, PHONE_LINE, storeLine } from "./connectorFacts";
+import { asksStoreHours, MORE_THAN_PLACE, notStorePhoneLine, OPEN, PHONE_LINE, storeLine } from "./connectorFacts";
 import { contactClean, contactSet, type ContactWhat } from "./storeContact";
 
 export type ReplicaKind = "same" | "covered" | "new" | "not_needed";
@@ -83,6 +84,9 @@ export type TargetPlan = {
   apps: Application[];             // the new location's own applications, prefilled, ready to be added
   reused: string[];                // the source's applications this location relies on (same and covered), by reference
   asksSeats: boolean;              // its seats decide a permit here, or one of its forms asks for them
+  /** The store's phone and hours its own forms ask for (docs/AUTONOMY.md item 125): asked on the copy sheet beside the
+   *  seats, so a copy opened with them typed has no form left after. */
+  asksContact: ContactWhat[];
 };
 /** The facts asked for each new location, in one batched form. Anything left blank stays blank. */
 export type LocationFacts = { address?: string; sqft?: string; opening?: string; seats?: string; phone?: string; hours?: string };
@@ -352,7 +356,7 @@ const placeLabel = (place: string): Bi => {
   const ctry = countryOf(place);
   if (!/,/.test(place) && ws) return B(ws.en, ws.zh);
   if (!/,/.test(place) && ctry) return B(ctry.en, ctry.zh);
-  return B(place, ws ? `${place.split(",")[0].trim()}（${ws.zh}）` : place);
+  return B(place, ws ? `${cityName(place.split(",")[0].trim(), true)}（${ws.zh}）` : place);
 };
 
 const between = (a: string, b: string) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5);
@@ -454,6 +458,7 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
       `填写一次门店信息，批准一次开店${own ? `，${own} 项由您的团队完成（证书、保险）` : ""}${auto ? "，其余由自动驾驶在限额内提交" : `，以及 ${filings} 次提交批准`}。`),
     apps: filled,
     asksSeats: asksSeats(src.what, o.facts?.address || place, filled),
+    asksContact: contactLines(filled),
     reused: rows.filter(r => (r.kind === "same" || r.kind === "covered") && r.ref && !r.ref.startsWith("fact:")).map(r => r.ref!),
   };
 }
@@ -490,7 +495,7 @@ const LOCAL_LINE = /address|street|city|zip|postal|county|premises|location|parc
 /** A line that asks for the store's own phone (not the owner's, a cell or a fax): one location's, never the template's. */
 const storePhoneLine = (f: Field) => PHONE_LINE.test(f.label.en) && !notStorePhoneLine(f.label.en);
 /** A line that asks when the store is open. */
-const storeHoursLine = (f: Field) => HOURS_LINE.test(f.label.en) && !notStoreHoursLine(f.label.en);
+const storeHoursLine = (f: Field) => asksStoreHours(f.label.en);
 
 /** The new store's forms, filled three ways, nearest first: this location's own details; the same official form the
  *  source store already filled (its template: menu, hours, equipment, contacts, answered once and reused, so the
@@ -606,9 +611,17 @@ export function seatsAsked(w: Workspace, s: Store): boolean {
  *  answer, and only where one of its own open applications has a line that asks for it. Never holds the form open. */
 export function contactAsked(w: Workspace, s: Store): ContactWhat[] {
   if (!s.replica) return [];
-  const mine = w.apps.filter(a => (s.apps ?? []).includes(a.id) && OPEN.has(a.status) && !a.yours);
+  const have = contactLines(w.apps.filter(a => (s.apps ?? []).includes(a.id)));
+  return have.filter(what => !s[what]?.trim() && !(what === "phone" ? s.phoneApp : s.hoursApp));
+}
+
+/** Which of the store's phone and hours these applications ask for: only an open one someone at Placetta fills (never
+ *  the team's own steps), and only a line for the store's own phone or the week's hours (never a contractor's, nor one
+ *  time of the day). What the copy sheet asks before a store exists, and the batched form after (contactAsked). */
+export function contactLines(apps: Application[]): ContactWhat[] {
+  const mine = apps.filter(a => OPEN.has(a.status) && !a.yours);
   const asks = (what: ContactWhat) => mine.some(a => a.fields.some(f => (what === "phone" ? storePhoneLine(f) || (storeLine(f) && MORE_THAN_PLACE(f.label.en) && /phone/i.test(f.label.en)) : storeHoursLine(f))));
-  return (["phone", "hours"] as const).filter(what => !s[what]?.trim() && !(what === "phone" ? s.phoneApp : s.hoursApp) && asks(what));
+  return (["phone", "hours"] as const).filter(asks);
 }
 
 /** Open every location after the owner's one approval: each a new store with its own applications (in the normal
