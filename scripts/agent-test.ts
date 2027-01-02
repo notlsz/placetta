@@ -4796,6 +4796,27 @@ async function contactByFactForStore() {
     ok(denyRule({ ...dls, controls: { rules: [{ ...never("filing", "the Queens store"), label: same("x"), at: "2026-12-24T00:00:00Z" }] } } as Workspace, "request_filing_approval", { application_id: "fl-health" })?.id === "r", "denyRule finds it as the agent loop asks");
     for (const target of ["Brooklyn", "Queens landlord", "the Astoria store", "health permit"]) ok(!ownerRuleMatches(never("filing", target), "request_filing_approval", { application_id: "fl-health" }, dls), `"Never file for ${target}" doesn't stop the Flushing store's filing`);
     ok(ownerRuleMatches(never("filing", "Flushing"), "request_filing_approval", { application_id: "fl-health" }, dls), "the store's own name in the rule stops its application by the application's id alone");
+    // item 127: a call that names no store yet is for the store its tool would put it under: prepare_application's city
+    // or county form (or one the library doesn't hold) goes under the only store, replicate_store copies the only store
+    const solo = { ...one, apps: [] } as Workspace;
+    for (const target of ["the Queens store", "Queens", "法拉盛", "the NYC store"]) {
+      ok(ownerRuleMatches(never("applications", target), "prepare_application", { official_form_id: "nyc-fse" }, solo)
+        && ownerRuleMatches(never("applications", target), "prepare_application", { name: "Sidewalk cafe license", agency: "NYC DCWP", level: "city" }, solo)
+        && ownerRuleMatches(never("stores", target), "replicate_store", { places: ["Austin, TX"] }, solo),
+        `"Never ... ${target}" with one store stops preparing its city permit and copying it, no store named`);
+    }
+    ok(!ownerRuleMatches(never("applications", "the Queens store"), "prepare_application", { official_form_id: "ny-dos-pub" }, solo), "a state filing with no store named stays the business's, so a Never on the store doesn't stop it");
+    ok(!ownerRuleMatches(never("applications", "the Queens store"), "prepare_application", { official_form_id: "nyc-fse" }, { ...solo, stores: [sj] } as Workspace), "the only store in San Jose: a Never on Queens stops nothing");
+    ok(!ownerRuleMatches(never("applications", "the Queens store"), "prepare_application", { official_form_id: "nyc-fse" }, two) && ownerRuleMatches(never("applications", "the Queens store"), "prepare_application", { official_form_id: "nyc-fse", store_id: "fl" }, two),
+      "two stores and none named: the tool asks which first, and once Flushing is named the rule stops it");
+    ok(ownerRuleMatches(never("stores", "Queens"), "replicate_store", { places: ["Austin, TX"] }, { ...two, stores: [fl, { ...sj, stage: "opening" as const }] } as Workspace)
+      && !ownerRuleMatches(never("stores", "Queens"), "replicate_store", { places: ["Austin, TX"] }, two), "replicate_store with no store named copies the only open one, and two open stores name none");
+    const held = await agent({ ws: { ...solo, controls: { rules: [{ ...never("applications", "the Queens store"), label: same("Never prepare anything for the Queens store"), at: "2027-01-02T00:00:00Z" }] } } as Workspace,
+      prompt: "Prepare the food permit.", script: [() => ask(["prepare_application", { official_form_id: "nyc-fse" }]), () => say("Stopped.")] } as Parameters<typeof agent>[0]);
+    ok(!callNamed(held, "prepare_application")[0].ok && !held.w.apps.length && (held.w.stores![0].apps ?? []).join() === "fl-health", "in the agent loop the rule stops it before anything is added to the Flushing store", callNamed(held, "prepare_application")[0].out);
+    const sjOnly = await agent({ ws: { ...solo, stores: [sj], controls: { rules: [{ ...never("applications", "the Queens store"), label: same("Never prepare anything for the Queens store"), at: "2027-01-02T00:00:00Z" }] } } as Workspace,
+      prompt: "Prepare the food permit.", script: [() => ask(["prepare_application", { official_form_id: "nyc-fse" }]), () => say("Done.")] } as Parameters<typeof agent>[0]);
+    ok(callNamed(sjOnly, "prepare_application")[0].ok, "and with San Jose the only store, nothing stops it", callNamed(sjOnly, "prepare_application")[0].out);
   }
   // item 92: in a store's job (a store's bot), a phone, hours, address, seats or city permit with no store named is the job's store's
   const kid = { id: "job-sj", title: same("San Jose's part"), status: "working" as const, steps: [], started: "2026-12-22T00:00:00Z", updated: "2026-12-22T00:00:00Z", store: "sj", parent: "job-all" };

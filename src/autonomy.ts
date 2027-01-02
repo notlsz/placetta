@@ -151,7 +151,7 @@ const recipientsOf = (tool: string, input: Record<string, unknown>) => (tool ===
  *  words are looked for in these. */
 export function targetsOf(tool: string, input: Record<string, unknown>, w: Workspace): string[] {
   const app = w.apps.find(a => a.id === str(input.application_id));
-  const stores = callStores(input, w);
+  const stores = callStores(input, w, tool);
   const dl = w.deadlines.find(d => d.id === str(input.deadline_id));
   const off = str(input.official_form_id) ? formById(str(input.official_form_id)) : undefined;
   // a message's own words count too: "Never contact the landlord" stops a note that addresses them by name
@@ -172,12 +172,30 @@ export function targetsOf(tool: string, input: Record<string, unknown>, w: Works
 /** The stores a call is for (docs/AUTONOMY.md item 103, 2026-12-24): the store_id it names, the store an application
  *  it names belongs to, and the store of a deadline's application. A Never rule that names a store by a place it's in
  *  ("the Queens store", 法拉盛) is read against these, so it stops a filing for that store as it stops changing it. */
-export function callStores(input: Record<string, unknown>, w: Workspace): Store[] {
+export function callStores(input: Record<string, unknown>, w: Workspace, tool = ""): Store[] {
   const stores = w.stores ?? [], ids = new Set<string>();
   const sid = str(input.store_id); if (sid) ids.add(sid);
+  else for (const s of wouldStore(tool, input, stores)) ids.add(s.id);
   const dl = w.deadlines.find(d => d.id === str(input.deadline_id));
   for (const a of [str(input.application_id), dl?.app ?? ""].filter(Boolean)) for (const s of stores) if ((s.apps ?? []).includes(a)) ids.add(s.id);
   return stores.filter(s => ids.has(s.id));
+}
+
+/** The store a call that names none is for all the same (docs/AUTONOMY.md item 127, 2027-01-02), by the rule its tool
+ *  goes by in src/live.ts: prepare_application puts a city or county permit (or a form the library doesn't hold) under
+ *  the only store, and replicate_store copies the only store, or the only open one. A Never on "the Queens store" then
+ *  stops those as it stops the same call with the store named. A state or federal filing stays the business's. In a
+ *  store's job pinStore has already named the job's store. */
+export function wouldStore(tool: string, input: Record<string, unknown>, stores: Store[]): Store[] {
+  if (tool === "prepare_application") {
+    const off = str(input.official_form_id) ? formById(str(input.official_form_id)) : undefined;
+    return stores.length === 1 && (!off || off.level === "city" || off.level === "county") ? [stores[0]] : [];
+  }
+  if (tool === "replicate_store") {
+    const open = stores.filter(s => s.stage === "open");
+    return stores.length === 1 ? [stores[0]] : open.length === 1 ? open : [];
+  }
+  return [];
 }
 
 /** The country an update_store call moves a store to, read as update_store reads it; undefined in the United States. */
@@ -200,7 +218,7 @@ export function ruleMatches(r: OwnerRule, tool: string, input: Record<string, un
   // about: more names the call goes by (a connected app's own name, "Google Calendar"), matched with or without spaces
   // a Never on "the Queens store" is on the Flushing one too: a store is named by a place it's in, as remember reads it (item 91)
   // item 103: and so is a Never on filing, preparing or anything else for it: the application's own store is read too
-  if (r.kind === "deny" && t) { const mine = callStores(input, w); if (mine.length && factStores(w, t).stores.some(s => mine.some(m => m.id === s.id))) return true; }
+  if (r.kind === "deny" && t) { const mine = callStores(input, w, tool); if (mine.length && factStores(w, t).stores.some(s => mine.some(m => m.id === s.id))) return true; }
   if (r.kind === "deny") return !t || [...targetsOf(tool, input, w), ...about.map(lc)].some(x => x.includes(t) || x.replace(/\s+/g, "").includes(t.replace(/\s+/g, "")));
   if (!ACTIONS[r.action].allowable) return false;
   if (r.action === "contact") {

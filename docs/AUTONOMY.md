@@ -477,10 +477,11 @@ item in a row on one axis, one focus per screen).
     seven day lines, Montgomery County's one time or "Varies", Fort Worth's "open - close" (connectorFacts.ts hoursFor,
     on storeLines, contactSet and the copy sheet's asksContact); a line they can't be read into is held empty. Remainder:
     items 168 to 171.)
-127. A Never by place on a call that names no store yet: prepare_application with an official_form_id and a city or
-    address ("prepare the Flushing health permit") is for no store until the application is added to one, so "Never
-    prepare anything for the Queens store" reads only the words. Read the call's address or city through addressFact's
-    same-place rule, so the application the call would add to a store is held as that store's own are.
+127. (Done 2027-01-02 01:00 UTC: a call that names no store is read as for the store its tool would put it under,
+    src/autonomy.ts wouldStore: prepare_application's city or county form, or one the library doesn't hold, with one
+    store; replicate_store's only store or only open one. prepare_application takes no city or address, so the item's
+    "read the call's address" had nothing to read; with several stores it refuses a local form until one is named,
+    and that call was already held. A state or federal filing stays the business's.)
 128. (Done 2026-12-25 09:00 UTC: in a store's job, find_documents lists that store's documents first, the business's
     next and the other stores' last, each marked (store, other_store); whose a document is comes from its application's
     store or a name only that store has, its own or a place only its address is in (src/storeDocs.ts docStores).)
@@ -781,6 +782,18 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2027-01-02 01:00 UTC (Jan 1 8pm, Eastern), autonomy builder: a Never on a store by place holds a call that names no
+  store yet (item 127; no owner's ask was open: the feedback query returned no rows; items 1 to 5,
+  12, 16, 17, 76, 88, 99 and 104 still wait). Before, with one store recorded as "Flushing, NY 11354", "Never prepare
+  anything for the Queens store" stopped prepare_application only when the model passed store_id, so the usual call
+  (the only store, no id) put New York City's food permit under Flushing anyway, and "Never change the Queens store"
+  let replicate_store copy it with no store named: the owner had to catch the card and decline it (1 touch a call).
+  Now callStores also reads the store the tool would choose by itself (wouldStore, the same rule as live.ts's target
+  and replicate_store's source), so both are held with the rule named (0 touches); a state filing, San Jose as the
+  only store, and two stores with none named are unchanged. 10 new checks in test:agent (6 red on the old code), two of
+  them through the agent loop. No screen changed, so no screenshots. Score 9.5: guardrails scoped to the location an
+  action lands on, as Sierra's and Decagon's are; the item's address reading was settled as nothing to read (why in
+  the list).
 - 2027-01-01 21:00 UTC (Jan 1 4pm, Eastern), autonomy builder: the store's hours go on each form in the shape its line
   asks (item 126; no owner's ask was open: the feedback query returned no rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and
   104 still wait). Before, a store's hours were one line, put as written on any line that asked the hours as one answer,
