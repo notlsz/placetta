@@ -82,6 +82,7 @@ const WORDS: Record<string, Bi> = {
   show_licenses: B("Listed licenses", "列出许可"),
   show_in_app: B("Showed where", "指出位置"),
   city_records: B("Read the city's records", "查阅城市记录"),
+  tomorrow_at_store: B("Worked out the day ahead", "推算了某天的客流"),
   check_progress: B("Checked progress", "查看进度"),
   draft_document: B("Drafted a document", "起草文件"),
   fill_document: B("Filled in a document", "填写了文件"),
@@ -133,7 +134,7 @@ export function toolWords(name: string): Bi {
   return B(h.charAt(0).toUpperCase() + h.slice(1), `使用工具：${h}`);
 }
 const STATE: Record<string, OrbState> = {
-  find_official_forms: "searching", plan_markets: "searching", network_lessons: "searching", memory_search: "searching", search_past_chats: "searching", city_records: "searching",
+  find_official_forms: "searching", plan_markets: "searching", network_lessons: "searching", memory_search: "searching", search_past_chats: "searching", city_records: "searching", tomorrow_at_store: "searching",
   check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", seller_template: "composing", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching", find_customers: "searching", save_leads: "composing", update_lead: "composing",
   ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",

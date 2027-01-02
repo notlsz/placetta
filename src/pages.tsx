@@ -1,4 +1,5 @@
 import { HomeSnow } from "./Snow";
+import { InStore } from "./road/InStore";
 import { Guard } from "./SafeBoundary";
 import { nOf } from "./count.ts";
 import { ApprovedLine, ApprovedMoment } from "./Approved";
@@ -557,14 +558,14 @@ export function Overview() {
   const resting = !CLASSIC_HOME && !firstRun && !top ? withAgency.find(onDesk) ?? withAgency[0] ?? [...done].reverse().find(onDesk) ?? done[done.length - 1] : undefined;
   /* Nothing waits, and a store that's open has no sign by its register: that is the one thing left worth doing (src/Door.tsx) */
   if (resting && !signLater && signDue(ws)) return (
-    <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+    <InStore now={!!nowLine} need={ordered.length}>
       <DoneScreen />
       <Guard quiet><HomeSnow key="none" /></Guard>
       <ThingDesk title={biz} head={head} ob="shopsign" hello={<p className="dk-hi">{greeting(me?.name, zh)}{zh ? "" : " "}{zh ? "都办好了。" : "You're all set."}</p>} thing={{ cap: B("The sign by the register", "收银台旁的标牌"), node: <Suspense fallback={null}><SignThing /></Suspense> }}
         next={{ key: "door", h: zh ? "检查员来的时候，您不一定在店里。" : "The inspector won't wait for you to get there.", why: zh ? "把这张标牌贴在收银台旁。谁当班谁扫一扫：手机告诉他怎么做，替他说英文，再打给您。" : "Put this by the register. Whoever's on shift scans it: it tells them what to do, says it in English for them, and calls you.", act: <><button type="button" className="pill ink dtn-go" onClick={() => go("door")}><span>{zh ? "做成我的" : "Make it ours"}</span></button><button type="button" className="lnk quiet" onClick={() => { setSignLater(true); try { localStorage.setItem("placetta-sign-later", today); } catch { /* storage off */ } }}>{zh ? "稍后" : "Later"}</button></> }} />
       {nowLine}
       <HomeStart />
-    </div>
+    </InStore>
   );
   if (start || resting) {
     const app = (start?.app ?? resting)!, by = resting ? decision(resting.id) : undefined, filed = !!resting && FILED.includes(resting.status) && resting.status !== "approved";
@@ -572,14 +573,14 @@ export function Overview() {
       : { key: "calm", h: zh ? "都办好了。" : "You're all set.", act: null, why: <>{zh ? "有需要您处理的事，Odelia 会告诉您。" : "Odelia will tell you when something needs you."}{renewal && <span className="dk-then">{zh ? `下次续期：${b(renewal.title)}，${fmtDay(renewal.date, lang, true)}` : `Next renewal: ${b(renewal.title)}, ${fmtDay(renewal.date, lang, true)}`}</span>}</> };
     const say = filed ? (by ? B(`Decision expected ${fmtDay(by.date, "en")}`, `预计 ${fmtDay(by.date, "zh")} 出结果`) : B("With the agency", "机构审核中")) : resting ? B("Approved", "已批准") : undefined;
     return (
-      <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+      <InStore at={app.id} now={!!nowLine} need={ordered.length}>
         <DoneScreen />
         <Guard quiet><HomeSnow key={top?.key ?? "none"} /></Guard>
         <ThingDesk title={biz} at={app.id} form={onDesk(app) ? app : undefined} thing={{ ...thingOfApp(app, lang), ...(say ? { note: say } : {}) }} head={head} next={next}
           hello={<p className="dk-hi"><span>{greeting(me?.name, zh)}{zh ? "" : " "}{firstRun ? <DeskCount /> : null}</span>{firstRun && <DeskNews />}</p>} />
         {nowLine}
         <HomeStart />
-      </div>
+      </InStore>
     );
   }
   if (!CLASSIC_HOME && top && !toFile && (!asksHere || top.kind === "approval")) {
@@ -587,19 +588,19 @@ export function Overview() {
     const thing: Thing = top.kind === "approval" ? thingOfApproval(top.a, top.app, lang, { files: top.a.kind === "send" ? cardFiles(top.a, ws).files : undefined, onFiles, busy })
       : top.kind === "doc" ? thingOfApp(top.app, lang, { docs: true, item: top.item, onFiles, busy }) : { cap: B("The job", "任务"), node: <Steps job={top.job} lang={lang} /> };
     return (
-      <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+      <InStore at={top.app?.id} now={!!nowLine} need={ordered.length}>
         <DoneScreen />
         <Guard quiet><HomeSnow key={top?.key ?? "none"} /></Guard>
         <ThingDesk title={biz} at={top.app?.id} ob={top.kind !== "approval" ? "clipboard" : top.a.kind === "send" ? "envelope" : top.a.kind === "pay" ? "invoice" : "clipboard"} thing={thing} head={head} hello={<p className="dk-hi">{greeting(me?.name, zh)}{zh ? "" : " "}{howMany}</p>}
           next={{ key: top.key, h: b(headline(top)), why: whyLine(top, lang, t), act: <><TodoButton x={top} big />{top.kind === "doc" && <button type="button" className="lnk quiet" disabled={busy} onClick={() => ask(b(findItAsk(top.label, top.app.name)))}>{zh ? "帮我找" : "Find it for me"}</button>}{ordered.length > 1 && <button type="button" className="lnk quiet" onClick={setAside}>{top.kind === "doc" ? (zh ? "跳过" : "Skip") : zh ? "稍后" : "Later"}</button>}</> }} />
         {nowLine}
         <HomeStart />
-      </div>
+      </InStore>
     );
   }
   if (!CLASSIC_HOME && (toFile || (asksHere && top?.kind !== "approval"))) {
     return (
-      <div className={"page home desk-home" + (nowLine ? " has-now" : "")}>
+      <InStore at={(toFile?.app ?? paperApp(ws))?.id} now={!!nowLine} need={ordered.length}>
         <DoneScreen />
         <Guard quiet><HomeSnow key={top?.key ?? "none"} /></Guard>
         {/* one desk from the first question to the yes: the same sheet stays on it, and isn't written over again */}
@@ -608,7 +609,7 @@ export function Overview() {
           head={head} />
         {nowLine}
         {!firstRun && <HomeStart />}
-      </div>
+      </InStore>
     );
   }
 

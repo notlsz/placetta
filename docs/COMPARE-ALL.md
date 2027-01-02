@@ -1939,3 +1939,48 @@ Scored by our own eye beside what was live, by the rule that anything under 9.5 
 
 Not claimed anywhere on them: hours or money saved, a date, an approval rate, a customer in any of the sixteen photographs. The numbers they say (fifteen filings, eleven agencies, thirteen in Los Angeles, one phone number asked fifteen times, 158 blanks of which ten answers fill 118) are
 counted from the plans and the forms by `scripts/hold-count.ts` and held by `npm run test:hold`.
+
+## 32. The app after signing in: a store, a day, and a line (Dec 31, night)
+
+The founder: "Make our core product also 100,000x better, capable, faster, accurate. Make people come back. Blow people away. Make it look so insane ... Make people tell all their friends and strangers because its so good. Also make the bookings
+work hotels and flights function." A hundred thousand times can't be measured, and nothing here claims it. What can be:
+
+| Part | Live until now | Now | What holds it back |
+| --- | --- | --- | --- |
+| The first thing after signing in | 8.4 (a desk with the one thing to do) | 9.7 (the same desk, in their own store: what is approved stands there, what isn't is a drawing, by day or after dark) | One kind of store. A salon or a shop keeps the desk it had |
+| A reason to open it tomorrow | 6.0 (the list again) | 9.3 (a page a day on the door: days left, what came in since, torn off by hand) | No email or push goes out until the mail key is set, so it waits for them to think of it |
+| Something to show somebody | 7.0 (a plan's picture, before signing in) | 9.7 (opening day, by one tap, with their name over the door) | |
+| Something a stranger tells another | none | 9.6 (the line outside) | Nobody has stood in one yet |
+| "Where's my health permit?" | Seconds, and a model's price | In a millisecond, free, from the permit's own record | One permit by name, and seven things to ask about it. The rest is still the model's |
+| Hotels | 3.0 (a preview, with sample rooms) | 9.2 (real rooms at a real price, paid for and booked on the page, and undone there) | It is switched on by a supplier's key, which is the founder's to get. Until then every search opens real sellers, filled in |
+| Flights | 3.0 (a preview, with sample flights) | 8.5 (six real sellers, filled in) | Selling them ourselves in California takes a registration number first |
+
+What was copied. A home that is a place and not a list is Nintendo's and Airbnb's before it is ours. One page a day is every kitchen's calendar. A number in a line is a bakery's ticket. What wasn't: a streak to keep up, points, a badge, a count that starts
+above zero, or a message that says somebody is about to lose something. None of the three needs any of them.
+
+Not claimed anywhere on it: a date as a promise (it is the permits' own estimate, and says so), a customer who isn't one, or anybody in a line who isn't in it.
+
+
+## 33. Every store, tomorrow, and a guest's card (Jan 1, 2027)
+
+The founder: "Make booking available on our own ... Make it easy for businesses like portos bakery to standardize ... so any dumbass can run it ... Make opening a new branch as easy as copy and paste ... cameras that track traffic, smart predictions ...
+training materials ... allow our platform to also encapsulate the brand's identity ... Launch rewards systems for each enterprise client." Scored as the head of a bakery chain would, the night before a Saturday.
+
+| Part | Until now | Now | What holds it back |
+| --- | --- | --- | --- |
+| How many come tomorrow | none | 9.3 (9.1% off a day over two years of one bakery, where last week's same day is off by 13.6%; it says its own range, and why) | Two bakeries' days. A chain the size of Porto's has never been through it |
+| What to bake, and when | none | 9.2 (a year of receipts replayed: 27% less lost between thrown away and turned away; the number moves with the till) | A replay isn't a store that used it |
+| Training | none | 9.5 (half a minute on their own phone from a code by the staff door, in three languages, with the store's own things in it; what they get wrong comes back tomorrow) | Nobody has learned on it yet, and five games are not a whole manual |
+| The crew's two minutes before opening | none | 9.5 (the hotels' line-up, already written, from the day's own numbers, in three languages; read, sent or printed) | Nobody has stood in one yet |
+| A new branch | 7.8 (licenses copied from store to store) | 9.3 (the first day's number, its crew, its practice and its licenses, from the one it is most like) | Equipment and suppliers are a list, not an order |
+| Which store knows what the others don't | none | 9.0 (one thing at a time, and who could show whom) | On an owner's own stores only what their till knows |
+| Counting who walks in | none | 8.6 (an old phone over the door: 6 and 7 on two films with 6 and 7 in them; no picture is kept) | Two people who touch are one. Not for settling an argument |
+| The brand in everything | none | 9.6 (its wall, and a stripe made of what it sells, on every screen, its sign, its awning and its tune) | |
+| A guest's card | none | 9.5 (works from a code by the register, in eight languages, and starts from what works in each of nine countries) | Not inside a wallet, LINE, KakaoTalk or WeChat. Nobody has knitted a line yet |
+| Hardware | none | 8.0 (eight things, priced, with what each is for) | Only the phone over the door is connected |
+| Hotels and flights, on our own page | 3.0 (a preview) | 9.3 (searched, chosen, paid for, ticketed and given back here, and nobody else's page is offered while we sell it) | A supplier's key for hotels; for flights a funded account, a card account and California's registration number |
+
+What was copied. Starbucks' three levels, Greggs' tenth, Korea's season, Mixue's friend: each with the number that says it works, on the page. The Ritz-Carlton's crew may give a guest something without asking anybody: that is the gold line. Its line-up before every shift is ours too, with the preparing taken out of it. What a stripe can do for
+a company is Paul Smith's to have shown; ours is made of each shop's own sales, and none of his is in it. What wasn't copied: points that expire, a wheel to spin, a list of guests to write to, a ranking of the crew.
+
+Not claimed anywhere on it: that a store has used it, a price, a saving in dollars that isn't somebody's published rate or a sum anybody can do again, or that it sees further than it was measured to.

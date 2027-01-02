@@ -29,8 +29,8 @@ const hrefOf = (tag) => /\bhref="([^"]*)"/i.exec(tag)?.[1] ?? "";
 const NOT_APP = '{"not":{"href_matches":"/app/*"}},{"not":{"href_matches":"/app"}},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[download],[target=_blank]"}}';
 const RULE = `[{"where":{"and":[{"href_matches":"/*"},${NOT_APP}]},"eagerness":"moderate"}]`;
 export const AHEAD = `<script type="speculationrules">{"prerender":${RULE},"prefetch":${RULE}}</script>`;
-/** The website's scripts the app asks for by itself (src/siteFile.ts); test:fast holds the list to what its code names. */
-export const BY_APP = ["/hant.js", "/locale.js", "/snow.js"];
+/** The website's scripts and pictures the app asks for by itself (src/siteFile.ts); test:fast holds the list to what its code names. */
+export const BY_APP = ["/hant.js", "/locale.js", "/media/plan/line.webp", "/media/plan/shop-cafe.avif", "/media/plan/shop-cafe.jpg", "/media/plan/shop-shut.avif", "/media/plan/shop-shut.jpg", "/snow.js"];
 /** The app's first files, fetched when a visitor shows they're about to open it. Not on a metered or very slow line. */
 export const warm = (files) => `(function(){var F=${JSON.stringify(files)},on=0,E=["pointerover","touchstart","focusin"];function go(e){var t=e.target;if(on||!t||!t.closest||!t.closest('a[href^="/app"],form.starter,form.sg-f,[data-open]'))return;on=1;E.forEach(function(k){removeEventListener(k,go,true)});var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||"")))return;F.forEach(function(u){var l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)})}E.forEach(function(k){addEventListener(k,go,{capture:true,passive:true})})})();`;
 const INLINE_MAX = 130_000;
@@ -128,8 +128,8 @@ export function fastSite(root) {
     }
     html = picturesNamed(photos(html, (abs) => load(abs) !== null), picture(at));
     html = byContent(html, at);   // what's left is asked for by its content's name
-    // a message isn't a page, and the page the sign by the register opens (/d) leads nowhere and asks for nothing it doesn't use
-    const alone = file.startsWith(join(root, "email") + "/") || file === join(root, "d.html");
+    // a message isn't a page, and the pages a printed code opens (/d, /line, /card, /shift) lead nowhere and asks for nothing it doesn't use
+    const alone = file.startsWith(join(root, "email") + "/") || file === join(root, "d.html") || file === join(root, "line.html") || file === join(root, "card.html") || file === join(root, "shift.html");
     if (alone) { /* as it is */ } else if (html.includes('<script type="speculationrules">')) html = html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/, () => AHEAD); else html = html.replace("</head>", () => AHEAD + "</head>");
     if (ahead.length && !alone) html = html.replace("</head>", () => `<script defer src="${versioned("/warm.js")}"></script></head>`);
     if (html !== src) { writeFileSync(file, html); stats.pages++; }
@@ -138,7 +138,7 @@ export function fastSite(root) {
   return stats;
 }
 /** What the sign-in screens are drawn by: every word in these files counts as a class they could use. */
-export const SIGN_IN = ["src/cloud/Root.tsx", "src/cloud/TwoStep.tsx", "src/cloud/AgeGate.tsx", "src/cloud/GateBot.tsx", "src/cloud/ApacGlobe.tsx", "src/uiBase.tsx", "src/Picker.tsx", "src/Logo.tsx", "src/hant.tsx", "src/locale.ts", "src/Bot.tsx", "src/CloudSvg.tsx", "src/OdeliaProps.tsx", "src/SafeBoundary.tsx", "src/tasks.ts"];
+export const SIGN_IN = ["src/cloud/Root.tsx", "src/cloud/TwoStep.tsx", "src/cloud/AgeGate.tsx", "src/cloud/GateBot.tsx", "src/cloud/ApacGlobe.tsx", "src/uiBase.tsx", "src/Picker.tsx", "src/Logo.tsx", "src/lockup.ts", "src/hant.tsx", "src/locale.ts", "src/Bot.tsx", "src/CloudSvg.tsx", "src/OdeliaProps.tsx", "src/SafeBoundary.tsx", "src/tasks.ts"];
 export function signInNames(read) {
   const names = namesIn(""); for (const t of ["div", "span", "p", "h1", "h2", "a", "button", "input", "label", "form", "select", "option", "ul", "li", "b", "i", "small", "main", "header", "footer", "svg", "path", "img", "canvas", "code", "strong", "em", "nav", "section", "circle", "rect", "g"]) names.add(t);
   for (const f of SIGN_IN) for (const w of read(f).matchAll(/[A-Za-z_][\w-]*/g)) { names.add("." + w[0]); names.add("#" + w[0]); }

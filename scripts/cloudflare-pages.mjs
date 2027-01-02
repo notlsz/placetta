@@ -70,7 +70,7 @@ export function headersOf(v) {
     else if (h.source === "/app/(.*)") { appOnly = Object.fromEntries(h.headers.map((x) => [x.key, x.value])); say("/app/*", h.headers.map((x) => x.key), h.headers); }
     // A narrower rule that sets one of the site-wide headers again takes it over: Pages would otherwise send both values
     // joined with a comma, and a browser keeps to both (/pull-list/ may ask for the camera, and may read the catalog of the
-    // store a visitor types in; no other page may do either).
+    // store a visitor types in; /run and the app may ask for the camera, to count a door; no other page may do either).
     else say(toPages(h.source), h.headers.filter((x) => (x.key in common && common[x.key] !== x.value) || x.key === "Content-Security-Policy").map((x) => x.key), h.headers);
   }
   const text = [...blocks].flatMap(([src, b]) => [src, ...[...b.unset].map((k) => `  ! ${k}`), ...[...b.set.values()].map((x) => `  ${x.key}: ${x.value}`)]).join("\n") + "\n";

@@ -59,3 +59,14 @@ export function ownFirst(w: Workspace, docs: Doc[], storeId: string): { docs: Do
   const whose = docStores(w, docs), rank = (d: Doc) => (whose.get(d.id) === storeId ? 0 : !whose.get(d.id) ? 1 : 2);
   return { docs: [...docs].sort((a, b) => rank(a) - rank(b) || b.at.localeCompare(a.at)), whose };
 }
+
+/** In a store's job (docs/AUTONOMY.md item 129, 2027-01-02): the documents among these that are another store's, each
+ *  with that store, so the job never reads, fills or sends one as its own without the person saying so. Empty with one
+ *  store, or when the store isn't one of the business's. */
+export function otherStores(w: Workspace, docs: Doc[], storeId: string): Map<string, Store> {
+  const stores = w.stores ?? [], out = new Map<string, Store>();
+  if (stores.length < 2 || !stores.some(s => s.id === storeId)) return out;
+  const whose = docStores(w, docs);
+  for (const d of docs) { const sid = whose.get(d.id); const s = sid && sid !== storeId ? stores.find(z => z.id === sid) : undefined; if (s) out.set(d.id, s); }
+  return out;
+}

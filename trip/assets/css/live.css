@@ -1,0 +1,70 @@
+/* ==========================================================================
+   live.css, what only the live build has (js/live): sellers, real hotels,
+   the payment step and the ticket. Tokens only (DESIGN.md).
+   ========================================================================== */
+.live-page { padding-top: 32px; padding-bottom: 96px; }
+.live-page h2, .live-home h2 { font-family: var(--serif); font-size: var(--fs-2xl); font-weight: 500; letter-spacing: -.01em; margin: 40px 0 12px; text-wrap: balance; }
+.live-home { padding-top: 8px; padding-bottom: 96px; }
+.live-wait { margin-bottom: 16px; }
+.live-test { margin: 0 0 20px; padding: 12px 16px; border-radius: var(--r-sm); background: var(--oat); font-size: var(--fs-sm); }
+.live-empty { padding: 48px 0; } .live-empty .btn { margin-top: 16px; }
+
+/* from landing to opening */
+.live-way ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .live-way li { display: flex; } .live-way a { display: flex; flex-direction: column; flex: 1; gap: 4px; padding: 20px 22px 24px; color: inherit; } .live-way b { font-size: 18px; line-height: 24px; } .live-no { font-family: var(--serif); font-size: 30px; line-height: 36px; margin-bottom: 18px; color: var(--blue); }
+
+/* sellers */
+.live-sellers { max-width: 760px; } .live-sellers > h2:first-child, .live-sellers > h2 { margin-top: 24px; }
+.live-sellers ul, .live-rooms { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.live-seller { display: flex; align-items: center; gap: 16px; padding: 18px 20px; } .live-seller b { display: block; font-size: 18px; line-height: 24px; } .live-seller .btn { flex: none; }
+
+/* hotels */
+.live-tools { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; } .live-tools > b { margin-right: auto; font-size: 18px; } .live-sort { display: flex; align-items: center; gap: 10px; white-space: nowrap; } .live-sort select { height: 44px; }
+.live-ph { display: grid; place-items: center; min-height: 190px; background: var(--surface-2); overflow: hidden; } .live-ph img { width: 100%; height: 100%; object-fit: cover; }
+.live-hotel .rcard-right .btn { margin-top: 12px; }
+.live-gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-auto-rows: 190px; gap: 8px; border-radius: var(--r-lg); overflow: hidden; } .live-gallery img { width: 100%; height: 100%; object-fit: cover; background: var(--surface-2); } .live-gallery img:first-child { grid-row: span 2; }
+.live-gallery[data-n="1"], .live-gallery[data-n="2"] { grid-template-columns: 1fr 1fr; grid-auto-rows: 300px; } .live-gallery[data-n="1"] { grid-template-columns: 1fr; } .live-gallery[data-n="1"] img, .live-gallery[data-n="2"] img { grid-row: auto; }
+.live-room { display: flex; align-items: center; gap: 24px; padding: 18px 20px; } .live-room b { font-size: 17px; line-height: 23px; } .live-room .rcard-right { padding: 0; border: 0; text-align: right; } .live-room .btn { margin-top: 10px; }
+.live-about { max-width: 68ch; line-height: 1.6; } .live-has { list-style: none; margin: 0; padding: 0; columns: 3 200px; column-gap: 24px; } .live-has li { padding: 5px 0; break-inside: avoid; }
+
+/* flights */
+.live-fl { display: grid; grid-template-columns: minmax(0, 1fr) 190px; } .live-fl-in { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; } .live-fl-in p { margin: 0; } .live-fl-p { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 4px; padding: 20px 22px; text-align: right; } .live-fl-p .btn { margin-top: 10px; }
+.live-by { display: flex; align-items: center; gap: 10px; margin: 0; } .live-by b { font-size: 17px; line-height: 23px; } .live-air { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.live-leg { display: grid; grid-template-columns: 98px minmax(56px, 1fr) 98px; align-items: center; gap: 16px; max-width: 520px; } .live-leg-t { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; } .live-leg-t b { font-size: 20px; line-height: 25px; white-space: nowrap; } .live-leg-t span { color: var(--muted); font-size: var(--fs-sm); } .live-leg-t em { font-style: normal; white-space: nowrap; color: var(--text); font-weight: 600; } .live-leg-t:last-child { text-align: right; }
+.live-leg-w { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; min-width: 0; } .live-leg-w i { display: flex; align-items: center; justify-content: space-evenly; width: 100%; height: 2px; border-radius: 2px; background: var(--line-2); } .live-leg-w i::before, .live-leg-w i::after { content: none; width: 8px; height: 8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--text); } .live-leg-w i[data-stops="1"]::before, .live-leg-w i[data-stops="2"]::before, .live-leg-w i[data-stops="2"]::after { content: ""; } .live-nonstop { color: var(--green); font-weight: 600; }
+.live-fee { margin: 0 0 12px; } .live-sum .live-leg, .live-ticket .live-leg { margin: 8px 0 14px; gap: 14px; } .live-sum .live-leg { grid-template-columns: 84px minmax(50px, 1fr) 84px; } .live-sum .live-leg-t b { font-size: 17px; } .live-sum .live-by { margin-bottom: 12px; } p.live-day { margin: 14px 0 0; } .live-ticket p.live-day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 17px; font-weight: 600; } .live-ticket p.live-day span { font-weight: 400; }
+.live-bill { margin: 16px 0 0; } .live-bill > div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; } .live-bill dt, .live-bill dd { margin: 0; } .live-bill dd { font-variant-numeric: tabular-nums; } .live-bill-t { font-weight: 700; font-size: 17px; }
+.live-f.live-sex { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; border: 0; margin: 0 0 16px; padding: 0; min-width: 0; } .live-sex legend { grid-column: span 2; margin-bottom: 6px; padding: 0; font-size: var(--fs-sm); font-weight: 600; } .live-pick { position: relative; } .live-pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; } .live-pick span { display: grid; place-items: center; height: 48px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); font-weight: 500; } .live-pick input:checked + span { border: 2px solid var(--text); font-weight: 600; } .live-pick input:focus-visible + span { box-shadow: var(--focus); }
+.live-desk { max-width: 620px; } .live-desk textarea.input { height: auto; min-height: 96px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
+
+/* booking */
+.live-two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; } .live-two h1, .live-done h1, .live-page > h1 { font-family: var(--serif); font-size: 34px; line-height: 41px; font-weight: 500; letter-spacing: -.01em; text-wrap: balance; }
+.live-form { margin-top: 24px; max-width: 560px; } .live-form h2 { font-size: 20px; margin: 24px 0 8px; } .live-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.live-f { display: block; margin-bottom: 16px; } .live-f > span { display: block; margin-bottom: 6px; font-size: var(--fs-sm); font-weight: 600; } .live-f .input { width: 100%; height: 48px; font-size: 16px; }
+.live-form .btn-lg { margin-top: 12px; } .live-err { margin: 12px 0 0; color: var(--danger); font-weight: 500; }
+.live-sum { overflow: hidden; } .live-sum-air .live-leg { margin: 8px 0 14px; } .live-sum img { display: block; width: 100%; height: 170px; object-fit: cover; } .live-sum > div { padding: 18px 20px 20px; } .live-sum b { font-size: 18px; line-height: 24px; } .live-sum p { margin: 6px 0 0; } .live-sum-p { margin-top: 16px; }
+.live-pay { min-height: 280px; margin-top: 24px; max-width: 560px; }
+.live-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+/* the ticket */
+.live-done { max-width: 760px; } .live-done .live-test { margin-top: 20px; } .live-ticket { display: grid; grid-template-columns: 220px minmax(0, 1fr); overflow: hidden; margin-top: 24px; } .live-ticket > img { width: 100%; height: 100%; object-fit: cover; } .live-ticket:not(:has(> img)) { grid-template-columns: minmax(0, 1fr); }
+.live-ticket-in { padding: 22px 24px 24px; } .live-ticket h2 { margin: 0 0 4px; } .live-ticket dl { display: flex; flex-wrap: wrap; gap: 16px 32px; margin: 18px 0; } .live-ticket dt { font-size: var(--fs-sm); color: var(--muted); } .live-ticket dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; } .live-code { letter-spacing: .06em; user-select: all; }
+.live-trip { max-width: 760px; margin-bottom: 32px; } .live-st { display: flex; align-items: baseline; gap: 12px; margin: 24px 0 -12px; font-weight: 600; } .live-st[data-state="booked"] { color: var(--green); } .live-st span { font-weight: 400; } .live-trip > .link-btn { margin-top: 12px; }
+.live-find { max-width: 760px; margin-top: 48px; } .live-find .live-row { grid-template-columns: 1fr 1.4fr auto; align-items: end; max-width: none; } .live-find .live-f { margin: 0; } .live-find .btn { height: 48px; }
+
+.live-foot { padding: 32px 0 48px; color: var(--muted); font-size: var(--fs-sm); } .live-foot p { margin: 0 0 10px; } .live-foot a { margin-right: 20px; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 860px) {
+  .live-two { grid-template-columns: minmax(0, 1fr); gap: 24px; } .live-two > .live-sum { order: -1; display: grid; grid-template-columns: 110px minmax(0, 1fr); } .live-sum img { height: 100%; }
+  .live-gallery { grid-template-columns: 1fr 1fr; grid-auto-rows: 120px; } .live-gallery img:first-child { grid-column: span 2; grid-row: span 2; }
+}
+@media (max-width: 860px) { .live-way ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .live-two > .live-sum-air { grid-template-columns: minmax(0, 1fr); } .live-sum-air .live-leg { max-width: none; } }
+@media (max-width: 760px) { .live-fl { grid-template-columns: minmax(0, 1fr); } .live-fl-p { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 4px 10px; padding-top: 0; } .live-fl-p .btn { flex-basis: 100%; } .live-leg { gap: 14px; } }
+@media (max-width: 620px) {
+  #header-root .hdr-btn { display: inline-flex; padding-inline: 10px; }
+  .live-page { padding-top: 20px; } .live-seller, .live-room { flex-direction: column; align-items: stretch; gap: 12px; } .live-seller .btn, .live-room .btn { width: 100%; } .live-room .rcard-right { text-align: left; align-items: flex-start; }
+  .live-row, .live-find .live-row { grid-template-columns: minmax(0, 1fr); } .live-form .btn { width: 100%; } .live-ticket { grid-template-columns: minmax(0, 1fr); } .live-ticket > img { height: 170px; }
+  .live-two h1, .live-done h1, .live-page > h1 { font-size: 28px; line-height: 34px; } .live-tools > b { flex-basis: 100%; }
+}
+.live-sk { display: grid; grid-template-columns: 260px 1fr; overflow: hidden; } .live-sk > .sk { height: 190px; border-radius: 0; } .live-sk > div:last-child { padding: 18px; } .live-sk .sk-line:nth-child(1) { width: 55%; height: 18px; } .live-sk .sk-line:nth-child(2) { width: 35%; } .live-sk .sk-line:nth-child(3) { width: 70%; }
+@media (max-width: 620px) { .live-sk { grid-template-columns: 110px 1fr; } .live-sk > .sk { height: 130px; } }

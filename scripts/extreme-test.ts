@@ -830,6 +830,7 @@ async function toolMatrix() {
         ["show_licenses", { business: "milk tea shop", location: "Houston, TX" }], bad("show_licenses", { business: "x" }),
         ["show_in_app", { place: "settings.password", open: true }], bad("show_in_app", { place: "the moon" }),
         ["city_records", { address: "1500 Main St, Dallas, TX 75201" }], bad("city_records", {}),
+        ["tomorrow_at_store", {}], bad("tomorrow_at_store", { day: "soon" }),
         ["check_progress", {}], bad("check_progress", { store_id: "nowhere" }),
         ["draft_document", { title: "Landlord consent", content: "Dear landlord,\n\nPlease sign the enclosed consent for our permit.\n\nThank you.", application_id: "a1", checklist_item: "c0" }], bad("draft_document", { title: "Short", content: "too short" }),
         ["review_documents", { documents: ["permit.txt"] }], bad("review_documents", { documents: ["ghost.pdf"] }),

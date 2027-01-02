@@ -44,7 +44,7 @@ export type Scope = "read" | "plan" | "write" | "draft" | "send" | "file" | "pay
  *  app_write from what their server declares. */
 export const TOOL_SCOPES: Record<string, Scope> = {
   find_official_forms: "read", plan_markets: "read", network_lessons: "read", skill_read: "read", memory_search: "read", search_past_chats: "read", show_licenses: "read", show_in_app: "read", memory_recall: "read",
-  city_records: "read", check_progress: "read", address_rules: "read", inspection_guide: "read", appeal_options: "read", visa_options: "read", seller_template: "read", license_rules: "read", search_email: "read", read_email: "read",
+  city_records: "read", tomorrow_at_store: "read", check_progress: "read", address_rules: "read", inspection_guide: "read", appeal_options: "read", visa_options: "read", seller_template: "read", license_rules: "read", search_email: "read", read_email: "read",
   // src/live.ts study_tutorial: a tutorial the person sent (a recording, screenshots, a PDF guide, a video), read; changes nothing
   study_tutorial: "read",
   // src/webTools.ts: reading any public page changes nothing. Working one in her own browser never sends, pays or agrees

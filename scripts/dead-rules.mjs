@@ -23,7 +23,7 @@ const split = (s) => { const out = [""]; let d = 0; for (const c of s) { if (c =
 /** What can name a thing on the site's pages: the pages, their scripts, what builds them, and the data they draw from, which
  *  holds markup too (site/data/more.json names the case studies' logos). The guides carry none of it, and what is built
  *  (site/beam.js) is left out, so a fresh checkout reads the same. */
-export const siteText = (root = ".") => ["site", "site/zh", "site/data", "scripts/seo", "scripts", "src/site"].flatMap((d) => { try { return readdirSync(`${root}/${d}`).filter((f) => /\.(html|js|mjs|ts|tsx|mts|json)$/.test(f) && !/test|check|walk|dead-rules/.test(f) && !/^(beam|plan|delaware|qr|door|door-maker)\.js$/.test(f)).map((f) => readFileSync(`${root}/${d}/${f}`, "utf8")); } catch { return []; } }).join("\n");
+export const siteText = (root = ".") => ["site", "site/zh", "site/data", "scripts/seo", "scripts", "src/site"].flatMap((d) => { try { return readdirSync(`${root}/${d}`).filter((f) => /\.(html|js|mjs|ts|tsx|mts|json)$/.test(f) && !/test|check|walk|dead-rules/.test(f) && !/^(beam|run|plan|delaware|qr|door|door-maker)\.js$/.test(f)).map((f) => readFileSync(`${root}/${d}/${f}`, "utf8")); } catch { return []; } }).join("\n");
 if (import.meta.url === `file://${process.argv[1]}`) {
   const found = deadRules(readFileSync("site/landing.css", "utf8"), siteText()), by = {}; for (const f of found) (by[f.name] ??= []).push(f);
   for (const [n, l] of Object.entries(by).sort((a, b) => b[1].length - a[1].length)) console.log(`${n}: ${l.length}  ${l[0].sel.slice(0, 120)} (line ${l[0].line})`);

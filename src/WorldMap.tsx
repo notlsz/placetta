@@ -78,7 +78,7 @@ const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 /* Each country's states and provinces (public/data/admin1, Natural Earth, public domain, docs/PLACES.md), fetched when that
    country is opened and kept for the visit. Their outlines are drawn over it, thin and quiet. */
 /** Countries whose outlines are a file of their own; a smaller one's are in its first letter's (scripts/places/build-provinces.mjs). */
-const OWN_REGIONS = "AF AO AQ AZ BF BG BR CA CI CL CN CO DE DZ ES FI FR GB GL GN GR HR HU ID IE IN IR IT JP KR LV MG MK MM MX NG NO PE PG PH RO RS RU SE SI TH TR TZ UA UG US VE VN".split(" ");
+const OWN_REGIONS = "AQ BF BR CA CL CN CO DE ES FI GB GL GR ID IN IT LV MX NG PH RU SI TH TR UA UG US VN".split(" ");
 type Region = { code: string; en: string; zh: string; geo: { type: "MultiPolygon"; coordinates: number[][][][] }; d: string };
 const ADMIN = new Map<string, Promise<Region[]>>();
 const loadRegions = (cc: string): Promise<Region[]> => {

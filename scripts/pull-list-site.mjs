@@ -8,7 +8,7 @@
    its own, no code of ours runs on a visit, and a store's list never leaves the store's device.
 
      its payment server     the Edge Function pull-list on Supabase: opens Stripe's page, and says whether one was paid
-     its camera             the only pages here that may ask for one, to scan a shelf (vercel.json's /pull-list/ rule)
+     its camera             to scan a shelf (vercel.json's /pull-list/ rule; /run and the app may ask for one too, to count a door)
      its reach              the only pages here whose browser may read other sites (connect-src https:), so a visitor can type
                             an online store's address and have its public catalog checked. It goes from that store straight to
                             the visitor's browser; nothing passes through Placetta. The same rule, in vercel.json

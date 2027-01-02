@@ -178,6 +178,19 @@ A build anyone can open on a static host is built with `--preview`
   "You're booked". Without Stripe the ordinary checkout simulates a payment
   for development; that must never be what a stranger meets.
 
+## Live — a public build that really books *(added 2026-12-31)*
+
+A build with a server behind it is built with `--live=URL` (`assets/js/core/live.js`, `assets/js/live/`). It is a
+different entry, so nothing of the sample catalogue is in its file:
+
+- what is on the screen came from a seller: a price asked for that moment, or a link that opens a real seller with the
+  search filled in. Every link says which parts it fills in, and never more;
+- the headline price is the whole stay, taxes in. What the hotel takes at the desk stands beside it, never inside it and
+  never left out. A price that moved is said out loud and has to be accepted;
+- a payment that failed, a room that was lost and a supplier that didn't answer each say what happened to the money;
+- test prices say they are test prices, on every screen that has one;
+- one blue button a screen: the room, the payment, or the first seller.
+
 ## Accessibility — graduation criteria, not polish
 
 - Contrast gates: 4.5:1 under 18px, 3:1 at 18px+/bold, on white **and**
@@ -238,7 +251,7 @@ second accent CTA. No hard-coded values past the token layer. No text
 under 11px or weights under 400. No shipping licensed fonts (SF Pro,
 Cereal) — system stack + Source Serif 4 only. No chatbot as the primary
 booking interface. No dot separators. No photo behind the search. No public
-build without `--preview` until payments and suppliers are live. No
+build but `--preview` or `--live`. No
 proprietary media gimmicks (Airbnb's Lava is
 flagged do-not-copy — steal the look, ship SVG/CSS). No decoration
 motion. No category theater without supply. No kickers/eyebrows above

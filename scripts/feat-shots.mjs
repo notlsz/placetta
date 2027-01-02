@@ -26,8 +26,8 @@ import { extname, join, resolve } from "node:path";
 const ROOT = resolve(new URL("..", import.meta.url).pathname), OUT = join(ROOT, "site/img/feat"), LOG = join(ROOT, "scripts/feat-shots.json");
 /** What each picture is drawn from: when one of these changes, the picture is old. */
 export const SHOTS = {
-  // Home: the desk with today's one thing on it, then the two that follow (home-next: the same card twice, one above the other in one file, laid over the first)
-  home: ["src/Desk.tsx", "src/DeskThing.tsx", "src/desk.css", "src/obs.ts", "src/ob.css"],
+  // Home: the room with today's one thing in it, then the two that follow (home-next: the same card twice, one above the other in one file, laid over the first)
+  home: ["src/Desk.tsx", "src/road/HomeRoom.tsx", "src/road/room.css", "src/desk.css"],
 };
 export const FILES = k => [k, k + "-next"].flatMap(n => ["en", "zh", "hant"].flatMap(l => [`${n}-${l}.webp`, `${n}-${l}-m.webp`]));
 const stamp = files => createHash("sha256").update(files.map(f => readFileSync(join(ROOT, f), "utf8")).join("\n")).digest("hex").slice(0, 16);
@@ -86,9 +86,9 @@ const webp = async (page, png, cut) => {
 };
 
 const size = {};
-for (const lang of ["en", "zh", "hant"]) for (const [m, width, scale] of [["", 640, 2], ["-m", 384, 2.5]]) {
+for (const lang of ["en", "zh", "hant"]) for (const [m, width, scale] of [["", 1100, 1.6], ["-m", 384, 2.5]]) {
   const open = async w => {
-    const c = await b.newContext({ viewport: { width: w, height: 1600 }, deviceScaleFactor: scale, locale: lang === "en" ? "en-US" : lang === "zh" ? "zh-CN" : "zh-TW", reducedMotion: "reduce" });
+    const c = await b.newContext({ viewport: { width: w, height: m ? 1000 : 960 }, deviceScaleFactor: scale, locale: lang === "en" ? "en-US" : lang === "zh" ? "zh-CN" : "zh-TW", reducedMotion: "reduce" });
     // an ordinary Thursday morning: no holiday hat on Odelia, so the picture doesn't go out of season
     await c.addInitScript(() => { const D = Date, by = new D(2026, 10, 12, 9, 10).getTime() - D.now(); globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + by); } static now() { return D.now() + by; } }; });
     if (lang !== "en") await c.addInitScript(l => { try { localStorage.setItem("placetta-lang", "zh"); localStorage.setItem("placetta-zh-script", l === "hant" ? "hant" : "hans"); } catch { /* storage blocked */ } }, lang);
@@ -110,26 +110,21 @@ for (const lang of ["en", "zh", "hant"]) for (const [m, width, scale] of [["", 6
   };
   const settle = p => p.mouse.move(1, 1).then(() => p.waitForTimeout(700));
 
-  // Home: the desk with today's one thing on it, as one card; then the next two, the same card with another thing on it
+  // Home: the room with today's one thing in it, as one card; then the next two, the same card with another thing in it
   let [c, p] = await open(width);
-  await p.goto(url, { waitUntil: "networkidle" }); await p.waitForSelector(".page.home .dk .dt"); await p.waitForTimeout(1200);
-  const edgeOf = m ? 14 : 20, tallOf = m ? 368 : 330;   // the whole message, on its phone
+  await p.goto(url, { waitUntil: "networkidle" }); await p.waitForSelector(".page.home .dk .dk-room[data-ready]"); await p.waitForTimeout(1200);
+  const edgeOf = m ? 14 : 20;
   await p.addStyleTag({ content: `.page.home.desk-home{max-width:none!important;padding:0!important}.dk-shelf,.hm-now,.hm-start{display:none!important}
-.page.home .dk{box-sizing:border-box;width:auto!important;margin:${edgeOf}px ${edgeOf}px 44px!important;padding:${m ? "14px 16px 22px" : "18px 22px 26px"}!important;border-radius:24px;background:#FAFAF8;box-shadow:0 24px 54px -30px rgba(15,14,13,.5)}
-.page.home .dk-r{position:static!important;padding:0!important;background:none!important;box-shadow:none!important}.page.home .dk-r>.dt{height:${tallOf}px!important;min-height:0!important;max-height:none!important}.page.home .dk-ready{margin:0}` });
+.page.home .dk{box-sizing:border-box;width:auto!important;margin:${edgeOf}px ${edgeOf}px 44px!important;border-radius:24px;overflow:hidden;box-shadow:0 24px 54px -30px rgba(15,14,13,.5)}` });   // nothing past its edge: the next card lies over this one
   await bare(p, ".page.home .dk"); await settle(p);
-  // a message, papers and a website's lines: three things that look nothing alike. The tallest words set the height of all three
-  const kind = () => p.locator(".dk .dt > *").first().evaluate(e => (/dt-(text|papers|slip)/.exec(e.className) || [""])[0]);
-  const next = async () => { await p.locator(".dk-act .lnk.quiet").last().click(); await settle(p); };
-  let tall = 0; const cards = new Map();
-  for (let k = 0; k < 7; k++) { const x = await kind(); if (x && !cards.has(x)) { cards.set(x, k); tall = Math.max(tall, Math.ceil((await p.locator(".dk-l").boundingBox()).height)); } if (cards.size === 3) break; await next(); }
-  if (cards.size < 3 || cards.get("dt-text") !== 0) throw new Error(`home (${lang}${m}): the sample shows ${JSON.stringify([...cards])}`);
-  await p.addStyleTag({ content: `.page.home .dk-l{min-height:${tall}px!important}` }); await settle(p);
-  const box = await p.locator(".page.home .dk").boundingBox(), clip = { x: 0, y: box.y - edgeOf, width, height: box.height + edgeOf + (m ? 26 : 34) };
-  const at = new Map([[await kind(), await shoot(p, clip)]]);   // the third is on the desk now; the other two a few steps on
-  for (let k = 0; k < 14 && at.size < 3; k++) { await next(); const x = await kind(); if (x && !at.has(x) && cards.has(x)) at.set(x, await shoot(p, clip)); }
-  await take(p, "home", at.get("dt-text"));
-  const two = ["dt-papers", "dt-slip"].map(x => at.get(x).toString("base64"));
+  const said = () => p.locator("#dk-q").innerText(), high = async () => Math.ceil((await p.locator(".page.home .dk").boundingBox()).height), next = async () => { await p.locator(".dk-act .lnk.quiet").last().click(); await settle(p); await p.waitForTimeout(500); };
+  // the tallest words set the height of all three
+  const first = await said(), names = [first]; let tall = await high(); for (let k = 0; k < 2; k++) { await next(); names.push(await said()); tall = Math.max(tall, await high()); }
+  if (new Set(names).size < 3) throw new Error(`home (${lang}${m}): the sample shows ${JSON.stringify(names)}`);
+  await p.addStyleTag({ content: `.page.home .dk{min-height:${tall}px!important}` }); for (let k = 0; k < 14 && await said() !== first; k++) await next(); if (await said() !== first) throw new Error(`home (${lang}${m}): the first thing never came back`);
+  const box = await p.locator(".page.home .dk").boundingBox(), clip = { x: box.x - edgeOf, y: box.y - edgeOf, width: box.width + edgeOf * 2, height: box.height + edgeOf + (m ? 26 : 34) }, shots = [await shoot(p, clip)]; for (let k = 0; k < 2; k++) { await next(); shots.push(await shoot(p, clip)); }
+  await take(p, "home", shots[0]);
+  const two = shots.slice(1).map(x => x.toString("base64"));
   // one file for both: the host counts files (docs/LESSONS.md, 2026-12-21)
   await take(p, "home-next", Buffer.from(await p.evaluate(async two => {
     const im = await Promise.all(two.map(async d => { const i = new Image(); i.src = "data:image/png;base64," + d; await i.decode(); return i; }));
