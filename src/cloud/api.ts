@@ -1259,7 +1259,6 @@ export type HqPlanView = {
   invites: { id: string; label: string | null; created_at: string; expires_at: string; used_at: string | null; workspace: string | null; revoked: boolean }[];
 };
 export async function hqPlanView(): Promise<HqPlanView | null> {
-  if (PREVIEW) return null;
   const { data, error } = await supabase().rpc("hq_plan_view");
   if (error) { if (error.code === "PGRST202" || error.code === "42883") return null; throw fromPg(error); }
   return data as HqPlanView | null;
@@ -1269,6 +1268,8 @@ export const hqInviteCreate = (label: string) => rpcData<string>("hq_invite_crea
 export const hqInviteRevoke = (id: string) => rpcVoid("hq_invite_revoke", { p_id: id });
 export const hqInviteRedeem = (ws: string, code: string) => rpcData<{ hq_email: string; brand: string | null; bill_to: "hq" | "franchisee" }>("hq_invite_redeem", { ws, p_code: code });
 export const hqCheckout = () => fn<{ url: string }>("billing", { action: "hq_checkout", renewal_consent: true, return_url: appHome() });
+/** Stripe's page for headquarters: its card, its invoices, and the end of the plan. */
+export const hqPortal = () => fn<{ url: string }>("billing", { action: "hq_portal", return_url: appHome() });
 export const hqSync = () => fn<{ covered: number }>("billing", { action: "hq_sync", return_url: appHome() });
 /** An Odelia pack: more AI allowance, carried over until it's used. */
 export const buyPack = (ws: string, packs = 1) => fn<{ url: string }>("billing", { action: "pack", workspace_id: ws, packs, return_url: appHome() });

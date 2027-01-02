@@ -45,7 +45,8 @@ export function hqLines(rows: HqRow[]): HqLine[] {
 export function hqTotals(lines: HqLine[]) {
   return {
     stores: lines.length,
-    current: lines.filter(l => l.status === "current").length,
+    // a store still opening has nothing overdue and nothing current either: until 2027-01-01 one that had filed nothing was "fully current"
+    current: lines.filter(l => l.status === "current" && l.stage === "open").length,
     due: lines.filter(l => l.status === "due").length,
     overdue: lines.filter(l => l.status === "overdue").length,
     opening: lines.filter(l => l.stage === "opening").length,

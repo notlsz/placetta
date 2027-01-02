@@ -18827,3 +18827,81 @@ read as the workspace's name. And the walk runs at night only: the push that mov
 business and says so on that line; the store's picture is read apart (`.dk-room`), and what was typed may be nowhere on Home, the
 picture's sign and papers included. After a change to what Home shows first, run `npm run test:abroad` before the push.
 
+## 2027-01-01: a town was found by its name alone, and the planet turned to another one (live on /ask since December 30)
+
+**What happened.** "Open a bar in Washington, DC" turned the planet to Washington, Utah, and "Querétaro" to Chiapas. The answers were
+right; the picture under them was of somewhere else. `scripts/ask-places.mjs` gives each city of the plans its place on the globe by
+looking its name up in the gazetteer, and where a name had no row of its own state it took the first town of that name.
+
+**Why it got through.** The test asked that every city had a place, and looked at the eight it names by hand. Nobody asked whether the
+place was in the city's own state.
+
+**Rule.** A place looked up by name is checked against what else is known about it: every US city stands inside its own state's box, and
+a name with no row in its own state stops the build until it is given one by hand. Found while building /franchise, where forty cities
+are on the map at once and a store in Utah that should be on the Potomac can be seen.
+
+## 2027-01-01: headquarters would have agreed to $1,788 and been charged $25,000 (the brand plan, before anybody had bought it)
+
+**What happened.** A headquarters that pays for its franchisees ticks a box under the renewal terms. With one store joined, the terms said
+"one year at $1,788 a year"; Stripe's page beside it asked for $25,000, the brand plan's minimum. The same terms promised a cancel in
+Settings, Billing, which an account with no workspace doesn't have, and an email before the renewal, which only workspaces get. And the
+minimum was a line of its own that never shrank: a brand that paid with one store would have owed $42,880 when it had eleven, not $25,000.
+
+**Why it got through.** The terms (`disclosure`), the quote (`hqQuote`) and the charge (`hqAction`) were each tested against the price
+list, and never against each other; and nobody had walked it from the invite to the payment.
+
+**Rule.** What somebody agrees to is made from the same number that is charged, and a walk reads both: `npm run test:pay`, "headquarters",
+goes from /franchise's stores to an invite, a franchisee, Stripe's page, a second store and the cancel. A promise in the terms (an email,
+a place to cancel) is true for everyone who is shown it, or isn't said to them. A minimum is worked out again whenever what it tops up moves.
+
+## 2027-01-01: the people a page is for had no way in (headquarters, and the franchisee it invites)
+
+**What happened.** Headquarters' side of the app opened only once a franchisee had shared its stores. One that came first met "What are you
+opening, and where?". Its invite did no better: a new franchisee had to buy a plan before it could reach the box the invite goes in, also
+when headquarters was the one paying.
+
+**Why it got through.** Each screen was tested with the account it was made for already in place. Nobody had come to either with nothing.
+
+**Rule.** A feature for a new kind of customer is walked first by one of them with an empty account, from the link they'd be sent. The
+invite is kept from the moment its link opens (`src/cloud/franchise.ts`), and the brand's question comes before the price.
+
+## 2027-01-01: a picture with no name was asked for (/ask, one missing file a visit to a city)
+
+**What happened.** The city's drones draw what was asked about. When there was nothing to draw, `picture("")` still built an address,
+`/img/3d/.webp`, and the page asked for it and got nothing. Nothing looked wrong; the host's list of missing files did.
+
+**Rule.** An address is made from a name only when there is one. Each page's own walk fails on anything its site couldn't give it
+(`npm run test:rollout-page`, its last line).
+
+## 2027-01-01: a brand's name in lights read "Moonlcaf" (/franchise, seen in its film before it went live)
+
+**What happened.** The page ends with the brand's name written in lamps. Each lamp asked one point of its square whether there was ink
+there. The bar of an e is thinner than a square, so it fell between two rows of lamps and the e came out a c; "The Human Bean" was
+"Thc Human Bcan".
+
+**Why it got through.** It had been looked at many times, by somebody who knew what it said.
+
+**Rule.** A square is lit by how much of it is ink (`src/site/dots.ts`), and letters with lines thinner than half a square are drawn
+that much fatter. Anything that redraws a customer's words is checked against the words, letter by letter, with names that aren't ours.
+
+## 2027-01-02: a list pasted from a spreadsheet lost its counts, and a Chinese one its total's name (/franchise, found before it went live)
+
+**What happened.** "Austin, TX" in one column and "3" in the next was read as one store, so a headquarters with forty would have been shown
+fifteen. "City" and "Stores" above them were read as a town. And 合计, 城市 and 州 were never read as headings at all.
+
+**Why it got through.** The lists tested were the shapes we had thought of: a count beside the town in the same cell, or a table of states. The
+Chinese words stood beside a `\b`, which never holds next to a letter outside ASCII. That half was caught by `npm run test:edges`, which had
+been skipped as not about this; looking at the line it named is what found the other.
+
+**Rule.** A reader of other people's lists is tried on the same small list in every shape a spreadsheet gives it: a count in its own column,
+before and after, with a heading, with a total, with each store's own number, in both languages. The edge finder runs before a page is
+called done, not before it is pushed.
+
+## 2027-01-02: seventeen pages each carried the same script, and the site was five files from too many (found by test:host)
+
+**What happened.** The host takes 20,000 files. Every page with an address in each language had its own copy of the script behind EN, 简 and 繁,
+alike but for three addresses, and the build makes a file of each. With a new page the last version's files would no longer have fitted, and a push
+would have broken the app for whoever had it open (2026-12-25).
+
+**Rule.** What differs between two pages is handed to a script by the page (`data-to`, `externalizeScripts` in `vite.config.ts`), so they share
+one file. The licenses pdf.js comes under are one file too. A build that is near the limit looks for copies before it looks for things to drop.

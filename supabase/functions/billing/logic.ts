@@ -145,6 +145,24 @@ export function hqCheckout(x: { billTo: BillTo; tier: "essentials" | "pro"; loca
   return { quote: q, ok: x.billTo === "hq" && q.locations > 0 };
 }
 
+/** The line that brings a small brand up to the published minimum, by its product's name on the subscription. */
+export const HQ_MINIMUM = "Placetta brand plan: headquarters minimum";
+type HqItem = { id: string; quantity?: number | null; price?: { unit_amount?: number | null; product?: unknown } | null };
+/** A paying headquarters brought in step with the locations that have joined: the location line's count, and the minimum's own line, which shrinks as
+ *  locations grow. Until 2027-01-01 only the count moved: a brand that paid $25,000 with 1 location would have been charged $42,880 at 11, not $25,000.
+ *  peopleUsd is what the subscription charges for people today. What Stripe is asked for, in one update, or null when nothing changed. */
+export function hqSyncStep(items: HqItem[], planItem: HqItem | undefined, x: { locations: number; locationUsd: number; floorUsd: number; peopleUsd: number }): Record<string, string> | null {
+  const p: Record<string, string> = {}, want = Math.max(1, x.locations), cents = Math.round(Math.max(0, x.floorUsd - want * x.locationUsd - x.peopleUsd) * 100);
+  let k = 0;
+  if (planItem && planItem.quantity !== want) { p[`items[${k}][id]`] = planItem.id; p[`items[${k}][quantity]`] = String(want); k++; }
+  const top = items.find((i) => i !== planItem && (i.price?.product as { name?: unknown } | null | undefined)?.name === HQ_MINIMUM), product = (top?.price?.product as { id?: unknown } | undefined)?.id;
+  if (top && typeof product === "string" && top.price?.unit_amount !== cents) {
+    const at = `items[${k}]`; p[`${at}[id]`] = top.id; p[`${at}[price_data][currency]`] = "usd"; p[`${at}[price_data][product]`] = product;
+    p[`${at}[price_data][recurring][interval]`] = "year"; p[`${at}[price_data][unit_amount]`] = String(cents); k++;
+  }
+  return k ? { ...p, proration_behavior: "create_prorations" } : null;
+}
+
 /** The term a checkout may carry: 1, 2 or 3 years, else 1. */
 export const termOf = (y: unknown) => validTerm(typeof y === "string" ? Number(y) : y) ?? 1;
 

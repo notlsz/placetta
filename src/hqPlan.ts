@@ -44,9 +44,9 @@ export function hqQuote(x: HqPlanIn): HqQuote {
 
 /** An invite code as the franchisee types or pastes it: letters and digits only, 16 to 64 of them. */
 export function cleanCode(s: unknown): string | null {
-  const c = String(s ?? "").trim().replace(/^.*[?&#]hq=/, "").replace(/[^A-Za-z0-9]/g, "");
+  const c = String(s ?? "").trim().replace(/^.*[?&#]hq=/, "").replace(/&.*$/, "").replace(/[^A-Za-z0-9]/g, "");   // the whole link, pasted: its code alone, not the store after it
   return c.length >= 16 && c.length <= 64 ? c : null;
 }
 
-/** The link a new location opens to join. */
-export const inviteLink = (origin: string, code: string) => `${origin.replace(/\/+$/, "")}/app/settings/team?hq=${encodeURIComponent(code)}`;
+/** The link a new location opens to join. line: the store in its own words ("Milk tea shop in Austin, TX"), so its plan is there when it opens. */
+export const inviteLink = (origin: string, code: string, line = "") => `${origin.replace(/\/+$/, "")}/app/settings/team?hq=${encodeURIComponent(code)}${line.trim() ? `&line=${encodeURIComponent(line.trim().slice(0, 140))}` : ""}`;

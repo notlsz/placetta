@@ -10,6 +10,8 @@ import { normalize } from "./session";
 import { track } from "../track";
 import { PlanBuild } from "./PlanBuild";
 import { readyLine } from "../Desk";
+import { brandPays } from "./franchise";
+import { JoinBrand } from "./JoinBrand";
 import "./paywall.css";
 
 /* Paid customers only (the founder, Dec 4: "we only offer our service to paid customers").
@@ -89,6 +91,8 @@ export function Paywall({ lang, email, row, rows, pending, settle, onPaid, onSwi
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [ask, setAsk] = useState(false);   // Start was pressed before the box was ticked: the box is pointed at, and ticking it goes on
+  // invited by its brand, whose headquarters pays: this owner is asked for nothing (src/cloud/JoinBrand.tsx)
+  const [hqPays, setHqPays] = useState(() => brandPays(row.id));
   const box = useRef<HTMLInputElement>(null), buy = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), shown = useRef(false);
   const [away, setAway] = useState(false);   // the button to pay is off the screen: the bar holds the price and Start
   useEffect(() => {
@@ -144,6 +148,8 @@ export function Paywall({ lang, email, row, rows, pending, settle, onPaid, onSwi
           ? L(B("Payment received. Switching your plan on, usually within seconds…", "已收到付款，正在开通方案，通常只需几秒…"))
           : L(B("Stripe hasn't confirmed the payment yet. This page checks by itself; a bank payment can take longer.", "Stripe 尚未确认付款。本页会自动刷新；银行转账可能需要更久。"))}</p>
       )}
+      {owner && !pending && <JoinBrand lang={lang} ws={row.id} waiting={hqPays} onWait={setHqPays} onOpen={onPaid} />}
+      {!hqPays && <>
       {/* their answers have finished an application: it's what the plan starts with, by its name */}
       <h2 id="pay-h">{ready ? L(readyLine(ready)) : L(B("Have Odelia do all of it", "让 Odelia 全部办好"))}</h2>
       <p className="pay-sub">{ready ? L(B(`Start the store plan and approve it, and Odelia files it. Then she fills the other ${ws.apps.length - 1} with you and keeps every renewal on time.`, `开通门店方案并批准后，由 Odelia 提交。其余 ${ws.apps.length - 1} 项她与您一起填写，并按时完成每一次续期。`))
@@ -185,6 +191,7 @@ export function Paywall({ lang, email, row, rows, pending, settle, onPaid, onSwi
         <a className="sbtn line pay-demo" href={demo}>{L(B("Book a demo", "预约演示"))}</a>
       </div>
       <p className="pay-fine">{L(LICENSE_LINE)}</p>
+      </>}
       <div className="pay-foot">
         <span>{L(B("Signed in as ", "当前账户："))}<b>{email}</b></span>
         {(rows.length > 1 || onHq) && <span className="pay-other">
@@ -196,7 +203,7 @@ export function Paywall({ lang, email, row, rows, pending, settle, onPaid, onSwi
     </section>
   );
   // on the first screen, while the button to pay is further down: the price, and a press that goes to it
-  const bar = owner && away && !pending && (
+  const bar = owner && away && !pending && !hqPays && (
     <div className="pay-bar"><p><b>{monthly ? L(B(`${money(SIMPLE.planStoreMonthlyUsd)} a store a month`, `每店每月 ${SIMPLE.planStoreMonthlyUsd} 美元`)) : L(B(`${money(SIMPLE.planStoreMonthUsd)} a store a month`, `每店每月 ${SIMPLE.planStoreMonthUsd} 美元`))}</b><span>{monthly ? L(B(`Or ${money(SIMPLE.planStoreMonthUsd)} billed yearly`, `按年付费为 ${SIMPLE.planStoreMonthUsd} 美元`)) : L(B(`Billed yearly, or ${money(SIMPLE.planStoreMonthlyUsd)} monthly`, `按年付费；按月为 ${SIMPLE.planStoreMonthlyUsd} 美元`))}</span></p>
       <button type="button" className="sbtn ink" onClick={toPay} data-pay-bar="">{L(B("Start with Odelia", "开通 Odelia"))}</button></div>
   );

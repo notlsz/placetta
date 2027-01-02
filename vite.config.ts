@@ -22,7 +22,11 @@ const website = (): Plugin => ({
 /** The website's CSP allows scripts from the site itself only (no 'unsafe-inline', vercel.json), so every inline
  *  <script> in the built pages becomes a file named by its content's hash (/js/inline/<hash>.js) and the page loads it
  *  from there, in the same place, so it runs in the same order. Authors keep writing inline scripts; JSON-LD and other
- *  data blocks stay inline (they never run). Inline event handlers aren't allowed: the build fails on one. */
+ *  data blocks stay inline (they never run). Inline event handlers aren't allowed: the build fails on one.
+ *  A script that differs from page to page only in the table it begins with (`(function(){var to={…};`, the addresses a
+ *  page's language switch goes to) is one file for all of them, and each page hands it its own table: 17 files were 17
+ *  addresses and the same 300 letters (2027-01-01; the host takes 20,000 files, scripts/host-test.mjs). */
+const TABLE = /^(\(function\(\)\{var to=)(\{[^{}']*\})(;)/;
 export function externalizeScripts(root: string) {
   const out = join(root, "js", "inline"), made = new Set<string>();
   const walk = (dir: string): string[] => readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? (p === join(root, "app") ? [] : walk(p)) : p.endsWith(".html") ? [p] : []; });
@@ -31,6 +35,8 @@ export function externalizeScripts(root: string) {
     if (/<[a-z][^>]*\son[a-z]+\s*=/i.test(html.replace(/<script\b[\s\S]*?<\/script>/gi, ""))) throw new Error(`${file}: an inline event handler (onclick= and the like) is blocked by the CSP; attach it from a script instead`);
     const next = html.replace(/<script\b(?![^>]*\bsrc\s*=)([^>]*)>([\s\S]*?)<\/script>/gi, (m, attrs: string, body: string) => {
       if (/\btype\s*=\s*["']?(application\/(ld\+)?json|text\/template|importmap|speculationrules)/i.test(attrs) || !body.trim()) return m;
+      const t = TABLE.exec(body), table = t && t[2].replace(/([{,]\s*)(\w+):/g, '$1"$2":');
+      if (table) { JSON.parse(table); attrs += ` data-to='${table}'`; body = body.replace(TABLE, "$1JSON.parse(document.currentScript.dataset.to)$3"); }
       const name = createHash("sha256").update(body).digest("hex").slice(0, 20) + ".js";
       if (!made.has(name)) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, name), body); made.add(name); }
       return `<script${attrs} src="/js/inline/${name}"></script>`;
@@ -88,15 +94,17 @@ const pdfjsAssets = (): Plugin => ({
   name: "placetta-pdfjs-assets",
   apply: "build",
   generateBundle() {
-    const root = "node_modules/pdfjs-dist/";
+    const root = "node_modules/pdfjs-dist/", terms: string[] = [];   // (the licenses these come under, all in one file: nine files of the host's 20,000 said them one by one)
     for (const dir of ["wasm", "standard_fonts", "cmaps"]) {   // cmaps: Chinese, Japanese and Korean PDFs that name a standard character map (src/forms/render.ts)
       if (!existsSync(root + dir)) continue;
       for (const f of readdirSync(root + dir)) {
         if (/^quickjs/.test(f) || f.endsWith(".bcmap")) continue;   // (quickjs: the PDF scripting engine, never used here; a map goes into its set's file below)
+        if (f.startsWith("LICENSE")) { terms.push(`${dir}/${f}\n${"=".repeat(60)}\n\n${readFileSync(root + dir + "/" + f, "utf8").trim()}\n`); continue; }
         this.emitFile({ type: "asset", fileName: `pdfjs/${dir}/${f}`, source: readFileSync(root + dir + "/" + f) });
       }
     }
     for (const set of PACKS) this.emitFile({ type: "asset", fileName: `pdfjs/cmaps/${set}.maps`, source: pack([...NAMED].filter(n => packOf(n) === set).map(n => [n, new Uint8Array(readFileSync(`${root}cmaps/${n}.bcmap`))])) });
+    if (terms.length) this.emitFile({ type: "asset", fileName: "pdfjs/LICENSES.txt", source: terms.join("\n\n") });
   },
 });
 

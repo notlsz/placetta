@@ -1984,3 +1984,44 @@ What was copied. Starbucks' three levels, Greggs' tenth, Korea's season, Mixue's
 a company is Paul Smith's to have shown; ours is made of each shop's own sales, and none of his is in it. What wasn't copied: points that expire, a wheel to spin, a list of guests to write to, a ranking of the crew.
 
 Not claimed anywhere on it: that a store has used it, a price, a saving in dollars that isn't somebody's published rate or a sum anybody can do again, or that it sees further than it was measured to.
+
+## 34. What a franchise headquarters pays for, and a page that plays it (Jan 1, 2027)
+
+The founder: "work backwards what will franchise hqs/corporate pay for identify their biggest pain they willing to pay money for that we can do. And build it make it feel like 100,000x better like a top videogame." A hundred
+thousand times can't be measured, and nothing here claims it. The evidence, with its sources and what it doesn't show, is in `docs/growth/markets/us.md` (2027-01-01).
+
+**The pain: stores that are sold and not open.** Royalties start on opening day. The average brand now takes 11.6 months to work through what it has sold, about twice as long as two years before, and its disclosure document has to say
+how long a store takes and how many haven't opened. Money is already spent on it, a store at a time, on people and software that handle one permit each. What we can take away is the part that is filings; credit, space and construction stay theirs,
+and the page says so.
+
+| A headquarters today | What it does | What it doesn't | Ours, on `/franchise` and in the app |
+| --- | --- | --- | --- |
+| A spreadsheet of openings | Every store, its dates, a color | Nothing in it knows what a store is waiting for | The same spreadsheet pasted in. Every permit of every store comes back, in order, with the agency's own time where one is published |
+| An opening tracker | Tasks, owners, reminders | It reminds a person to file | Odelia files it on a yes. Headquarters sees every store, free |
+| Permit software for builders | The building permit, well | The other ten or so a shop needs, and what happens after | All of them, and the order they wait for each other |
+| An expediter in each city | One store, one city | The next city, the whole picture, a price before the call | One price, every store |
+
+What was copied: a list pasted as it is (Ramp, Stripe's importers), one number at the end (Wrapped), a level played twice so the second run is the argument (every racing game's ghost), and a link that holds the whole of it (Figma, Excalidraw).
+What is ours: the two runs are their own numbers against the agencies' own times, and both can be taken hold of, either way, a day at a time.
+
+A comparison we didn't make: somebody who files one thing at a time makes the second run look three times as good. Nobody good works like that, and two at a time in the best order is as fast as everything at once. So the first run is whatever
+the headquarters says its stores take today, and when that is already as fast as the agencies, the page says there is nothing here to speed up.
+
+Scored by our own eye, by the rule that anything under 9.5 says why:
+
+| Part | Now | What holds it back |
+| --- | --- | --- |
+| The play: two runs, the lights, the brand's name in the sky | 9.6 | No sound |
+| A store pressed: its own city, its permits as lights, the sign coming on | 9.6 | |
+| Their own stores, pasted in | 9.6 | |
+| The numbers | 9.5 | Two in three times are nobody's published ones, and count as 30 days. Each says which it is |
+| On a phone | 9.5 | Drawn in software here; how fast it runs on a real one hasn't been measured |
+| From there into the app: a link a store, made in one press, and the franchisee in before it pays | 9.5 | No headquarters has used it yet. The price when headquarters pays for everybody, from $25,000 a year, is for the founder to keep or drop: `/pricing` says everybody pays the same |
+| Headquarters' own screen | 9.6 | How fast it runs on a real phone hasn't been measured |
+
+**Headquarters' own screen is the same night** (`src/HqNight.tsx`, `src/hq/night.ts`). The first version of it was a list and a row of zeros, an 8 beside the page that led there. Now its own stores
+stand on the same country: cold until a franchisee joins, lit as far as its licenses are in hand, whole when it's open. The brand's name over them is made of lamps, and as much of it is lit as there is in hand
+of everything, so every approval anywhere lights a little more of it. What came on since headquarters last looked comes on again in front of it. Under it, one line: how many are open, what waiting costs by the
+brand's own numbers, and which is next by its own plan. Without 3D, the words say all of it.
+
+Not claimed anywhere on it: a date, an approval rate, a customer, or that permits are the whole of the wait.

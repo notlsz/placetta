@@ -49,6 +49,15 @@ check("a script that doesn't parse ships as written, with a warning", out("broke
 check("app/, vendor/ and files already minified are left alone", readFileSync(join(dir, "app/kept.js"), "utf8").includes("/* kept */") && readFileSync(join(dir, "vendor/kept.js"), "utf8").includes("/* kept */") && out("lib.min.js").includes("/* kept */"));
 check("vite.config.ts runs it on dist/ after the site is copied in", /cpSync\("site", "dist", \{ recursive: true \}\); externalizeScripts\("dist"\); noGoogleFonts\("dist"\); minifySite\("dist"\);/.test(readFileSync("vite.config.ts", "utf8")));
 check("names are never shortened (the scripts' top-level functions are globals), and a stylesheet's rules are never joined", /minifyIdentifiers: false/.test(readFileSync("scripts/minify-site.mjs", "utf8")) && !/minify: true/.test(readFileSync("scripts/minify-site.mjs", "utf8").replace(/\/\*[\s\S]*?\*\//g, "")));
+/* a script that differs from page to page only in its table of addresses is one file, and each page still goes to its own (2027-01-01) */
+{
+  const { externalizeScripts } = await import("../vite.config.ts"), root = join(dir, "one"), go = (t, end) => `(function(){var to=${t};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":"zh";if(location.pathname!==to[k]){e.preventDefault();location.href=to[k]${end}}},true)})})()`;
+  mkdirSync(root, { recursive: true }); const pages = { ask: ['{"en":"/ask","zh":"/zh/ask"}', ""], why: ['{"en":"/why","zh":"/zh/why"}', ""], services: ['{en:"/services",zh:"/zh/services"}', ""], price: ['{"en":"/pricing","zh":"/zh/pricing"}', "+location.search"] };
+  for (const [n, a] of Object.entries(pages)) writeFileSync(join(root, n + ".html"), `<!doctype html><title>${n}</title><p>It's</p><script>${go(...a)}</script><script>var ${n}=1</script>`);
+  externalizeScripts(root); const files = readdirSync(join(root, "js/inline")), to = {};
+  for (const n of Object.keys(pages)) { const h = readFileSync(join(root, n + ".html"), "utf8"), m = /<script data-to='([^']+)' src="(\/js\/inline\/[0-9a-f]+\.js)"><\/script>/.exec(h); let click, at = ""; const b = { dataset: { lang: "zh" }, addEventListener: (_, f) => { click = f; } }; if (m) { new Function("document", "location", readFileSync(join(root, m[2]), "utf8"))({ currentScript: { dataset: { to: m[1] } }, querySelectorAll: () => [b] }, { pathname: "/x", search: "?a=1", set href(v) { at = v; } }); click({ preventDefault() {} }); } to[n] = at; }
+  check("pages that differ only in where their language switch goes share its script, and each goes to its own", files.length === 4 + 2 && to.ask === "/zh/ask" && to.why === "/zh/why" && to.services === "/zh/services" && to.price === "/zh/pricing?a=1", JSON.stringify({ n: files.length, to }));
+}
 rmSync(dir, { recursive: true, force: true });
 void readdirSync;
 if (fails) { console.log(`\ntest:minify: ${fails} failed`); process.exit(1); }

@@ -238,6 +238,10 @@ jobs:
       # slow second while the page opens, and all of them back when there's time again (scripts/steady-test.ts, on machines made of numbers)
       - name: The picture stays sharp wherever it can be drawn in time
         run: npm run test:steady
+      # /franchise: the day each of a brand's signed stores could open, checked step by step for forty cities; a headquarters' list however it
+      # keeps it; and a comparison that is always its own months, never a slower one made up for it (scripts/rollout-test.ts)
+      - name: A store's day adds up, and a brand's list is read as it's written
+        run: npm run test:rollout
       # the wall of paper on the first screen: a sheet falls as paper does and always lets go, nobody stays hidden behind one,
       # a typed name is in lights on the shop, nothing draws when nothing falls; and "Book a call" saves what was chosen (scripts/yes-test.mjs)
       - name: Behind every form somebody is waiting
@@ -360,6 +364,10 @@ jobs:
         run: npm run test:once-page
       - name: One line, answered as it's typed, on every screen, and nothing typed leaves it
         run: npm run test:ask-page
+      # the same page's first and last press: played, dragged, a faster lane bought, somebody's own stores, the link, the file, Send; without 3D,
+      # with less motion, in both Chinese scripts, and from 320 to 1920 (scripts/rollout-page-test.mjs)
+      - name: A headquarters plays it on its own stores, and nothing it types leaves before Send
+        run: npm run test:rollout-page
       # the page listening, and the city under it. The model is the one that was checked and hears sounds made from numbers; every
       # sound means a permission of the city it's heard in (scripts/ask-ear-test.ts). Then in a browser: a light for every
       # permission, "No." a red sign, the answer still there without 3D or with it taken away, and what the microphone hears
@@ -510,7 +518,8 @@ jobs:
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/cpu.ts
   # A stranger pays for the store plan, from the homepage to an open workspace (scripts/pay-walk.mjs), in 17 situations:
   # Supabase's own auth server, every migration, the real functions and a Stripe on the runner; no money, no account
-  # anywhere. Called by its file, not as "npm run test:pay": a push runs every suite this file names that way
+  # anywhere. And a franchisor: its stores' invites, a franchisee in before anything asks it to pay, then headquarters paying for all of them, at the
+  # price its terms say. Called by its file, not as "npm run test:pay": a push runs every suite this file names that way
   # (scripts/ci-local.mjs), and this one needs Postgres, Deno and a browser together
   pay:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}

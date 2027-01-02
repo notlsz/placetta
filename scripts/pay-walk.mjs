@@ -136,6 +136,63 @@ const WALKS = {
     await p.waitForTimeout(1500); const sub = (await stripe()).subs.at(-1);
     ok("chinese: opening one store doesn't take the second off the plan", sub.items.data[0].quantity === 2, JSON.stringify(sub.items.data[0].quantity)); await end("chinese");
   },
+  async headquarters() {   // a franchisor from /franchise: every store's invite in one press, a franchisee in before anything asks it to pay, then headquarters pays for all of them
+    const h = await person({ width: 1280 }), hq = h.p, mail = "ops@moonleaf.example", list = { v: 1, at: Date.now(), brand: "Moonleaf", what: "Milk tea shops", mine: true, month: 7500, stores: [["Austin, TX", 2, 30.267, -97.743], ["Denver, CO", 1, 39.739, -104.99]] };
+    // the map over it (src/HqNight.tsx): what it says of every store, as attributes, whether or not this machine can draw it
+    const night = p => p.evaluate(() => { const n = document.querySelector(".hq-night"); return n ? [n.dataset.n, n.dataset.out, n.dataset.in, n.dataset.open].join("/") : ""; });
+    const join = async (p, as) => { await p.fill("#gate-email", as); await p.locator("form button[type=submit]").click(); await appear(p, "#gate-pw"); await p.fill("#gate-pw", "a-long-passphrase-9"); if (await p.locator("#gate-agree").count()) await p.locator("#gate-agree").check(); await p.locator("form button[type=submit]").click(); };
+    const until = async (p, sel) => { for (const end = Date.now() + 40000; Date.now() < end; await p.waitForTimeout(250)) {
+      if (await p.locator(sel).count()) return true;
+      if (await p.locator("#age-date").count()) { await p.fill("#age-date", "1990-04-12"); await p.locator("form button[type=submit]").click(); }
+      else if (await p.locator("#onb-line").count()) { if (await p.locator("#onb-agree").count()) await p.locator("#onb-agree").check(); await p.click("form.onb button[type=submit]"); }
+      else if (await p.locator("#onb-legal").count()) await p.locator(".onb-skipall").click().catch(() => p.click("form.onb button[type=submit]"));
+      else if (await p.locator("#onb-q").count()) await p.locator(".onb-act3 .sbtn.line").click();
+      else if (await p.locator("[data-plan-skip]").count()) await p.locator("[data-plan-skip]").first().click();
+      await p.waitForTimeout(350); } return false; };
+    await hq.goto(base + "/app/"); await hq.evaluate(l => localStorage.setItem("placetta-franchise", JSON.stringify(l)), list); await hq.goto(base + "/app/?start=franchise");
+    ok("headquarters: the way in says what's inside", await appear(hq, "#gate-email") && /Create headquarters' account/.test(await text(hq)) && /Your 3 stores are waiting inside/.test(await text(hq)), (await text(hq)).slice(0, 200)); await shot(hq, "hq-1-in");
+    await join(hq, mail);
+    ok("headquarters: it opens on its own stores, never on What are you opening", await until(hq, "[data-brought=ready]") && /One link for each of your 3 stores/.test(await text(hq)) && !(await hq.locator("#onb-line").count()), (await text(hq)).slice(0, 300)); await hq.waitForTimeout(1500); await shot(hq, "hq-2-stores");
+    ok("headquarters: each of them is on its map, waiting", await night(hq) === "3/3/0/0", await night(hq));
+    await hq.locator(".hq-payer .lnk").click(); ok("headquarters: who pays is one line, turned around with a press", await appear(hq, ".hq-payer[data-payer=hq]") && /You pay for all of them, from \$25,000 a year, once the first store has joined/.test(await hq.locator(".hq-payer").innerText()), await hq.locator(".hq-payer").innerText()); await hq.locator("[data-brought=ready] .sbtn.ink").click();
+    ok("headquarters: one press makes an invite a store", await appear(hq, "[data-brought=made]") && await hq.locator(".hq-links li").count() === 3 && await night(hq) === "3/3/0/0", (await text(hq)).slice(0, 300)); await shot(hq, "hq-3-made");
+    const links = await hq.evaluate(() => JSON.parse(sessionStorage.getItem("placetta-hq-links")));
+    const kept = await db(`select label, code_hash from public.hq_invites where hq_email = '${mail}' order by created_at`);
+    ok("headquarters: each is its store's, and the server keeps none of the codes", kept.map(k => k.label).join("|") === "Austin, TX|Austin, TX 2|Denver, CO" && !links.some(l => kept.some(k => l.link.includes(k.code_hash))) && (await db(`select brand, bill_to from public.hq_plans where hq_email = '${mail}'`))[0].bill_to === "hq", JSON.stringify(kept));
+    // the franchisee, on a phone: the store's own plan, then the brand before the price
+    const store = async (link, as, name) => {
+      const f = await person(), p = f.p; await p.goto(link.replace(/^https?:\/\/[^/]+/, base));
+      ok(`headquarters: ${name}'s link opens on that store's plan, before any account`, await appear(p, "[data-plan-next], [data-plan-start]", 30000) && (await text(p)).includes(`licenses to open in ${name}`), (await text(p)).slice(0, 200));
+      await p.locator("[data-plan-start], [data-plan-next]").first().click(); await appear(p, "#gate-email"); await join(p, as);
+      ok(`headquarters: ${name} meets its brand's invite beside its plan`, await until(p, ".pay-brand[data-brand=invited]") && /Never your documents, logins, chats or staff/.test(await p.locator(".pay-brand").innerText()), (await text(p)).slice(0, 300));
+      // what's written under each license stays under it: at 60 px a column "3 of 24 lines" ran into its neighbour (2027-01-01)
+      const touch = await p.evaluate(() => { const l = [...document.querySelectorAll(".dk-sheet:not(.is-far)")].flatMap(s => [".dk-name > span", ".dk-st"].map(q => s.querySelector(q)).filter(e => e && e.getClientRects().length).map(e => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { s, t: e.textContent, l: b.left, r: b.right, a: b.top, b: b.bottom }; })); return l.flatMap((x, i) => l.slice(i + 1).filter(y => x.s !== y.s && x.l < y.r - 1 && y.l < x.r - 1 && x.a < y.b - 1 && y.a < x.b - 1).map(y => `${x.t} / ${y.t}`)); });
+      ok(`headquarters: ${name}: no license's words run into another's`, !touch.length, touch.slice(0, 3).join("; "));
+      await p.locator(".pay-brand .sbtn.ink").click(); return f;
+    };
+    const f1 = await store(links[2].link, "denver@moonleaf-denver.example", "Denver, CO");
+    ok("headquarters: joined, that owner is asked for nothing while headquarters hasn't paid", await appear(f1.p, ".pay-brand[data-brand=waiting]") && /Moonleaf pays for this store/.test(await text(f1.p)) && !(await f1.p.locator("[data-pay-start]").count()) && !/\$1[47]9/.test(await f1.p.locator(".pay").innerText()), await f1.p.locator(".pay").innerText()); await f1.p.locator(".pay-brand").scrollIntoViewIfNeeded(); await shot(f1.p, "hq-4-joined");
+    await hq.goto(base + "/app/"); await appear(hq, ".hq-rollout input[type=checkbox]", 30000);
+    ok("headquarters: it sees the store, and reads the whole year's price before it agrees", /Every store across 1 franchisee/.test(await text(hq)) && /one year at \$25,000 a year, for the 1 location/.test(await hq.locator(".hq-rollout").innerText()) && /Pay \$25,000 a year/.test(await hq.locator(".hq-rollout").innerText()), await hq.locator(".hq-rollout").innerText()); await shot(hq, "hq-5-price");
+    ok("headquarters: the store that joined says so beside its link, and comes on over it", await night(hq) === "3/2/1/0" && /Joined/.test(await hq.locator(".hq-links").innerText()), `${await night(hq)} ${await hq.locator(".hq-night").innerText()}`);
+    await hq.locator(".hq-do .sbtn.ink").click(); await hq.locator(".hq-do .sbtn", { hasText: "Done" }).click();
+    ok("headquarters: done with the links, it's told how its stores stand, what came on since, and what waiting costs", /1 of 3 has joined\./.test(await hq.locator(".hq-night").innerText()) && /Since you were last here: Denver, CO joined\./.test(await hq.locator(".hq-night").innerText()) && /3 aren't open yet: \$22,500 a month in royalties that isn't arriving/.test(await hq.locator(".hq-night").innerText()), await hq.locator(".hq-night").innerText()); await hq.waitForTimeout(1200); await shot(hq, "hq-5-night");
+    await hq.locator(".hq-rollout input[type=checkbox]").check(); await hq.locator(".hq-rollout .sg-form .sbtn.ink", { hasText: "Pay $25,000" }).click(); await hq.waitForURL(/\/stripe\//, { timeout: 25000 }).catch(() => {});
+    ok("headquarters: Stripe's page asks for the same $25,000", (await hq.locator("#total").innerText()) === "$25,000", await text(hq)); await hq.click("button[name=go]"); await hq.waitForURL(/\/app\//);
+    ok("headquarters: back from Stripe, it's paid, and nothing offers to pay again", await appear(hq, "text=/Paid, renews/") && !(await hq.locator(".sbtn", { hasText: "Pay $" }).count()), await hq.locator(".hq-rollout").innerText().catch(() => "")); await shot(hq, "hq-6-paid");
+    await f1.p.locator(".pay-brand .sbtn.ink").click();
+    ok("headquarters: the franchisee's store opens, without paying", await inside(f1.p) && (await owned("denver@moonleaf-denver.example"))[0].paid === true, (await text(f1.p)).slice(0, 300)); await shot(f1.p, "hq-7-open");
+    const f2 = await store(links[0].link, "austin@moonleaf-austin.example", "Austin, TX");
+    ok("headquarters: the next store to join is covered at once", await inside(f2.p) && (await owned("austin@moonleaf-austin.example"))[0].paid === true, (await text(f2.p)).slice(0, 300));
+    await hq.goto(base + "/app/"); await hq.locator(".sbtn", { hasText: "Update the location count" }).click(); await appear(hq, "text=/Location count updated/");
+    const sub = (await stripe()).subs.find(x => x.metadata.hq_email === mail), year = sub.items.data.reduce((n, i) => n + i.quantity * i.price.unit_amount, 0) / 100;
+    ok("headquarters: two stores are still $25,000, because the minimum gives way as stores join", sub.items.data[0].quantity === 2 && year === 25000, JSON.stringify(sub.items.data.map(i => [i.quantity, i.price.unit_amount])));
+    await hq.locator(".sbtn", { hasText: "Invoices, card or cancel" }).click(); await hq.waitForURL(/\/stripe\/portal/, { timeout: 15000 }).catch(() => {});
+    ok("headquarters: and its own way to stop is one press", /\/stripe\/portal\?customer=cus_/.test(hq.url()), hq.url());
+    await stripe({ cancel: (await stripe()).sessions.find(x => x.subscription === sub.id).id });
+    ok("headquarters: when it ends, its stores are no longer covered", (await owned("denver@moonleaf-denver.example"))[0].paid === false, JSON.stringify(await owned("denver@moonleaf-denver.example")));
+    await f1.end("headquarters, Denver"); await f2.end("headquarters, Austin"); await h.end("headquarters");
+  },
   async leaves() {   // back from Stripe without paying, by its link and by the browser's Back
     const { p, end } = await person({ width: 1280 }); await fromHome(p, "Restaurant in New York City"); await p.locator(V + '[data-step="1"]').click(); await p.locator(V + '[data-step="1"]').click();
     ok("leaves: to Stripe", await toStripe(p)); await p.click("#back"); await p.waitForURL(/\/start/);

@@ -67,6 +67,7 @@ import { agencySource } from "./suggestions";
 import { movedHere } from "./pointerMoved";
 import { pointer, settingsAt, takeApp, takeTarget } from "./openSettings";
 import { Btn, Group, PinLock, Toggle, usePin, type PinCtx, type Row } from "./setBits";
+import { dropInvite, invite as keptInvite } from "./cloud/franchise";
 
 
 /* Settings, the way Muse and Alven do it: a calm column of groups, one row per thing, the control on the right,
@@ -864,7 +865,7 @@ function HqShare() {
   const [f, setF] = useState({ email: "", brand: "" });
   const [busy, setBusy] = useState(false);
   // an invite from a brand's headquarters (src/hqPlan.ts): from the link it sent (?hq=…), or pasted
-  const [code, setCode] = useState(() => { try { return new URLSearchParams(location.search).get("hq") ?? sessionStorage.getItem("placetta-hq-invite") ?? ""; } catch { return ""; } });
+  const [code, setCode] = useState(() => { try { return new URLSearchParams(location.search).get("hq") ?? sessionStorage.getItem("placetta-hq-invite") ?? keptInvite(); } catch { return ""; } });
   const wsId = cloud?.wsId ?? "";
   const load = useCallback(async () => { if (!wsId) return; try { setLinks(await api.hqLinks(wsId)); } catch { setLinks([]); } }, [wsId]);
   useEffect(() => { void load(); }, [load]);
@@ -894,7 +895,7 @@ function HqShare() {
       const r = await api.hqInviteRedeem(wsId, c);
       say(r.bill_to === "hq" ? (zh ? `已加入${r.brand ?? "品牌"}。您的门店由总部付费，总部可以看到门店状态。` : `Joined ${r.brand ?? "the brand"}. Headquarters pays for your stores and sees their status.`)
         : (zh ? `已加入${r.brand ?? "品牌"}。总部可以看到门店状态；您按门店为自己的门店付费。` : `Joined ${r.brand ?? "the brand"}. Headquarters sees your stores' status; you pay for your own stores, per location.`));
-      setCode(""); try { sessionStorage.removeItem("placetta-hq-invite"); } catch { /* storage off */ } await load();
+      setCode(""); dropInvite(); await load();
     } catch (e) { const er = e as api.ApiError; say((zh && er.message_zh) || er.message); }
     setBusy(false);
   };

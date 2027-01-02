@@ -13,6 +13,7 @@ import { ApacGlobe } from "./ApacGlobe";
 import { humanErrorCode, humanErrorHint, prepareHuman } from "./human";
 import { normalize, type CloudSession } from "./session";
 import { readHandoff } from "./handoff";
+import { hqDoor, invite, noteInvite, readFranchise, shutDoor } from "./franchise";
 import { EmailFix } from "./EmailFix";
 import { fixEmail, okEmail as goodEmail, tidyEmail } from "../emailFix.ts";
 import { TwoStepCode } from "./TwoStep";
@@ -57,7 +58,7 @@ const lastWs = { get: () => { try { return localStorage.getItem("placetta-ws") ?
  *  lands in the workspace they were invited to. */
 /** Sent here to make an account and pay inside, when the website's pay page couldn't open Stripe (site/start.js): straight to
  *  that. The plan they came from isn't shown again, because its button leads back to the pay page. */
-const toAccount = () => /[?&]account=1\b/.test(location.search);
+const toAccount = () => /[?&]account=1\b/.test(location.search) || hqDoor();
 const wanted = () => { try { return landingWorkspace(location.search, lastWs.get()); } catch { return lastWs.get(); } };
 
 const SKIP_EMAIL = "placetta-no-email";
@@ -198,6 +199,8 @@ function SignIn({ lang, start, note, paid, onPlan }: { lang: Lang; start?: Start
   // the line someone arrived with (a partner's plan box, or a link an AI assistant gave them: ?line=): say their plan
   // is waiting, so the sign-in screen isn't the first thing that forgets what they came for
   const [came] = useState(() => (hand ? "" : embedLine()));
+  // a franchisor from placetta.com/franchise: what's inside is headquarters, with the stores it came with
+  const [brandHq] = useState(() => (hqDoor() ? { list: readFranchise() } : null));
   // their email is known: they gave it on the website, or to Stripe with the payment. Someone who did is new here nearly
   // every time, so the first thing asked is a password; an address that has an account says so and turns into signing in.
   const [known] = useState(() => (paid ? paid.email ?? "" : hand?.line ? hand.email : ""));
@@ -207,7 +210,8 @@ function SignIn({ lang, start, note, paid, onPlan }: { lang: Lang; start?: Start
   const [cc, setCc] = useState("+1");
   const [phone, setPhone] = useState("");
   const e164 = () => cc + phone.replace(/\D/g, "").replace(/^0+/, "");
-  const [mode, setMode] = useState<"signin" | "create">(known ? "create" : "signin");
+  // and someone from headquarters' page, or with their brand's invite, is new here too (src/cloud/franchise.ts)
+  const [mode, setMode] = useState<"signin" | "create">(known || brandHq || invite() ? "create" : "signin");
   // a company that requires single sign-on: straight to it, as Continue would have
   useEffect(() => { if (known) void api.ssoForEmail(known).then(r => { if (r.required) { setMode("signin"); setStep("email"); } }, () => undefined); }, [known]);
   const [pw, setPw] = useState("");
@@ -335,6 +339,7 @@ function SignIn({ lang, start, note, paid, onPlan }: { lang: Lang; start?: Start
     : step === "password" ? (mode !== "create" ? L(B("Enter your password.", "输入密码。")) : paid ? L(B("You're in. Set a password.", "付款成功，请设置密码。")) : line ? L(B("Set a password to open your plan.", "设置密码，打开计划。")) : L(B("Create your password.", "设置密码。")))
     : paid ? L(B("You're in. Open your workspace.", "付款成功，请打开工作区。"))
     : start ? L(B("Your plan from Odelia is one step away.", "Odelia 发给您的计划只差一步。"))
+    : brandHq ? L(B("Create headquarters' account.", "创建总部账户。"))
     : hand ? (toAccount() ? L(B("Create your account.", "创建您的账户。")) : L(B("Save your license plan.", "保存您的执照计划。")))
     : came ? L(B("Your permit plan is one step away.", "您的许可计划只差一步。")) : L(B("Sign in to Placetta.", "登录快哉。"));
   const startPlace = start ? (lang === "zh" ? start.place_zh || start.place : start.place) : "";
@@ -346,6 +351,7 @@ function SignIn({ lang, start, note, paid, onPlan }: { lang: Lang; start?: Start
     : step === "password" && !(opens && mode === "create") ? null
     : paid ? (paid.state === "clearing" ? L(B("Your bank is still sending the payment. Your plan switches on when it arrives.", "您的银行仍在处理付款，到账后方案会自动开通。"))
       : line ? L(B(`Your store plan is paid. Your workspace opens with this in it: ${line}.`, `您的门店方案已付款。工作区打开时，计划已在其中：${line}。`)) : L(B("Your store plan is paid. Next, Odelia asks what you're opening and where.", "您的门店方案已付款。接下来，Odelia 会问您要开什么店、开在哪里。")))
+    : brandHq ? (brandHq.list ? L(B(`${brandHq.list.count === 1 ? "Your store is" : `Your ${brandHq.list.count} stores are`} waiting inside. Free for headquarters.`, `您的 ${brandHq.list.count} 家门店已在里面等您。总部免费使用。`)) : L(B("See every franchisee's stores in one place. Free for headquarters.", "在一处查看所有加盟商的门店。总部免费使用。")))
     : line ? (toAccount() ? L(B(`${line}. You pay once you're in.`, `${line}。登录后即可付款。`)) : L(B(`${line}. It opens as soon as you're in. Free, no card.`, `${line}。登录后立即打开。免费，无需绑卡。`)))
     : start ? L(B(`Sign in or create an account to open it: ${nOf(start.permits ?? 0, "permit")} for ${start.what} in ${startPlace}, in order.`, `登录或创建账户即可打开：${startPlace}${start.what}需要的 ${start.permits ?? 0} 项许可，已按顺序排好。`))
     : hand ? L(B("Confirm your email to keep it. Odelia starts on your first application right after.", "确认邮箱即可保存。随后 Odelia 就开始填写第一份申请。"))
@@ -375,7 +381,7 @@ function SignIn({ lang, start, note, paid, onPlan }: { lang: Lang; start?: Start
           <input id="gate-email" type="email" autoComplete="username" inputMode="email" value={email} onChange={e => { setEmail(e.target.value); setErr(""); }} placeholder={L(B("you@company.com", "you@company.com"))} autoFocus />
           <EmailFix value={email} lang={lang} now={!!asked && asked === email} onFix={setEmail} onAsked={setAsked} />
           <button type="submit" className="sbtn ink wide" disabled={busy}>{L(B("Continue", "继续"))}</button>
-          {onPlan && !hand && !came && !paid && !start && <button type="button" className="sbtn line wide" onClick={onPlan} data-plan-first="">{L(B("New here? See my licenses first, free", "第一次来？先免费查看所需执照"))}</button>}
+          {onPlan && !hand && !came && !paid && !start && !brandHq && <button type="button" className="sbtn line wide" onClick={onPlan} data-plan-first="">{L(B("New here? See my licenses first, free", "第一次来？先免费查看所需执照"))}</button>}
         </form>
       )}
       {step === "email" && providers.saml && <button type="button" className="lnk gate-sso-link" disabled={busy} onClick={() => void sso()}>{L(B("Sign in with SSO", "使用单点登录"))}</button>}
@@ -495,7 +501,7 @@ function SetPassword({ lang, onDone, onCancel, invited }: { lang: Lang; onDone: 
   );
 }
 
-type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "addemail"; uid: string } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean; line?: string } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
+type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "addemail"; uid: string } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean; line?: string } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[]; back?: string } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
   | { k: "mcp"; email: string; req: api.McpAuthRequest; rows: { id: string; name: string }[]; start: string }
   // right after the email link (or a new account's code): who signed in, then on (src/cloud/Paywall.tsx Verified)
   | { k: "verified"; email: string; fresh: boolean; texted: boolean }
@@ -648,6 +654,8 @@ export function CloudRoot() {
       // Headquarters: franchisees that shared their stores with this email (read only, never forces onboarding)
       const hq = await ask.hq;
       const row = rows.find(r => r.id === wsId) ?? rows[0];
+      // a franchisor from placetta.com/franchise: its own side of the app, with the stores it came with (src/cloud/franchise.ts)
+      if (hqDoor()) { shutDoor(); history.replaceState(null, "", location.pathname + location.hash); setPhase({ k: "hq", email: me.email, rows: hq, back: row?.id }); return; }
       if (!row) {
         // a partner (or someone opening /app/partner to become one) with no workspace of their own gets the partner page
         const partner = hq.length ? null : await partnerMe().catch(() => null);
@@ -655,7 +663,8 @@ export function CloudRoot() {
         // line they land on "What are you opening?" with no word about the team they expected (Dec 2026).
         const lapsed = !joined && (await api.wasInvited().catch(() => false))
           ? L(B("Your team invite has expired or was withdrawn. Ask the person who invited you to send it again. Or set up a workspace of your own below.", "您的团队邀请已过期或被撤回，请让邀请人重新发送。您也可以在下方创建自己的工作区。")) : undefined;
-        if (hq.length) { setPhase({ k: "hq", email: me.email, rows: hq }); return; }
+        // or a headquarters: its stores still wait in this browser, or its brand is set up and no franchisee has joined yet
+        if (hq.length || readFranchise() || await api.hqPlanView().then(v => !!v?.plan, () => false)) { setPhase({ k: "hq", email: me.email, rows: hq }); return; }
         if (partner || /\/partner\/?$/.test(location.pathname)) { setPhase({ k: "partner", email: me.email }); return; }
         // early access (Dec 5, the founder: Abridge's "currently in early access" screen): someone new redeems a code or
         // joins the waitlist before their first workspace; the database holds the same line (public.create_workspace)
@@ -747,7 +756,7 @@ export function CloudRoot() {
   useEffect(() => {
     // A link from one of Odelia's texts names the workspace (?ws=) it's about.
     // a partner's link (?ref=) or plan box (?line=): kept before anything else reads the address (src/referral.ts)
-    captureRef();
+    noteInvite(); captureRef();
     captureMcpAuth();
     // An email link (an invite, a sign-in link) is redeemed first, so the session it carries is the one that opens.
     const link = api.linkFromUrl().catch((): api.LinkResult => ({ kind: "none" }));
@@ -763,7 +772,8 @@ export function CloudRoot() {
           const u = (await api.getSession().catch(() => null))?.user;
           const fresh = !!u?.created_at && Date.now() - Date.parse(u.created_at) < 30 * 60_000;
           // no pause for someone whose plan is waiting: it opens
-          if (u?.email && (r.kind === "session" || fresh) && !pendingPaid() && !readHandoff()?.line) { setPhase({ k: "verified", email: u.email, fresh, texted: !api.PREVIEW && !!pendingStart() }); return; }
+          // (never between headquarters and its stores, or a franchisee and its store: what they came for is known, and it opens)
+          if (u?.email && (r.kind === "session" || fresh) && !pendingPaid() && !readHandoff()?.line && !(fresh && (hqDoor() || invite()))) { setPhase({ k: "verified", email: u.email, fresh, texted: !api.PREVIEW && !!pendingStart() }); return; }
         }
         void open(wanted());
       });
@@ -801,7 +811,7 @@ export function CloudRoot() {
   if (framed && phase.k === "loading") return null;
   if (phase.k === "app") return <Suspense fallback={wait}><App key={phase.s.wsId} cloud={phase.s} /></Suspense>;
   if (phase.k === "hq") return <Suspense fallback={wait}><HqHome lang={lang} setLang={setLang} email={phase.email} rows={phase.rows}
-    onNew={() => setPhase({ k: "onboard", email: phase.email, back: "" })} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} /></Suspense>;
+    onNew={phase.back ? undefined : () => setPhase({ k: "onboard", email: phase.email, back: "" })} onBack={phase.back ? () => void open(phase.back!) : undefined} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} /></Suspense>;
   if (phase.k === "partner") return <Suspense fallback={wait}><PartnerHome lang={lang} setLang={setLang} email={phase.email}
     onNew={() => setPhase({ k: "onboard", email: phase.email, back: "" })} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} /></Suspense>;
   const signIn = paid === undefined ? opening : <SignIn lang={lang} start={start?.peek?.status === "ok" ? start.peek : null} note={linkNote} paid={paid} onPlan={() => setPlanFirst(true)} key={paid ? "paid" : linkNote ? "note" : "plain"} />;

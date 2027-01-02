@@ -125,6 +125,10 @@ export function growthTests(ok: Ok, eq: Eq) {
     const d = disclosure({ years: 2, locations: 3 });
     ok(/Renews automatically/.test(d.en) && /2 years, billed once a year/.test(d.en) && /\$5,095\.80 a year for Essentials or \$10,225\.80 for Pro/.test(d.en) && /5% off/.test(d.en) && /Cancel online any time/.test(d.en) && /15 to 45 days/.test(d.en), "the terms, price, cadence, notice and online cancel, before checkout");
     ok(d.zh.includes("自动续费") && consentLine.zh.length > 0, "and in Chinese");
+    // headquarters paying agrees to the whole charge, its minimum with it, and to nothing that isn't so: until 2027-01-01 it read "$1,788 a year" beside $25,000
+    const q1 = hqQuote({ billTo: "hq", tier: "essentials", locations: 1, people: 1 }), hd = disclosure({ years: 1, tier: "essentials", locations: 1, hqYearUsd: q1.yearUsd });
+    ok(hd.en.includes("one year at $25,000 a year") && hd.en.includes("the 1 location that has joined") && hd.en.includes("$1,788 a year, past the headquarters minimum") && hd.en.includes("on this page") && !/15 to 45 days|Settings, Billing/.test(hd.en) && hd.zh.includes("每年 $25,000"),
+      "headquarters is shown the year's whole charge before it agrees", hd.en);
     eq(yearUsd({ years: 1, tier: "essentials", locations: 2 }), PUBLISHED.essentialsMonth * 24, "the year at the published price");
     eq([termYearCents("essentials", 1), termYearCents("essentials", 2), termYearCents("essentials", 3), termYearCents("pro", 2), termYearCents("pro", 3)], [178800, 169860, 160920, 340860, 322920], "5% off for two years, 10% for three, to the cent");
     eq([noticeDue("2026-11-21", "2026-10-22", null), noticeDue("2026-11-21", "2026-10-21", null), noticeDue("2026-11-21", "2026-11-07", null), noticeDue("2026-11-21", "2026-10-22", "2026-11-21"), noticeDue("2026-11-21", "2026-10-22", null, false)],
@@ -174,6 +178,9 @@ export function growthTests(ok: Ok, eq: Eq) {
     eq(hqQuote({ billTo: "hq", tier: "essentials", locations: 2, people: 2 }).yearUsd, PUBLISHED.hqFromYear, "the published $25,000 floor");
     eq([cleanCode("https://placetta.com/app/settings/team?hq=" + "a".repeat(64)), cleanCode("short"), cleanCode(" ab-cd ".repeat(4) + "x".repeat(10))], ["a".repeat(64), null, "abcd".repeat(4) + "x".repeat(10)], "an invite code from a link or pasted");
     eq(inviteLink("https://placetta.com/", "abc"), "https://placetta.com/app/settings/team?hq=abc", "the invite link opens where an owner joins");
+    const il = new URL(inviteLink("https://placetta.com", "a".repeat(64), " Milk tea shop in Austin, TX "));
+    eq([il.searchParams.get("hq"), il.searchParams.get("line"), cleanCode(il.href.split("&line")[0])], ["a".repeat(64), "Milk tea shop in Austin, TX", "a".repeat(64)], "and carries its store's own line, so the plan is there when it opens");
+    eq(cleanCode(il.href), "a".repeat(64), "the whole link, pasted where the code goes, is read as its code");
     // no public price changed: the landing page still says what it said
     const site = readFileSync("site/index.html", "utf8") + readFileSync("site/more.html", "utf8") + readFileSync("site/landing.js", "utf8");   // the page, its other half and its script (land9)
     ok(["$149", "$999", "$99"].every(x => site.includes(x)) && !/\$3,500|\$6,500|\$49 pack|Headquarters plans start/.test(site), "the landing page shows the simple model's prices, and none of the old plans");

@@ -266,6 +266,8 @@ export class City {
   hold(): void { for (const p of this.parts) if (p.due > .1) p.due = -1; this.signDue = -1; }
   /** The name on the roof comes on, this many seconds from now. */
   light(at = 0, hue: V3 = [1, .46, .14]): void { this.signDue = Math.max(.0001, at); this.hue = hue; }
+  /** Taken back, as a calendar is turned back: its part of the city is dark again, and the name with it. */
+  take(i: number): void { const p = this.parts[i]; if (!p || p.t < 0 && p.due < 0) return; p.t = -9; p.k = 0; p.fall = 1; p.due = -1; this.T[i] = -9; this.signOn = -1; this.signDue = -1; }
   /** It was never going to be: what is lit goes out. */
   dark(): void { for (const [i, p] of this.parts.entries()) { p.t = -9; p.k = 0; p.fall = 1; p.due = -1; this.T[i] = -9; } this.signOn = -1; this.signDue = -1; }
   get lit(): number { return this.parts.filter((p) => p.t >= 0).length; }

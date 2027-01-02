@@ -65,6 +65,7 @@ export class Show {
   fit(): void { this.city?.fit(this.shot); }
   touch(id: string): void { if (this.inCity) this.city!.touch(id); else this.earth.touch(id); }
   private picture(id: string): Promise<Dots> {
+    if (!id) return Promise.resolve([]);   // nothing to draw: until 2027-01-01 the page asked for /img/3d/.webp then, and was told no
     let p = this.pics.get(id); if (!p) { p = (async () => { const own = shape(id); if (own) return dotsOf(own); const u = `${this.base}/img/3d/${id}.webp`, given = (window as unknown as { __ask?: Record<string, ArrayBuffer | string> }).__ask?.[u] as ArrayBuffer | undefined, b = given ? new Blob([given], { type: "image/webp" }) : await fetch(u).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(u)))); return dotsOf(await createImageBitmap(b)); })().catch(() => { this.pics.delete(id); return []; }); this.pics.set(id, p); } return p;
   }
 }

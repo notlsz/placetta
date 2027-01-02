@@ -49,6 +49,21 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2027-01-01: what a franchise headquarters would pay for, and a page built for it (the founder: "work backwards what will franchise hqs/corporate pay for identify their biggest
+  pain they willing to pay money for that we can do. And build it"). Done list: the pain, with evidence and its limits; what of it we can do; a page any headquarters can use on its own stores
+  in a minute; a way from it into the app; checked at 320 to 1920 in three scripts, without 3D, with less motion; walked from the page to a paid headquarters on the real database.
+  **The pain: sold, and not open.** Royalties start at opening: 6% of $1.5 million is $7,500 a month a store.
+  - Sold, unopened stores come to 11.6 months of openings on the average brand's books, over 500 brands, about twice two years before ([Franchising.com, October 27, 2026](https://www.franchising.com/articles/20261027_more_than_selling_it.html)).
+  - It is a legal exposure too. The disclosure document must give the typical time to open (Item 11) and, state by state, the stores signed and not open (Item 20, Table 5) ([16 CFR 436.5](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-D/part-436/subpart-C/section-436.5)).
+    In March 2026 one franchisor settled for $17 million, with the time to open among the charges ([FTC](https://www.ftc.gov/news-events/news/press-releases/2026/03/ftc-secures-settlement-against-xponential-fitness-franchise-rule-violations)).
+  - It is already paid for, one permit at a time: building-permit software, opening trackers, and expediters at $2,000 to $7,500 a restaurant (this file, above).
+  **What it doesn't show.** The same source names credit, construction cost and real estate before permits. We shorten the filings and nothing else, and the page says so.
+  What the engine finds, for a coffee shop in 55 US cities with a 90-day build-out: 12 permits each in the middle, 199 days if nothing waits (143 to 253), 39% of the times published by the agency. On the page's example brand (40 cities, 424 permits): 109 days sooner on average against ten months, 68 filings that can go today,
+  and six faster lanes that agencies sell and that open a store sooner. The best is Philadelphia's: [$380 for a plan review in 10 business days instead of two rounds of 30](https://www.phila.gov/services/permits-violations-licenses/get-a-license/business-licenses/food-businesses/apply-for-a-plan-review-for-a-stationary-food-business/).
+  **The offer.** Headquarters free; each franchisee $149 a store a month, or headquarters for all of them. In the app: a link a store, made in one press, each opening on that store's own plan. Headquarters' own screen is its stores on a map at night, lit as far as each one's licenses are in hand.
+  Second in line, not built: the yearly renewal of a brand's registration in the states that ask for one. It goes dark if it lapses, and most of it is a lawyer's.
+  To judge it, from the day it is live: `franchise_play` against visits; `franchise_list` (somebody's own stores) against plays; then `franchise_begin` and rows in `plan_requests` with source `franchise`; in the app, rows in `hq_invites` and how many are used.
+  Ten headquarters that paste their own list, and none that asks for more, would say the page is a toy. One that sends its links says it isn't.
 - 2027-01-01, later: the parts of Run that a store uses on a real day (the founder: "make it so any dumbass can run it and not sacrifice quality", "interactive training materials", "launch rewards systems for each enterprise client").
   A guest's card that works from a code by the register, with no app and nobody's name (docs/CARDS.md). The measure here is Starbucks': 35.5M active members in the US, rebuilt into three levels in March 2026 (its source is beside the number in
   `src/run/regulars.ts`). Ours has three gifts too, at 5, 12 and 30 visits; what is owed is seen growing and not counted down, and the person at the register can give one because they felt like it, as Pret's were once known for †. The gifts are the owner's to

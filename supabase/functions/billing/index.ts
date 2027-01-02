@@ -19,11 +19,11 @@ import { aalOf, accessRpc, WORKS } from "../_shared/access.ts";
 import { billingHealth, CARD_NAME, client, ensureWebhook, ensurePaymentMethodsDaily, itemOf, openCheckout, priceId, verifiedSimplePrice, type Item } from "../_shared/stripe_catalog.ts";
 import { applyCheckoutSession, applySubscription } from "../_shared/stripe_apply.ts";
 import { configStore, stripeDb } from "../_shared/stripe_db.ts";
-import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, hqCheckout, licenseFactsOf, moduleApproval, moduleOf, QUOTE_TTL_S, modulePriceOk, moduleQuote, moduleUnits, ownerPriceOk, planCheckoutParams, planIntervalOf, planSubscriptionParams, prorationCents,
+import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, HQ_MINIMUM, hqCheckout, hqSyncStep, licenseFactsOf, moduleApproval, moduleOf, QUOTE_TTL_S, modulePriceOk, moduleQuote, moduleUnits, ownerPriceOk, planCheckoutParams, planIntervalOf, planSubscriptionParams, prorationCents,
   returnOrigins, safeReturn, simpleApproval, simpleQuote, type Store, storesFrom, STRIPE_FAILED, LIVE_SUB, packCheckoutParams, SIMPLE_PACK_CREDIT_USD, syncStep } from "./logic.ts";
 import { moduleById } from "../../../src/modules.ts";
 import { giftCreditParams, normalizeCode } from "./gift.ts";
-import { chargedOnApproval, MODULE_PRICES, planTerms, OWNER_PRICE_ENV, priceModelOf, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
+import { APPROVED, chargedOnApproval, MODULE_PRICES, planTerms, OWNER_PRICE_ENV, priceModelOf, PUBLISHED, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
 import { OUTCOME_NOTICE, stripeRaw, sweep, type Claimed, type Notice } from "../_shared/outcome.ts";
 // The simple model (src/pricing.ts SIMPLE, docs/PRICING.md), for every workspace that wasn't a customer before it shipped
 // (billing.price_model = 'simple'). Customers from before ('legacy') keep the plans above, and the old checkouts stay
@@ -62,7 +62,7 @@ import type { BillTo } from "../../../src/hqPlan.ts";
 //                  (abroad: one time per new country, on the next invoice), else a team quote
 //   auto_renew     cancel auto-renew online (cancel_at_period_end) or turn it back on, one click either way
 //   hq_checkout    headquarters pays for its brand: locations × the tier's price, people past the included number
-//                  (STRIPE_PRICE_HQ_PERSON), and the published "from $25,000 a year" floor; hq_sync keeps the count
+//                  (STRIPE_PRICE_HQ_PERSON), and the published "from $25,000 a year" floor; hq_portal is Stripe's page to change or end it; hq_sync keeps the count
 //   checkout       a two or three year term bills from its own discounted price (STRIPE_PRICE_LOCATION_2Y and the rest)
 
 const CORS = {
@@ -273,6 +273,12 @@ async function hqAction(body: Record<string, unknown>, user: { id: string; email
   if (!plan) return fail(409, "no_plan", "Set up the brand plan first.", "请先设置品牌方案。");
   const back = safeReturn(body.return_url, returnOrigins((k) => Deno.env.get(k)));
   if (!back) return fail(400, "bad_request", "Unknown return address. Add the app's origin to APP_ORIGINS.");
+  // what headquarters pays for, its card, its invoices and the end of it: Stripe's own page, as a workspace's owner has
+  if (body.action === "hq_portal") {
+    if (!plan.stripe_customer_id) return fail(409, "no_customer", "There's no billing account yet.", "还没有账单账户。");
+    try { const s = await stripe("billing_portal/sessions", { customer: String(plan.stripe_customer_id), return_url: back }); return json(200, { ok: true, url: s.url }); }
+    catch (e) { console.error("billing hq: portal", (e as Error).message.slice(0, 200)); return fail(502, "upstream_error", STRIPE_FAILED.en, STRIPE_FAILED.zh); }
+  }
   const { data: counts } = await admin.rpc("hq_counts", { p_email: email });
   const c = (counts ?? { locations: 0, people: 0 }) as { locations: number; people: number };
   const tier = plan.tier === "pro" ? "pro" : "essentials";
@@ -280,10 +286,12 @@ async function hqAction(body: Record<string, unknown>, user: { id: string; email
   try {
     if (body.action === "hq_sync") {
       if (plan.subscription_id) {
-        const sub = await stripeGet(`subscriptions/${encodeURIComponent(String(plan.subscription_id))}`);
+        const sub = await stripeGet(`subscriptions/${encodeURIComponent(String(plan.subscription_id))}?expand[]=items.data.price.product`);
         // the location line: the store plan's yearly price (or, for a brand plan from before, its own price)
         const item = (sub.items?.data ?? []).find((i: { price?: { id?: string; lookup_key?: string | null } }) => storePlanItemOf(i.price, env) === "plan" || !!itemOf(i.price, env) && itemOf(i.price, env) !== "pack");
-        if (item && item.quantity !== Math.max(1, c.locations)) await stripe(`subscription_items/${item.id}`, { quantity: String(Math.max(1, c.locations)), proration_behavior: "create_prorations" });
+        const people = (sub.items?.data ?? []).find((i: { price?: { id?: string } }) => !!i.price?.id && i.price.id === env(OWNER_PRICE_ENV.hqPerson.env))?.quantity ?? 0;
+        const step = hqSyncStep(sub.items?.data ?? [], item, { locations: c.locations, locationUsd: PUBLISHED.essentialsMonth * 12, floorUsd: PUBLISHED.hqFromYear, peopleUsd: people * APPROVED.personYearUsd });
+        if (step) await stripe(`subscriptions/${encodeURIComponent(String(plan.subscription_id))}`, step);
       }
       const { data: n } = await admin.rpc("hq_cover_apply", { p_email: email });
       return json(200, { ok: true, covered: n ?? 0, quote });
@@ -316,7 +324,7 @@ async function hqAction(body: Record<string, unknown>, user: { id: string; email
       p[`line_items[${i}][quantity]`] = String(qty); i++;
     };
     if (person) { p[`line_items[${i}][price]`] = person; p[`line_items[${i}][quantity]`] = String(quote.extraPeople); i++; }
-    if (quote.topUpUsd > 0) inline("Placetta brand plan: headquarters minimum", Math.round(quote.topUpUsd * 100), 1);
+    if (quote.topUpUsd > 0) inline(HQ_MINIMUM, Math.round(quote.topUpUsd * 100), 1);
     if (plan.stripe_customer_id) p.customer = String(plan.stripe_customer_id); else p.customer_email = email;
     const s = await openCheckout(client(env), p);
     return json(200, { ok: true, url: s.url, quote });
@@ -392,7 +400,7 @@ Deno.serve(async (req) => {
   }
   if (!Deno.env.get("STRIPE_SECRET_KEY")) return fail(503, "not_configured", "Set STRIPE_SECRET_KEY in the Edge Function secrets.");
   // Headquarters has no workspace of its own: it is the signed-in, confirmed email its brand plan is kept under.
-  if (body.action === "hq_checkout" || body.action === "hq_sync") return await hqAction(body, user);
+  if (body.action === "hq_checkout" || body.action === "hq_sync" || body.action === "hq_portal") return await hqAction(body, user);
   const ws = String(body.workspace_id ?? "");
   const access = await accessFor(ws, user, jwt);
   if (access === "mfa_required") return fail(401, "mfa_required", "Finish two-step sign-in to continue.");

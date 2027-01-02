@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ZhButtons } from "./hant";
 import { B, type Bi } from "./bi";
 import { hqBrand, hqLines, hqTotals, type HqRow, type HqStore } from "./hq";
@@ -8,7 +8,9 @@ import { daysFromNow, daysUntil, fmtAgo, fmtDay } from "./time";
 import * as api from "./cloud/api";
 import * as capi from "./cloud/collab";
 import { HqMetrics } from "./Metrics";
-import { HqRollout } from "./HqRollout";
+import { HqRollout, placeOf } from "./HqRollout";
+import { HqNight } from "./HqNight";
+import { lampsOf } from "./hq/lamps";
 /* Team review (src/review.ts, src/ReviewTable.tsx, src/Comments.tsx): the review table across franchisees, and the
    permit threads each franchisee shares with headquarters */
 import { buildGrid, statusSay, storesOfHq, storesOfWorkspace, type HqReviewRow, type ReviewCell, type ReviewRow, type ReviewStore } from "./review";
@@ -17,6 +19,7 @@ import { CommentThread, type Collab, type ThreadSource } from "./Comments";
 import { SAMPLE_HQ_ID, SAMPLE_PEOPLE, sampleHqNotices, sampleHqReview, type Comment, type ItemRef, type Notice } from "./collab";
 import type { Workspace } from "./model";
 import { I, Modal } from "./ui";
+import { readFranchise } from "./cloud/franchise";
 
 /* Headquarters: every store across every franchisee that shared with this email, in one view. Read only: it never
    sees a franchisee's documents, form lines, logins, chats or staff. Works inside a workspace (a nav entry), on its
@@ -87,8 +90,10 @@ export function Headquarters({ lang, initial, sample }: { lang: Lang; initial: H
   const summary = useMemo(() => (sampleStores ? summaryOf(sampleStores) : rows), [sampleStores, rows]);
   const lines = useMemo(() => hqLines(summary), [summary]);
   const tot = hqTotals(lines);
-  const brand = sample ? "Moonleaf" : hqBrand(rows);
-  const franchisees = new Set(stores.map(s => s.workspaceId)).size || summary.length;
+  // a headquarters nobody has joined yet: no rows of zeros, only the stores it is waiting for (src/HqRollout.tsx)
+  const [named, setNamed] = useState(() => (sample ? "" : readFranchise()?.brand ?? ""));
+  const brand = sample ? "Moonleaf" : hqBrand(rows) || named;
+  const franchisees = new Set(stores.map(s => s.workspaceId)).size || summary.length, fresh = !sample && loaded && !franchisees && !stores.length;
   const hqMe = SAMPLE_PEOPLE.find(p => p.role === "hq")!;
 
   /* asking the franchisee about picked permits, and reminders for headquarters itself */
@@ -144,19 +149,24 @@ export function Headquarters({ lang, initial, sample }: { lang: Lang; initial: H
     if (!n.read) { setNotices(ns => ns.map(x => (x.id === n.id ? { ...x, read: true } : x))); if (!sample) void capi.readNotices([n.id]); }
   };
 
-  return (
+  const shown = useMemo(() => (sample ? lampsOf({ rows: summary, where: p => placeOf(p), zh }) : []), [sample, summary, zh]);
+  // stores that are all still opening have nothing due and nothing in force: the map says how they stand, and no row of zeros does
+  const counts = tot.stores > tot.opening || tot.due > 0 || tot.overdue > 0;
+  const page = (night: ReactNode, plan: ReactNode) => (
     <div className="page hq">
       <header className="ph"><div className="ph-tx">
         <h1>{brand ? (zh ? `${brand} 总部` : `${brand} headquarters`) : b(B("Headquarters", "总部"))}</h1>
-        <p>{b(B(`Every store across ${franchisees} franchisee${franchisees === 1 ? "" : "s"}. Read only.`, `${franchisees} 家加盟商的每家门店。仅供查看。`))}</p>
+        {fresh ? !night && <p>{b(B("Every store shows here as soon as its franchisee joins.", "加盟商一加入，门店就会显示在这里。"))}</p> : <p>{b(B(`Every store across ${franchisees} franchisee${franchisees === 1 ? "" : "s"}. Read only.`, `${franchisees} 家加盟商的每家门店。仅供查看。`))}</p>}
       </div></header>
 
-      <dl className="hq-tot">
+      {night}
+
+      {counts && <dl className="hq-tot">
         <div><dt>{b(B("Stores", "门店"))}</dt><dd>{tot.stores}</dd>{tot.opening > 0 && <small>{zh ? `${tot.opening} 家筹备中` : `${tot.opening} opening`}</small>}</div>
         <div className="ok"><dt>{b(B("Fully current", "全部有效"))}</dt><dd>{tot.current}</dd></div>
         <div className={tot.due ? "warn" : ""}><dt>{b(B("Due in 30 days", "30 天内到期"))}</dt><dd>{tot.due}</dd></div>
         <div className={tot.overdue ? "bad" : ""}><dt>{b(B("Overdue", "已逾期"))}</dt><dd>{tot.overdue}</dd></div>
-      </dl>
+      </dl>}
 
       {err && <p className="note">{err}</p>}
 
@@ -178,14 +188,12 @@ export function Headquarters({ lang, initial, sample }: { lang: Lang; initial: H
         </section>
       )}
 
-      {!sample && <HqMetrics lang={lang} />}
-      {!sample && <HqRollout lang={lang} say={say} />}
+      {!sample && !fresh && <HqMetrics lang={lang} />}
+      {plan}
 
       {!loaded ? <ReviewSkeleton lang={lang} /> : lines.length === 0 && stores.length === 0 ? (
-        <div className="empty">
-          <p>{b(B("No franchisee has shared stores with you yet. Ask each franchisee's owner to open Settings, Headquarters, in Placetta and add your email.",
-            "还没有加盟商与您共享门店。请各加盟商的所有者在快哉的“设置 > 总部”中添加您的邮箱。"))}</p>
-        </div>
+        <p className="note">{b(B("A franchisee already on Placetta can share its stores from Settings, Headquarters, with your email.",
+          "已在使用快哉的加盟商，也可在“设置 > 总部”中填写您的邮箱来共享门店。"))}</p>
       ) : (<>
         <HqReview lang={lang} stores={stores} onOpen={(row, col, cell) => setOpen({ row, col, cell })} ask={askFranchisee} remind={remindMe} />
         <p className="note">{b(B("Read only: each franchisee's documents, logins, chats and staff stay with them. Placetta emails this summary to you every Monday.",
@@ -195,6 +203,7 @@ export function Headquarters({ lang, initial, sample }: { lang: Lang; initial: H
       {toast && <div className="toast hq-toast" role="status">{toast}</div>}
     </div>
   );
+  return sample ? page(shown.length ? <HqNight lang={lang} brand={brand} lamps={shown} month={0} ready /> : null, null) : <HqRollout lang={lang} say={say} onBrand={setNamed} brand={brand} rows={rows} loaded={loaded}>{page}</HqRollout>;
 }
 
 /** The review table across franchisees. Headquarters can ask a franchisee about picked permits (a comment on each,
@@ -295,7 +304,7 @@ function HqItem({ lang, open, onClose, sample, reload }: { lang: Lang; open: { r
 }
 
 /** Headquarters on its own: for someone signed in with an HQ email and no workspace of their own. */
-export function HqHome({ lang, setLang, email, rows, onNew, onSignOut }: { lang: Lang; setLang: (l: Lang) => void; email: string; rows: HqRow[]; onNew: () => void; onSignOut: () => void }) {
+export function HqHome({ lang, setLang, email, rows, onNew, onBack, onSignOut }: { lang: Lang; setLang: (l: Lang) => void; email: string; rows: HqRow[]; onNew?: () => void; /** to their own workspace, when they have one */ onBack?: () => void; onSignOut: () => void }) {
   const b = (x: Bi) => x[lang];
   return (
     <div className="hq-home">
@@ -312,8 +321,8 @@ export function HqHome({ lang, setLang, email, rows, onNew, onSignOut }: { lang:
       </header>
       <Headquarters lang={lang} initial={rows} />
       <footer className="hq-home-f">
-        <p>{b(B("Running stores of your own too?", "自己也经营门店？"))}</p>
-        <button type="button" className="sbtn line" onClick={onNew}>{b(B("Set up your own workspace", "创建自己的工作区"))}</button>
+        {onBack ? <button type="button" className="sbtn line" onClick={onBack}>{b(B("Open your own workspace", "打开自己的工作区"))}</button> : <><p>{b(B("Running stores of your own too?", "自己也经营门店？"))}</p>
+        <button type="button" className="sbtn line" onClick={onNew}>{b(B("Set up your own workspace", "创建自己的工作区"))}</button></>}
       </footer>
     </div>
   );
