@@ -485,10 +485,12 @@ item in a row on one axis, one focus per screen).
 128. (Done 2026-12-25 09:00 UTC: in a store's job, find_documents lists that store's documents first, the business's
     next and the other stores' last, each marked (store, other_store); whose a document is comes from its application's
     store or a name only that store has, its own or a place only its address is in (src/storeDocs.ts docStores).)
-129. A store's bot's other document reads: review_documents with none named reads every store's files, and
-    fill_document, read_records and send attach take any store's by name. In a store's job, review its own store's and
-    the business's files when none are named, and say when a file named is another store's (docStores) before it is
-    filled or sent as this store's.
+129. (Done 2027-01-02 05:00 UTC: in a store's job, review_documents with none named reads its own store's and the
+    business's files and counts the other stores' it left out; one named is read, marked other_store, and what it states
+    about the business is never handed on to be saved (remember there pins to the job's store). fill_document and
+    draft_message's attach stop on another store's file, saying whose and why, until the person says to
+    (other_store_ok), and then the approval card names whose it is; read_records marks it. src/storeDocs.ts
+    otherStores. Remainder: item 172, a drive file imported in a store's job.)
 130. A document's store from what it says: docStores reads only the name, label and application; review_documents
     already reads the premises address on a lease or certificate (business_facts Address). Tie the document to the store
     whose address that is (addressFact's same-place rule), so "Scan 0042.pdf" with San Jose's address is San Jose's.
@@ -779,9 +781,27 @@ item in a row on one axis, one focus per screen).
 171. Hours written in Chinese, Japanese or Spanish: "周二至周日 11:00-22:00", "火曜から日曜 11時から22時",
     "martes a domingo de 11 a 22" aren't read, so a store whose owner typed them has its shaped lines held. Read the
     day names src/contactWords.ts already folds, in an address-free line only.
+172. A drive file imported in a store's job: import_file (src/live.ts, Google Drive or Dropbox) puts a file on any
+    application's checklist by id, so San Jose's job can put "flushing-lease.pdf" from the drive on San Jose's health
+    permit. Read its name by docStores' rule before it lands, and say whose it is, as fill_document now does
+    (item 129's otherStores and notYours).
 
 ## Log
 
+- 2027-01-02 05:00 UTC (Jan 2 midnight, Eastern), autonomy builder: a store's bot reads, fills and sends its own
+  store's documents (item 129; no owner's ask was open: the feedback query returned no rows; items 1 to 5, 12, 16, 17,
+  76, 88, 99 and 104 still wait). Before, in San Jose's job, review_documents with none named read every store's files,
+  and Flushing's lease came back with its address as a business fact to save with remember, which in a store's job pins
+  to San Jose; fill_document and draft_message's attach took Flushing's rider as San Jose's, and read_records gave
+  Flushing's payroll totals unmarked: the owner had to catch each on a card, or never saw it (4 ways in, 1 touch each).
+  Now review_documents with none named reads San Jose's and the business's files and counts what it left out; a file
+  named that is another store's is read and marked other_store, and nothing it states is handed on to be saved;
+  fill_document and the attach stop with whose it is and why until the person says so (other_store_ok), and then the
+  approval card says "(Flushing, Main St's)"; read_records marks it (0 touches; the main Odelia's tools unchanged).
+  src/storeDocs.ts otherStores, src/live.ts elsewhere and notYours. 9 new checks in test:agent (5 red on the old code).
+  No screen changed (a card's line of text only), so no screenshots. Score 9.5: matter-scoped documents with a
+  stated reason and an explicit override, as Harvey's and Legora's matter walls work; a drive import is still open
+  (item 172).
 - 2027-01-02 01:00 UTC (Jan 1 8pm, Eastern), autonomy builder: a Never on a store by place holds a call that names no
   store yet (item 127; no owner's ask was open: the feedback query returned no rows; items 1 to 5,
   12, 16, 17, 76, 88, 99 and 104 still wait). Before, with one store recorded as "Flushing, NY 11354", "Never prepare

@@ -4922,6 +4922,45 @@ async function contactByFactForStore() {
     ok(mainRows.map(d => d.name).join() === "flushing-lease.pdf,lease.pdf,lease-guaranty.pdf,san-jose-lease.pdf" && mainRows.every(d => d.store === undefined && d.other_store === undefined) && main.parsed?.only_store === undefined,
       "the main Odelia's find_documents is as it was: newest first, nothing marked (the test would pass without item 128 only here)", mainRows.map(d => d.name));
   }
+  // item 129: a store's bot's other document tools read its own store's and the business's files, and stop before
+  // filling or sending another store's as its own
+  {
+    const doc = (id: string, name: string, kind: "pdf" | "csv" = "pdf") => ({ id, name, kind, size: 100, by: "you" as const, at: "2026-12-20T00:00:00Z", tag: same("Uploaded") });
+    const docs = [doc("r-fl", "flushing-lease.txt"), doc("r-sj", "san-jose-lease.txt"), doc("r-biz", "guaranty.txt"), doc("f-fl", "flushing-lease-rider.pdf"), doc("f-sj", "san-jose-lease-rider.pdf"), doc("c-fl", "flushing-payroll.csv", "csv")];
+    const ws = { ...twoJob, docs } as Workspace;
+    const files = new Map([["flushing-lease.txt", fileOf("flushing-lease.txt", "LEASE. Premises: 136-20 Roosevelt Ave, Flushing, NY 11354. Tenant: Lucky Leaf Tea LLC")],
+      ["san-jose-lease.txt", fileOf("san-jose-lease.txt", "LEASE. Premises: 88 First St, San Jose, CA 95113. Tenant: Lucky Leaf Tea LLC")], ["guaranty.txt", fileOf("guaranty.txt", "GUARANTY. Lucky Leaf Tea LLC")],
+      ["flushing-payroll.csv", fileOf("flushing-payroll.csv", "name,date,amount\nWei Zhang,2026-12-01,1200\n")]]);
+    const json = (p: string) => /flushing-lease\.txt/.test(p) ? { document_type: "Lease", facts: [{ label: "Address", value: "136-20 Roosevelt Ave, Flushing, NY 11354", quote: "136-20 Roosevelt Ave, Flushing, NY 11354" }], quotes: {} }
+      : /san-jose-lease\.txt/.test(p) ? { document_type: "Lease", facts: [{ label: "Address", value: "88 First St, San Jose, CA 95113", quote: "88 First St, San Jose, CA 95113" }], quotes: {} } : { document_type: "Guaranty", quotes: {} };
+    const run = (calls: [string, Record<string, unknown>][], o: Record<string, unknown> = child) => agent({ ws, files, json, prompt: "Go through the lease.", script: [() => ask(...calls), () => say("Done.")], ...o } as Parameters<typeof agent>[0]);
+    type Rev = { reviewed: { name: string; other_store?: string; business_facts?: unknown[] }[]; only_store?: string; other_stores_left_out?: number; do_next?: string; scope?: string };
+    const all = callNamed(await run([["review_documents", {}]]), "review_documents")[0], allP = all.parsed as Rev;
+    ok(all.ok && allP.reviewed.map(r => r.name).sort().join() === "guaranty.txt,san-jose-lease.txt" && allP.other_stores_left_out === 2 && allP.only_store === "San Jose, First St",
+      "San Jose's job: review_documents with none named reads San Jose's lease and the business's guaranty, and leaves Flushing's lease and payroll out", allP);
+    const mainAll = callNamed(await run([["review_documents", {}]], {}), "review_documents")[0].parsed as Rev;
+    ok(mainAll.reviewed.length === 4 && mainAll.only_store === undefined && mainAll.other_stores_left_out === undefined, "the main Odelia's review_documents still reads every store's (the test would pass without item 129 only here)", mainAll);
+    const named = callNamed(await run([["review_documents", { documents: ["flushing-lease.txt"] }]]), "review_documents")[0].parsed as Rev;
+    ok(named.reviewed[0]?.other_store === "Flushing, Main St" && !named.reviewed[0].business_facts && !named.do_next && /save nothing from it as San Jose/.test(String(named.scope)),
+      "San Jose's job, Flushing's lease named: it is read, marked Flushing's, and its address is never handed on to be saved as San Jose's", named);
+    const fill = await run([["fill_document", { document: "flushing-lease-rider.pdf" }], ["fill_document", { document: "san-jose-lease-rider.pdf" }], ["fill_document", { document: "flushing-lease-rider.pdf", other_store_ok: true }]]);
+    const [fFl, fSj, fOk] = callNamed(fill, "fill_document");
+    ok(!fFl.ok && /flushing-lease-rider\.pdf is Flushing, Main St's/.test(fFl.out) && /other_store_ok true/.test(fFl.out) && !/is Flushing/.test(fSj.out) && !/is Flushing/.test(fOk.out),
+      "San Jose's job: fill_document stops on Flushing's rider and says whose it is; San Jose's own, or Flushing's once the person said so, go on", [fFl.out, fSj.out, fOk.out]);
+    const mainFill = callNamed(await run([["fill_document", { document: "flushing-lease-rider.pdf" }]], {}), "fill_document")[0];
+    ok(!/is Flushing/.test(mainFill.out), "the main Odelia fills any store's document as before", mainFill.out);
+    const msg = (attach: string[], extra: Record<string, unknown> = {}) => ["draft_message", { to: "landlord@example.com", message: "Here is the lease rider.", attach, ...extra }] as [string, Record<string, unknown>];
+    const sent = await run([msg(["flushing-lease-rider.pdf"]), msg(["san-jose-lease-rider.pdf"]), msg(["flushing-lease-rider.pdf"], { other_store_ok: true })]);
+    const [mFl, mSj, mOk] = callNamed(sent, "draft_message");
+    const card = (id: unknown) => sent.w.approvals.find(a => a.id === id);
+    ok(!mFl.ok && /is Flushing, Main St's/.test(mFl.out) && mSj.ok && !/Flushing/.test(JSON.stringify(card(mSj.parsed?.approval_id)?.does)) && mOk.ok
+      && /flushing-lease-rider\.pdf \(Flushing, Main St's\)/.test(JSON.stringify(card(mOk.parsed?.approval_id)?.does)) && sent.w.approvals.filter(a => a.kind === "send").length === 2,
+      "San Jose's job: a message carrying Flushing's file isn't drafted; San Jose's goes as before; Flushing's, once the person said so, goes with the card saying whose it is", [mFl.out, card(mOk.parsed?.approval_id)?.does]);
+    const rec = callNamed(await run([["read_records", { document: "flushing-payroll.csv" }]]), "read_records")[0];
+    ok(rec.ok && rec.parsed?.other_store === "Flushing, Main St" && /never count its rows or totals as San Jose/.test(String(rec.parsed?.note)), "San Jose's job: read_records reads Flushing's payroll and marks it Flushing's", rec.parsed);
+    const recMain = callNamed(await run([["read_records", { document: "flushing-payroll.csv" }]], {}), "read_records")[0];
+    ok(recMain.ok && recMain.parsed?.other_store === undefined, "the main Odelia's read_records marks nothing");
+  }
 }
 // A store's phone or hours said to Odelia (docs/AUTONOMY.md item 78, 2026-12-19): update_store takes them and the
 // correction reaches the store and every open line that held the old one, in one call, as the store's page does.
