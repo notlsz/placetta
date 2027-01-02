@@ -487,3 +487,7 @@ Moonleaf milk tea shop in Irvine, CA | Irvine, CA * | milk-tea-shop | Moonleaf m
 Drone shop in Austin | Austin * | ~drone shop | -
 Rooftop coffee shop in Austin | Austin * | coffee-shop | -
 petal nail salon in houston | Houston * | nail-salon | -
+Open an AI lab in London | London * | tech-office | -
+AI lab in San Francisco | San Francisco * | tech-office | -
+medical lab in Houston | Houston * | ~medical lab | -
+diagnostic lab in Phoenix | Phoenix * | ~medical lab | -

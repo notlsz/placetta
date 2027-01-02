@@ -99,12 +99,15 @@ const UNTOUCHED = new Set(["todo", "draft", "needs", "waiting"]);
  *  is taken back with why, since the words were the original's and never this room's; at or over it, the step stays and
  *  now says the store's count. Only a step that came from the words alone and nobody started (a filled copy, a filing, a
  *  receipt, or anything sent or approved keeps it); never one the owner or Odelia added. Back in the plan by itself if a
- *  higher count is given later (seatsSteps). */
+ *  higher count is given later (seatsSteps). The first plan's step the same way (item 123, src/plan/preview.ts marks it),
+ *  held to the store's count or, with one store, the Seats fact. */
 export function wordsUndone(w: Workspace, storeId: string): { ws: Workspace; removed: SeatsRemoved[] } {
   const s = (w.stores ?? []).find(x => x.id === storeId);
-  const n = s && typeof s.seats === "number" && s.seats > 0 ? s.seats : undefined;
-  if (!s || n === undefined) return { ws: w, removed: [] };
-  const from = B(`the seats on file for ${s.name.en}`, `${s.name.zh}登记的座位数`);
+  // the store's own count, or with one store the Seats fact (a floor plan read, the owner's answer): the first plan's step
+  // is held to its own room as its copies' are (item 123)
+  const own = s && storeSeats(w, s);
+  if (!s || !own) return { ws: w, removed: [] };
+  const { n, from } = own;
   const people = (form: string) => Object.values(ASSEMBLY_AT).find(x => x.form === form)?.people;
   let ws = w;
   const removed: SeatsRemoved[] = [];

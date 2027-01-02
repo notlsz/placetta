@@ -43,6 +43,11 @@ ok(paths.length > 30 && !off.length, `${paths.length} kinds of address: the host
 const SAFE = ["content-security-policy", "x-frame-options", "permissions-policy", "cross-origin-opener-policy", "strict-transport-security", "x-content-type-options", "referrer-policy"];
 const bare = paths.flatMap((p) => { const h = sent(text, p); return SAFE.filter((k) => !h[k]).map((k) => p + " " + k); });
 ok(!bare.length && /frame-ancestors 'none'/.test(sent(text, "/")["content-security-policy"]) && sent(text, "/")["x-frame-options"] === "DENY", "no page goes without the seven security headers, and no other site can frame one", bare.slice(0, 6).join(", "));
+// what a page's own script asks the browser for, the page's headers let it have, and no other page may: the counter over the door (/run, the
+// app's Run) and the shelf scanner (/pull-list/) ask for the camera, Odelia's voice in the app for the microphone (docs/LESSONS.md, 2027-01-01)
+const asksFor = (f, what) => new RegExp(`getUserMedia\\(\\{[^)]*${what}`).test(read(f)), may = (p, what) => new RegExp(`\\b${what}=\\(self`).test(sent(text, p)["permissions-policy"]), EYES = ["/run", "/app/", "/app/run", "/pull-list/", "/pull-list/zh/"];
+ok(asksFor("src/run/ui/Eye.tsx", "video") && asksFor("src/voice/realtime.ts", "audio") && EYES.every((p) => may(p, "camera")) && ["/app/", "/app/odelia"].every((p) => may(p, "microphone")), "a page whose script asks for the camera or the microphone is sent a header that allows it", EYES.filter((p) => !may(p, "camera")).join(", "));
+ok(paths.filter((p) => !/^\/(app\/|pull-list\/|run(\.html)?$)/.test(p)).every((p) => !may(p, "camera")), "and no other page may ask for the camera", paths.filter((p) => !/^\/(app\/|pull-list\/|run(\.html)?$)/.test(p) && may(p, "camera")).join(", "));
 const blocks = text.split("\n").filter((l) => l.startsWith("/"));
 ok(new Set(blocks).size === blocks.length && blocks[0] === "/*" && blocks.length <= 100 && text.split("\n").every((l) => l.length <= 2000), `one block a path (${blocks.length}, 100 at most), the site's first, no line over the 2,000 letters the host reads`, blocks.filter((b, i) => blocks.indexOf(b) !== i).join(", "));
 ok(sent("/*\n  A: 1\n  B: 2\n/*\n  C: 3\n", "/").a === undefined && sent("/*\n  A: 1\n/x/*\n  ! A\n  A: 2\n", "/x/y").a === "2" && sent("/*\n  A: 1\n/x/*\n  A: 2\n", "/x/y").a === "1, 2", "(this reading loses an earlier block of the same path, as the host does)");
@@ -109,13 +114,13 @@ ok(asks("") === "" && asks("placetta-lang") === "" && asks("sb-esquxzcfsylffuijv
 /* 5. the host takes a number of files, not only a size (docs/LESSONS.md, 2026-12-25). Over it, nothing goes live; near it,
       the last version's files don't fit and a push breaks the app for whoever has it open. What a build holds is what is in
       site/ once the guides are built, public/, the opening orders, the demo, and what its later steps add: the PDF reader's files, the
-      app's code, the pull list and the travel page (379 on 2026-12-27, `npm run build` less the rest), and a Markdown copy of
+      app's code, the pull list and the travel page (331 on 2027-01-01, `npm run build` less the rest), and a Markdown copy of
       each page a search engine may list, counted here so that a new page brings its own (scripts/agent-ready.mjs; a page in Traditional Chinese shares its Simplified twin's). */
 // what changes at once is the app's code, 71 of its 135 files: a file that names another is named anew with it, a picture only when it is
 // itself another (it was counted as every file it had; and what lasts between versions is in files of its own now, vite.config.ts KEPT)
 const SITE = new URL("../site/", import.meta.url), NEEDS = 90;
 const COPIES = readdirSync(SITE, { recursive: true }).map(String).filter((p) => p.endsWith(".html") && !/^(guides|visas)\//.test(p)).filter((p) => { const h = readFileSync(new URL(p, SITE), "utf8"); return /<link rel="canonical" href="https:\/\/www\.placetta\.com/.test(h) && !/<meta name="robots" content="[^"]*noindex/i.test(h) && !/<meta name="placetta-copy" content="none">/.test(h) && !(/^zh-hant(\.html$|\/)/.test(p) && existsSync(new URL(p.replace("zh-hant", "zh"), SITE))); }).length;
-const LATER = 379 + COPIES;
+const LATER = 331 + COPIES;
 const files = (d) => (existsSync(new URL("../" + d, import.meta.url)) ? readdirSync(new URL("../" + d, import.meta.url), { recursive: true, withFileTypes: true }).filter((x) => x.isFile()).length : 0);
 if (files("site/guides") > 10_000) { const n = files("site") + files("public") + files("opening-orders") + files("demo/site") + LATER, room = LIMIT - 20 - n;
   ok(room >= NEEDS, `a build is about ${n.toLocaleString("en")} files (${COPIES} of them Markdown copies) of the ${LIMIT.toLocaleString("en")} the host takes: ${room} places for the version it replaces, which needs ${NEEDS}`, "put two files in one that is read anyway, before adding one a city, a form or a language (docs/LESSONS.md, 2026-12-25)");

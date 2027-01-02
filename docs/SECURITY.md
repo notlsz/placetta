@@ -48,6 +48,27 @@ where each picture is and who took it, under the address's fingerprint. The page
 `thumb.wikimedia.org` or `upload.wikimedia.org`, and the block from the air from `imagery.nationalmap.gov` (U.S. Geological
 Survey), which the CSP's `img-src` allows; `npm run test:road` checks that `src/road` asks for nothing else.
 
+Asked for the weather over a store (`want: "sky"`, for Run), `street` sends that point, rounded to about a kilometer, to
+`api.weather.gov` in the United States, `api.met.no` elsewhere and `power.larc.nasa.gov` for days gone by. Each is sent a point
+and a span of days, nothing of whose store it is. The answer is kept three hours under the address's fingerprint.
+
+## What Run keeps of a store
+
+`run_days` (docs/RUN.md): for a store and a day, how many orders, people or how much was sold, by the hour, how many of each thing, and how many walked
+in. No guest, card, name or member of a crew. Whoever may see the workspace reads its own rows; only members write, through `run_days_keep`, which checks
+every row, and delete, through `run_days_forget`. A till is read with the scopes its connection already has, and only orders are asked for. A file is read
+in the browser, and its daily totals are what is sent. The counter over the door works in the page: the picture is never sent, and never kept.
+What a till calls a thing is somebody else's text: Odelia's tool checks each name for instructions before the model sees it (`src/live.ts`, `tomorrow_at_store`).
+
+## Functions anyone may call without signing in
+
+`travel` (rooms on /trip/), `line` (a place outside a store that hasn't opened) and `card` (a guest's card at a store, docs/CARDS.md) take requests from anybody. Each is limited by address, and the
+address is never written down: a part of its hash is, for an hour. What they may say is listed by name in code (`shown`, in each `run.ts`), never a row as
+it is. A booking proves itself with its code and the word its browser made up, of which we keep the hash; a place in line with its own word, kept the same
+way. Neither ever holds a card: a room is paid for in the supplier's own form. A guest's card is found by its phone's word mixed with the brand, so one phone
+can't be followed from a brand to the next; what it has earned is handed over by whoever knows the day's animal, which comes from a secret that leaves the
+database only as an animal, and only to a member of that workspace. Two wrong ones in a day and the card waits for tomorrow.
+
 ## The guards
 
 - `vite.config.ts` `serverOnly()` fails `vite build` when the app's module graph reaches a server-only module. Add any

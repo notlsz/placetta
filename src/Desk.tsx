@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useContext, useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { B, type Bi } from "./bi";
 import type { Lang } from "./i18n";
 import type { Application, Workspace } from "./model";
@@ -16,6 +16,7 @@ import { Ob } from "./Ob";
 import { briefs, byWords, obOf, type ObName } from "./obs";
 import { XMAS } from "./season";
 import { I, Select } from "./ui";
+import { Room } from "./road/room";
 import { useApp } from "./ctx";
 import "./desk.css";
 
@@ -149,9 +150,11 @@ export function Ask({ lang, id, box: boxId = "dk-in", q, hint, ph, auto, as = "t
 
 /** The two halves: the words on the left, the thing itself on the right with its name over it, every form under both. */
 function Frame({ left, cap, note, thing, shelf, title, data }: { left: ReactNode; cap: string; note?: string; thing: ReactNode; shelf?: ReactNode; title?: string; data?: string }) {
+  const room = useContext(Room);   // on Home, the store it all stands in (src/road/HomeRoom.tsx)
   return (
     <section className="dk" data-do-next={data} aria-labelledby="dk-q">
       {title && <h1 className="vh">{title}</h1>}
+      {room}
       <div className="dk-top">
         <div className="dk-l">{left}</div>
         <div className="dk-r">

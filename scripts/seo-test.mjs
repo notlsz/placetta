@@ -134,7 +134,7 @@ group("every page is in sync with npm run seo", () => {
 function walk(d, out = []) { for (const f of readdirSync(d)) { const p = d + "/" + f; if (statSync(p).isDirectory()) { if (f !== "app" && f !== "sponsors") walk(p, out); } else if (p.endsWith(".html")) out.push(p); } return out; }
 // a search engine's verification file (yandex_*.html, naver*.html, google*.html) is its own bare page, not one of ours
 // and where the sign by the register leads (site/d.html) is a screen for whoever is on shift, never a search result
-const files = walk("site").filter(f => !/\/404\.html$/.test(f) && f !== "site/d.html" && !/^site\/(app|legal)\//.test(f) && !/^site\/(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(f));
+const files = walk("site").filter(f => !/\/404\.html$/.test(f) && f !== "site/d.html" && f !== "site/line.html" && f !== "site/card.html" && f !== "site/shift.html" && !/^site\/(app|legal)\//.test(f) && !/^site\/(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(f));
 const pages = new Map(files.map(f => [f, read(f)]));
 const hostRe = /https?:\/\/(?:www\.)?placetta\.com/g;
 
@@ -197,6 +197,24 @@ group("the page the sign opens (/d) is for the person holding the phone, and for
   check("no counter on it, ours or anyone's: its buttons hold a manager's name and number", !/track\.js|ga\.js|clarity|googletagmanager|speculationrules|https?:\/\/(?!www\.placetta\.com)/.test(h));
   check("its few files and nothing else", [...h.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => u !== "/door#steps").sort().join() === "/door.css,/door.js,/favicon.svg,/fonts/fonts.css", [...h.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).join());
   check("without scripts it still says 911, ask for ID, call your manager", /<noscript>[\s\S]*911[\s\S]*photo ID[\s\S]*manager/.test(h));
+});
+group("the line outside a store (/line) is for whoever stands in front of it", () => {
+  const h = read("site/line.html"), own = [...h.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).sort().join();
+  check("kept out of search, and of the sitemap", /<meta name="robots" content="noindex">/.test(h) && !read("site/sitemaps/pages.xml").includes("<loc>" + ORIGIN + "/line</loc>"));
+  check("nobody else's script on it, and its few files", own === "/favicon.svg,/fonts/fonts.css,/line.css,/line.js,/media/plan/shop-shut.avif,/track.js", own);
+  check("the card a friend sees says what it is, with a picture that is there", /og:title" content="Save a place in line"/.test(h) && existsSync("site/media/og-line.jpg") && existsSync("site/media/plan/line.webp"));
+});
+group("a guest's card (/card) is for whoever scans the code by a register", () => {
+  const h = read("site/card.html"), own = [...h.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).sort().join();
+  check("kept out of search, and of the sitemap", /<meta name="robots" content="noindex">/.test(h) && !read("site/sitemaps/pages.xml").includes("<loc>" + ORIGIN + "/card</loc>"));
+  check("no counter on it, ours or anyone's, and its few files", own === "/card.css,/card.js,/favicon.svg,/fonts/fonts.css,/media/plan/line.webp", own);
+  check("the card a friend sees says what it is, with a picture that is there", /og:title" content="Your scarf starts here"/.test(h) && existsSync("site/media/og-run.jpg"));
+});
+group("the crew's games (/shift) are for whoever works there", () => {
+  const h = read("site/shift.html"), own = [...h.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).sort().join();
+  check("kept out of search, and of the sitemap", /<meta name="robots" content="noindex">/.test(h) && !read("site/sitemaps/pages.xml").includes("<loc>" + ORIGIN + "/shift</loc>"));
+  check("no counter on it, ours or anyone's, and its few files", own === "/favicon.svg,/fonts/fonts.css,/run.css,/shift.js", own);
+  check("sent to somebody, it says what it is", /og:title" content="Half a minute before your shift"/.test(h));
 });
 group(`every page (${files.length}): one h1, title, description, canonical, cards, JSON-LD, one origin`, () => {
   const bad = {};

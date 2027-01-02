@@ -12,12 +12,13 @@ const BASE = import.meta.env.BASE_URL;
 export const routed = BASE.startsWith("/");
 
 const SLUG: Record<View, string> = {
-  overview: "", permits: "permits", stores: "stores", odelia: "odelia", find: "permits/find", settings: "settings", queue: "queue", hq: "headquarters", partner: "partner", finances: "finances", door: "door",
+  overview: "", permits: "permits", stores: "stores", odelia: "odelia", find: "permits/find", settings: "settings", queue: "queue", hq: "headquarters", partner: "partner", finances: "finances", door: "door", run: "run",
 };
 
 /** The tabs a page has, by the word in its address. The first is the page's own address. */
 export const TABS: Partial<Record<View, readonly string[]>> = {
   permits: ["todo", "filed", "review", "documents", "deadlines"],
+  run: ["tomorrow", "oven", "practice", "stores", "door", "guests"],
   odelia: ["chat", "work", "leads", "ideas", "playbooks", "updates"],
 };
 

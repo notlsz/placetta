@@ -18,6 +18,7 @@ import { proofCurrent } from "../src/plan/ask";
 import { prefill } from "../src/plan/prefill";
 import { formById } from "../src/forms/registry";
 import type { Approval, Workspace } from "../src/model";
+import { hoursShapeTests } from "./hours-shape-test";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 type Eq = (a: unknown, b: unknown, m: string) => void;
@@ -60,6 +61,7 @@ export function connectorFactsTests(ok: Ok, eq: Eq) {
   ok(!lines.some(l => /San Jose/.test(l) && /lists/.test(l)), "and nothing about the store that matches");
 
   placeFillsTests(ok, eq);
+  hoursShapeTests(ok, eq);
   addressTests(ok, eq);
   awayTests(ok, eq);
   foundTests(ok, eq);

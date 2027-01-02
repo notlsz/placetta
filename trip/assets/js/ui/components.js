@@ -8,30 +8,15 @@ import { AMENITIES, quote } from '../data/hotels.js';
 import { isFavorite, toggleFavorite } from '../core/store.js';
 import { sourceLabel } from '../data/providers.js';
 import { toast } from './overlays.js';
+import { encRooms as enc, decRooms as dec, totalGuests as total, guestsLabel as guests, stayQS as stayQuery, stayLink as stayHref } from './rooms.js';
 
 /* ---------------------------------------------------- search parameters */
-export const encRooms = (rooms) =>
-  rooms.map((r) => `${r.adults}${r.children.length ? ':' + r.children.join('.') : ''}`).join('_');
-
-export const decRooms = (s) =>
-  String(s || '2').split('_').map((p) => {
-    const [a, c] = p.split(':');
-    return { adults: Math.max(1, parseInt(a, 10) || 2), children: c ? c.split('.').map(Number).filter((n) => !isNaN(n)) : [] };
-  });
-
-export const totalGuests = (rooms) => rooms.reduce((s, r) => s + r.adults + r.children.length, 0);
-
-export function guestsLabel(rooms) {
-  const g = totalGuests(rooms);
-  return `${plural(g, 'traveler')}, ${plural(rooms.length, 'room')}`;
-}
-
-/** Query string for a stay search. */
-export const stayQS = (s) => qs({
-  dest: s.destId, q: s.dest, checkin: s.checkin, checkout: s.checkout, rooms: encRooms(s.rooms),
-});
-
-export const stayLink = (hotelId, s) => `#/hotel/${hotelId}${stayQS(s)}`;
+export const encRooms = enc;
+export const decRooms = dec;
+export const totalGuests = total;
+export const guestsLabel = guests;
+export const stayQS = stayQuery;
+export const stayLink = stayHref;
 
 /* ------------------------------------------------------------- carousel */
 let cid = 0;

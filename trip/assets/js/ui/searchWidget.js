@@ -4,17 +4,17 @@
    ========================================================================== */
 
 import {
-  esc, todayISO, addDays, diffDays, parseISO, iso, monthName, dowName, fmtDateDow, fmtRange,
+  esc, todayISO, addDays, diffDays, parseISO, iso, monthName, monthYear, dowName, fmtDateDow, fmtRange,
   fmtTime, plural, isWeekend, today, clamp,
 } from '../core/util.js';
 import { icon, tabIcon, clearMark } from '../core/icons.js';
 import { openPopover, closePopover, repositionPopover, toast, openOptionList } from './overlays.js';
 import { getSearch, setSearch, pushRecentSearch, getState } from '../core/store.js';
 import { searchDests, searchAirports, getDest, getAirport, label, airportLabel, DESTINATIONS } from '../data/geo.js';
-import { CABINS } from '../data/flights.js';
-import { CRUISE_REGIONS } from '../data/cruises.js';
+import { CABINS } from '../data/cabins.js';
+import { CRUISE_REGIONS } from '../data/cruise-regions.js';
 import { searchStations, stationLabel, TRAIN_CLASSES } from '../data/trains.js';
-import { encRooms, guestsLabel, totalGuests } from './components.js';
+import { encRooms, guestsLabel, totalGuests, count } from './rooms.js';
 import { go } from '../core/router.js';
 import { t as tr } from '../core/i18n.js';
 
@@ -32,22 +32,31 @@ export const TABS = [
 
 /* --------------------------------------------------------------- fields */
 function field({ id, ic, label: lbl, value, placeholder, input = false, clear = false, extra = '' }) {
-  return `<button type="button" class="field" data-field="${id}" ${input ? 'data-input-field' : ''}>
+  // a field with typing in it is not a button: a space typed inside one presses it, and the list would shut at "San "
+  const tag = input ? 'div' : 'button';
+  return `<${tag} ${input ? '' : 'type="button"'} class="field" data-field="${id}" ${input ? 'data-input-field' : ''}>
     ${ic ? icon(ic, 20) : ''}
     <span class="field-body">
       <span class="field-label">${esc(tr(lbl))}</span>
       ${input
-        ? `<input type="text" id="f-${id}" value="${esc(value || '')}" placeholder="${esc(placeholder || '')}" autocomplete="off" spellcheck="false">`
+        ? `<input type="text" id="f-${id}" value="${esc(value || '')}" placeholder="${esc(tr(placeholder || ''))}" autocomplete="off" spellcheck="false">`
         : `<span class="field-value ${value ? '' : 'ph'}">${esc(value || placeholder || '')}</span>`}
       ${extra}
     </span>
     ${clear ? `<span class="field-clear" data-clear="${id}" role="button" tabindex="0" aria-label="Clear destination">${clearMark(22)}</span>` : ''}
-  </button>`;
+  </${tag}>`;
 }
 
 /* ---------------------------------------------------------- autocomplete */
+/* The live build (core/live.js) offers real places, and takes any as typed. */
+let PLACES = null;
+/* The sample build's own hotels, offered beside its places (main.js names them). */
+let PROPS = [];
+export const useProps = (names) => { PROPS = names; };
+export const usePlaces = (p) => { PLACES = p; };
+
 function acList(items, kind) {
-  if (!items.length) return `<div class="ac-empty">No matches. Try another search.</div>`;
+  if (!items.length) return `<div class="ac-empty">${tr('No matches. Try another search.')}</div>`;
   return items.map((it, i) => `<button class="ac-item" data-pick="${esc(it.id)}" data-i="${i}">
       ${icon(it.icon, 22)}
       <span><b>${esc(it.title)}</b><span>${esc(it.sub)}</span></span>
@@ -55,11 +64,12 @@ function acList(items, kind) {
 }
 
 function destItems(q) {
+  if (PLACES) return PLACES.dests(q);
   const out = searchDests(q, 6).map((d) => ({ id: d.id, title: d.city, sub: `${d.region}, ${d.country}`, icon: 'building', raw: d, label: label(d) }));
   // Surface a couple of individual properties, the way the live site does.
   const first = out[0]?.raw;
   if (first && q) {
-    const props = ['Grandview Suites', 'Harborview Hotel & Spa', 'The Lantern'].slice(0, 2)
+    const props = PROPS
       .map((n, i) => ({ id: `prop:${first.id}:${i}`, title: `${n} ${first.city}`, sub: `${first.city}, ${first.region}, ${first.country}`, icon: 'bed', raw: first, label: label(first) }));
     out.splice(1, 0, ...props);
   }
@@ -67,6 +77,7 @@ function destItems(q) {
 }
 
 function airportItems(q) {
+  if (PLACES) return PLACES.airports(q);
   return searchAirports(q, 7).map((a) => ({
     id: a.code, title: `${a.city} (${a.code})`, sub: `${a.name}, ${a.country}`, icon: 'plane', raw: a, label: airportLabel(a),
   }));
@@ -88,18 +99,19 @@ function openAC(anchor, kind, onPick) {
   const build = (q) => {
     const items = itemsFor(q);
     return `<div class="ac pop-scroll" role="listbox">
-      ${q ? '' : `<div class="ac-group-title">${kind === 'airport' ? 'Popular airports' : kind === 'station' ? 'Popular stations' : 'Popular destinations'}</div>`}
+      ${q ? '' : `<div class="ac-group-title">${PLACES && kind !== 'station' ? PLACES.heading(kind) : kind === 'airport' ? 'Popular airports' : kind === 'station' ? 'Popular stations' : 'Popular destinations'}</div>`}
       ${acList(items, kind)}
     </div>`;
   };
 
   let items = itemsFor(query());
   let cursor = -1;
+  let stopMore = () => {};
 
   const pop = openPopover(anchor, build(query()), {
     matchWidth: false, width: Math.max(anchor.offsetWidth, 400),
     onMount(el) { bind(el); },
-    onClose() { inputEl.removeEventListener('input', onInput); inputEl.removeEventListener('keydown', onKey); },
+    onClose() { stopMore(); inputEl.removeEventListener('input', onInput); inputEl.removeEventListener('keydown', onKey); },
   });
   if (!pop) return;
 
@@ -119,7 +131,11 @@ function openAC(anchor, kind, onPick) {
     repositionPopover();
   }
 
-  const onInput = () => { touched = true; repaint(); };
+  const onInput = () => {
+    touched = true; repaint();
+    stopMore();
+    if (PLACES && kind === 'dest') stopMore = PLACES.more(query(), () => { if (pop.isConnected) repaint(); });
+  };
   const onKey = (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -170,7 +186,7 @@ function monthGrid(year, month, { start, end, mode, hover }) {
     </div>`;
   }
   return `<div>
-    <div class="cal-hd"><h3>${monthName(month)} ${year}</h3></div>
+    <div class="cal-hd"><h3>${monthYear(new Date(year, month, 1))}</h3></div>
     <div class="cal-grid">
       ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<div class="cal-dow">${dowName(i)}</div>`).join('')}
       ${cells}
@@ -226,37 +242,37 @@ export function openCalendar(anchor, { start, end, mode = 'range', flexible = nu
       </div>
     </div>
     <div class="cal-ft">
-      <button class="link-btn" data-clear-dates>Clear dates</button>
+      <button class="link-btn" data-clear-dates>${tr('Clear dates')}</button>
       <div class="row gap-12">
         <span class="small muted">${mode === 'range'
-          ? (s && e ? `${plural(diffDays(s, e), 'night')}, ${fmtRange(s, e)}` : 'Select your dates')
-          : (s ? fmtDateDow(s) : 'Select a date')}</span>
-        <button class="btn btn-primary btn-sm" data-done>Done</button>
+          ? (s && e ? `${count(diffDays(s, e), 'night')}${tr(', ')}${fmtRange(s, e)}` : tr('Select your dates'))
+          : (s ? fmtDateDow(s) : tr('Select a date'))}</span>
+        <button class="btn btn-primary btn-sm" data-done>${tr('Done')}</button>
       </div>
     </div>` : `
     <div class="flex-body">
-      <h3 style="font-size:20px;margin-bottom:14px">How long do you want to stay?</h3>
+      <h3 style="font-size:20px;margin-bottom:14px">${tr('How long do you want to stay?')}</h3>
       <div class="pillbar" style="justify-content:center">
-        ${FLEX_LENGTHS.map((f) => `<button class="pill-toggle ${flexLen === f.key ? 'active' : ''}" data-flen="${f.key}">${f.label}</button>`).join('')}
+        ${FLEX_LENGTHS.map((f) => `<button class="pill-toggle ${flexLen === f.key ? 'active' : ''}" data-flen="${f.key}">${tr(f.label)}</button>`).join('')}
       </div>
       <label class="cb mt-16" style="justify-content:center">
         <input type="checkbox" data-fweekend ${flexWeekend ? 'checked' : ''}><span class="cb-box"></span>
-        <span>Must include weekend</span>
+        <span>${tr('Must include weekend')}</span>
       </label>
       <hr class="divider mt-16">
-      <h3 style="font-size:20px;margin:22px 0 4px">When do you want to travel?</h3>
-      <p class="muted">You can select more than one month.</p>
+      <h3 style="font-size:20px;margin:22px 0 4px">${tr('When do you want to travel?')}</h3>
+      <p class="muted">${tr('You can select more than one month.')}</p>
       <div class="flex-months">${monthChips()}</div>
     </div>
     <div class="cal-ft">
-      <button class="link-btn" data-clear-dates>Clear</button>
-      <button class="btn btn-primary btn-sm" data-done-flex>Done</button>
+      <button class="link-btn" data-clear-dates>${tr('Clear')}</button>
+      <button class="btn btn-primary btn-sm" data-done-flex>${tr('Done')}</button>
     </div>`);
 
   const shell = () => `<div class="cal-wrap">
     ${allowFlexible ? `<div class="cal-tabs">
-      <button class="${tab === 'cal' ? 'active' : ''}" data-ctab="cal">Calendar</button>
-      <button class="${tab === 'flex' ? 'active' : ''}" data-ctab="flex">Flexible dates</button>
+      <button class="${tab === 'cal' ? 'active' : ''}" data-ctab="cal">${tr('Calendar')}</button>
+      <button class="${tab === 'flex' ? 'active' : ''}" data-ctab="flex">${tr('Flexible dates')}</button>
     </div>` : ''}
     ${body()}
   </div>`;
@@ -296,7 +312,7 @@ export function openCalendar(anchor, { start, end, mode = 'range', flexible = nu
     el.querySelector('[data-clear-dates]')?.addEventListener('click', () => { s = null; e = null; flexMonths.clear(); repaint(); });
     el.querySelector('[data-done]')?.addEventListener('click', () => {
       if (mode === 'range' && s && !e) e = addDays(s, 1);
-      if (!s) { toast('Choose a date first', 'err'); return; }
+      if (!s) { toast(tr('Choose a date first'), 'err'); return; }
       onApply?.({ start: s, end: e, flexible: null });
       closePopover();
     });
@@ -308,7 +324,7 @@ export function openCalendar(anchor, { start, end, mode = 'range', flexible = nu
       repaint();
     }));
     el.querySelector('[data-done-flex]')?.addEventListener('click', () => {
-      if (!flexMonths.size) { toast('Pick at least one month', 'err'); return; }
+      if (!flexMonths.size) { toast(tr('Pick at least one month'), 'err'); return; }
       const nights = FLEX_LENGTHS.find((f) => f.key === flexLen).n;
       const monthKey = [...flexMonths].sort()[0];
       const start = firstMatchingDate(monthKey, flexWeekend);
@@ -339,10 +355,10 @@ export function openTravelers(anchor, { rooms, onApply, showRooms = true, maxRoo
   let list = rooms.map((r) => ({ adults: r.adults, children: [...r.children] }));
 
   const roomHTML = (r, i) => `<div class="trav-room">
-    ${showRooms ? `<div class="row-between mb-8"><b style="font-size:16px">Room ${i + 1}</b>
-      ${list.length > 1 ? `<button class="link-btn small" data-remove="${i}">Remove</button>` : ''}</div>` : ''}
+    ${showRooms ? `<div class="row-between mb-8"><b style="font-size:16px">${tr('Room {n}').replace('{n}', i + 1)}</b>
+      ${list.length > 1 ? `<button class="link-btn small" data-remove="${i}">${tr('Remove')}</button>` : ''}</div>` : ''}
     <div class="trav-row">
-      <div><b>Adults</b></div>
+      <div><b>${tr('Adults')}</b></div>
       <div class="stepper">
         <button data-step="adults" data-i="${i}" data-d="-1" ${r.adults <= 1 ? 'disabled' : ''} aria-label="Fewer adults">${icon('minus', 18)}</button>
         <output>${r.adults}</output>
@@ -350,7 +366,7 @@ export function openTravelers(anchor, { rooms, onApply, showRooms = true, maxRoo
       </div>
     </div>
     <div class="trav-row">
-      <div><b>Children</b><span style="display:block">Ages 0 to 17</span></div>
+      <div><b>${tr('Children')}</b><span style="display:block">${tr('Ages 0 to 17')}</span></div>
       <div class="stepper">
         <button data-step="children" data-i="${i}" data-d="-1" ${r.children.length <= 0 ? 'disabled' : ''} aria-label="Fewer children">${icon('minus', 18)}</button>
         <output>${r.children.length}</output>
@@ -358,7 +374,7 @@ export function openTravelers(anchor, { rooms, onApply, showRooms = true, maxRoo
       </div>
     </div>
     ${r.children.length ? `<div class="trav-ages">
-      ${r.children.map((age, ci) => `<label class="small">Child ${ci + 1} age
+      ${r.children.map((age, ci) => `<label class="small">${tr('Child {n} age').replace('{n}', ci + 1)}
         <select class="input" style="height:40px" data-age="${i}-${ci}">
           ${Array.from({ length: 18 }, (_, a) => `<option value="${a}" ${a === age ? 'selected' : ''}>${a === 0 ? '< 1' : a}</option>`).join('')}
         </select></label>`).join('')}
@@ -367,10 +383,10 @@ export function openTravelers(anchor, { rooms, onApply, showRooms = true, maxRoo
 
   const shell = () => `<div class="trav">
     ${list.map(roomHTML).join('')}
-    ${showRooms && list.length < maxRooms ? `<div class="right mt-12"><button class="link-btn" data-add>Add another room</button></div>` : ''}
+    ${showRooms && list.length < maxRooms ? `<div class="right mt-12"><button class="link-btn" data-add>${tr('Add another room')}</button></div>` : ''}
     <div class="trav-ft">
-      ${showRooms ? `<a class="small" href="#/support">Need to book 9 or more rooms?</a>` : '<span></span>'}
-      <button class="btn btn-primary btn-sm" data-done>Done</button>
+      ${showRooms && !PLACES ? `<a class="small" href="#/support">Need to book 9 or more rooms?</a>` : '<span></span>'}
+      <button class="btn btn-primary btn-sm" data-done>${tr('Done')}</button>
     </div>
   </div>`;
 
@@ -442,7 +458,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
         ${field({ id: 'travelers', ic: 'user', label: 'Travelers', value: guestsLabel(stay.rooms) })}
         <div class="sw-search"><button class="btn btn-primary btn-lg" data-go>${tr('Search')}</button></div>
       </div>
-      ${isCompact || isPkg ? '' : `<div class="sw-extra">
+      ${isCompact || isPkg || PLACES ? '' : `<div class="sw-extra">
         <label class="cb"><input type="checkbox" data-add-flight ${stay.addFlight ? 'checked' : ''}><span class="cb-box"></span><span>Add a flight</span></label>
         <label class="cb"><input type="checkbox" data-add-car ${stay.addCar ? 'checked' : ''}><span class="cb-box"></span><span>Add a car</span></label>
       </div>`}`;
@@ -452,7 +468,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
       const f = getSearch('flights');
       return `${isCompact ? '' : `<div class="sw-triptype">
         ${[['round', 'Roundtrip'], ['one', 'One-way']].map(([k, l]) => `<label class="cb radio">
-          <input type="radio" name="trip" value="${k}" ${f.trip === k ? 'checked' : ''}><span class="cb-box"></span><span>${l}</span></label>`).join('')}
+          <input type="radio" name="trip" value="${k}" ${f.trip === k ? 'checked' : ''}><span class="cb-box"></span><span>${tr(l)}</span></label>`).join('')}
         <span style="margin-left:auto">${classPill('cabin', CABINS, f.cabin)}</span>
       </div>`}
       <div class="sw-fields flights">
@@ -460,7 +476,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
           <button class="sw-swap" data-swap aria-label="Swap origin and destination">${icon('swap', 16)}</button></div>
         ${field({ id: 'to', ic: 'pin', label: 'Going to', value: f.to, input: true, placeholder: 'City or airport' })}
         ${field({ id: 'fdates', ic: 'calendar', label: 'Dates', value: f.trip === 'round' ? fmtRange(f.depart, f.return) : fmtDateDow(f.depart) })}
-        ${field({ id: 'ftravelers', ic: 'user', label: 'Travelers', value: `${plural(f.adults + f.children, 'traveler')}` })}
+        ${field({ id: 'ftravelers', ic: 'user', label: 'Travelers', value: count(f.adults + f.children, 'traveler') })}
         <div class="sw-search"><button class="btn btn-primary btn-lg" data-go>${tr('Search')}</button></div>
       </div>`;
     }
@@ -469,13 +485,13 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
       const c = getSearch('cars');
       return `<div class="sw-fields cars">
         ${field({ id: 'pickup', ic: 'pin', label: 'Pick-up', value: c.pickup, input: true, placeholder: 'Airport or city' })}
-        ${field({ id: 'dropoff', ic: 'pin', label: 'Drop-off', value: c.sameDrop ? 'Same as pick-up' : c.dropoff, input: !c.sameDrop, placeholder: 'Airport or city' })}
+        ${field({ id: 'dropoff', ic: 'pin', label: 'Drop-off', value: c.sameDrop ? tr('Same as pick-up') : c.dropoff, input: !c.sameDrop, placeholder: 'Airport or city' })}
         ${field({ id: 'cstart', ic: 'calendar', label: 'Pick-up date', value: fmtDateDow(c.start), extra: timeSelect('st', c.startTime) })}
         ${field({ id: 'cend', ic: 'calendar', label: 'Drop-off date', value: fmtDateDow(c.end), extra: timeSelect('et', c.endTime) })}
         <div class="sw-search"><button class="btn btn-primary btn-lg" data-go>${tr('Search')}</button></div>
       </div>
       <div class="sw-extra">
-        <label class="cb"><input type="checkbox" data-same ${c.sameDrop ? 'checked' : ''}><span class="cb-box"></span><span>Return to same location</span></label>
+        <label class="cb"><input type="checkbox" data-same ${c.sameDrop ? 'checked' : ''}><span class="cb-box"></span><span>${tr('Return to same location')}</span></label>
       </div>`;
     }
 
@@ -495,10 +511,10 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
         ${field({ id: 'tnfrom', ic: 'train', label: 'From', value: t.from, input: true, placeholder: 'City or station' })}
         ${field({ id: 'tnto', ic: 'pin', label: 'To', value: t.to, input: true, placeholder: 'City or station' })}
         ${field({ id: 'tndate', ic: 'calendar', label: 'Depart', value: fmtDateDow(t.date) })}
-        ${field({ id: 'tnpax', ic: 'user', label: 'Passengers', value: plural(t.passengers, 'passenger') })}
+        ${field({ id: 'tnpax', ic: 'user', label: 'Passengers', value: count(t.passengers, 'passenger') })}
         <div class="sw-search"><button class="btn btn-primary btn-lg" data-go>${tr('Search')}</button></div>
       </div>
-      <div class="sw-extra"><span class="small muted">Class</span>
+      <div class="sw-extra"><span class="small muted">${tr('Class')}</span>
         ${classPill('tncls', TRAIN_CLASSES, cls.key)}</div>`;
     }
 
@@ -506,13 +522,13 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
       const t = getSearch('transfers');
       return `${isCompact ? '' : `<div class="sw-triptype">
         ${[['one', 'One way'], ['return', 'Return']].map(([k, l]) => `<label class="cb radio">
-          <input type="radio" name="ttrip" value="${k}" ${t.trip === k ? 'checked' : ''}><span class="cb-box"></span><span>${l}</span></label>`).join('')}
+          <input type="radio" name="ttrip" value="${k}" ${t.trip === k ? 'checked' : ''}><span class="cb-box"></span><span>${tr(l)}</span></label>`).join('')}
       </div>`}
       <div class="sw-fields cars">
         ${field({ id: 'trfrom', ic: 'planeUp', label: 'Pick-up airport', value: t.from, input: true, placeholder: 'Airport' })}
         ${field({ id: 'trto', ic: 'pin', label: 'Drop-off', value: t.to })}
         ${field({ id: 'trdate', ic: 'calendar', label: 'Pick-up date', value: fmtDateDow(t.date), extra: timeSelect('trt', t.time) })}
-        ${field({ id: 'trpax', ic: 'user', label: 'Passengers', value: plural(t.passengers, 'passenger') })}
+        ${field({ id: 'trpax', ic: 'user', label: 'Passengers', value: count(t.passengers, 'passenger') })}
         <div class="sw-search"><button class="btn btn-primary btn-lg" data-go>${tr('Search')}</button></div>
       </div>`;
     }
@@ -521,7 +537,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
     const cr = getSearch('cruises');
     return `<div class="sw-fields cruises">
       ${field({ id: 'cregion', ic: 'ship', label: 'Destination', value: cr.dest })}
-      ${field({ id: 'cport', ic: 'pin', label: 'Departing from', value: cr.port || 'Any port' })}
+      ${field({ id: 'cport', ic: 'pin', label: 'Departing from', value: cr.port || tr('Any port') })}
       ${field({ id: 'cmonth', ic: 'calendar', label: 'Departure month', value: monthLabel(cr.month) })}
       <div class="sw-search"><button class="btn btn-primary btn-lg" data-go>${tr('Search')}</button></div>
     </div>`;
@@ -533,15 +549,15 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
   function classPill(name, options, value) {
     const cur = options.find((o) => o.key === value) || options[0];
     return `<span class="class-pill" role="button" tabindex="0" data-classpick="${name}"
-      aria-label="Class: ${esc(cur.label)}">${icon(cur.icon || 'ticket', 15)}<b>${esc(cur.label)}</b>${icon('chevronD', 13)}</span>`;
+      aria-label="Class: ${esc(cur.label)}">${icon(cur.icon || 'ticket', 15)}<b>${esc(tr(cur.label))}</b>${icon('chevronD', 13)}</span>`;
   }
 
   function openClassPicker(pill, options, value, onPick) {
     openOptionList(pill, {
-      title: 'Class of travel',
+      title: tr('Class of travel'),
       selected: value,
       items: options.map((o) => ({
-        id: o.key, title: o.label, sub: o.desc || '', icon: o.icon || 'ticket',
+        id: o.key, title: tr(o.label), sub: PLACES ? '' : o.desc || '', icon: o.icon || 'ticket',
       })),
       onPick: (it) => onPick(it.id),
     });
@@ -553,7 +569,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
     const name = pill.dataset.timepop;
     const current = +pill.dataset.timeVal;
     const html = `<div class="time-pop">
-      <div class="time-pop-hd">Pick a time</div>
+      <div class="time-pop-hd">${tr('Pick a time')}</div>
       <div class="time-pop-grid">
         ${TIME_OPTS.map((m) => `<button type="button" class="time-opt ${m === current ? 'on' : ''}"
           data-t="${m}" role="option" aria-selected="${m === current}">${fmtTime(m)}</button>`).join('')}
@@ -585,12 +601,12 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
     const f = stay.flexible;
     const nights = f.nights === 1 ? '1 night' : `${f.len} nights`;
     const m = parseISO(f.months[0]);
-    return `${nights} in ${monthName(m.getMonth()).slice(0, 3)}`;
+    return PLACES ? `${tr(FLEX_LENGTHS.find((x) => x.key === f.len)?.label || '')}${tr(', ')}${monthYear(m)}` : `${nights} in ${monthName(m.getMonth()).slice(0, 3)}`;
   }
 
   function monthLabel(m) {
     const d = parseISO(m) || today();
-    return `${monthName(d.getMonth())} ${d.getFullYear()}`;
+    return monthYear(d);
   }
 
   /* ------------------------------------------------------------ binding */
@@ -699,7 +715,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
     fieldEl('trto')?.addEventListener('click', () => {
       const t = getSearch('transfers');
       openOptionList(fieldEl('trto'), {
-        title: 'Drop-off city', selected: t.toId,
+        title: tr('Drop-off city'), selected: t.toId,
         items: DESTINATIONS.slice(0, 40).map((d) => ({ id: d.id, title: d.city, sub: `${d.region}, ${d.country}`, icon: 'pin' })),
         onPick: (it) => { setSearch('transfers', { to: it.title, toId: it.id }); paint(); },
       });
@@ -742,7 +758,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
       openClassPicker(pill, TRAIN_CLASSES, getSearch('trains').cls, (key) => {
         setSearch('trains', { cls: key });
         const c = TRAIN_CLASSES.find((x) => x.key === key);
-        pill.querySelector('b').textContent = c.label;
+        pill.querySelector('b').textContent = tr(c.label);
         pill.firstElementChild.outerHTML = icon(c.icon, 15);
         pill.setAttribute('aria-label', `Class: ${c.label}`);
       });
@@ -754,11 +770,11 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
 
     fieldEl('cregion')?.addEventListener('click', () => {
       openOptionList(fieldEl('cregion'), {
-        title: 'Where do you want to sail?',
+        title: tr('Where do you want to sail?'),
         selected: getSearch('cruises').dest,
         items: Object.keys(CRUISE_REGIONS).map((k) => ({
           id: k, title: k, icon: 'ship',
-          sub: `${CRUISE_REGIONS[k].stops.length} ports, from ${CRUISE_REGIONS[k].ports[0]}`,
+          sub: PLACES ? '' : `${CRUISE_REGIONS[k].stops.length} ports, from ${CRUISE_REGIONS[k].ports[0]}`,
         })),
         onPick: (it) => { setSearch('cruises', { dest: it.id, port: '' }); paint(); },
       });
@@ -768,10 +784,10 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
       const c = getSearch('cruises');
       const ports = (CRUISE_REGIONS[c.dest] || CRUISE_REGIONS.Caribbean).ports;
       openOptionList(fieldEl('cport'), {
-        title: 'Departure port',
+        title: tr('Departure port'),
         selected: c.port || '',
         items: [
-          { id: '', title: 'Any port', sub: 'Show every departure', icon: 'globe' },
+          { id: '', title: tr('Any port'), sub: PLACES ? '' : 'Show every departure', icon: 'globe' },
           ...ports.map((pt) => ({ id: pt, title: pt, sub: `${c.dest} sailings`, icon: 'pin' })),
         ],
         onPick: (it) => { setSearch('cruises', { port: it.id }); paint(); },
@@ -785,7 +801,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
       openClassPicker(pill, CABINS, getSearch('flights').cabin, (key) => {
         setSearch('flights', { cabin: key });
         const c = CABINS.find((x) => x.key === key);
-        pill.querySelector('b').textContent = c.label;
+        pill.querySelector('b').textContent = tr(c.label);
         pill.firstElementChild.outerHTML = icon(c.icon, 15);
         pill.setAttribute('aria-label', `Class: ${c.label}`);
       });
@@ -825,6 +841,11 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
     const resolveText = (id, kind) => {
       const input = body.querySelector(`[data-field="${id}"] input`);
       if (!input) return;
+      if (PLACES && kind !== 'station') {
+        const it = PLACES.resolve(kind, input.value);
+        if (it) { applyPick(id, it); input.value = it.label; }
+        return;
+      }
       const items = kind === 'airport' ? searchAirports(input.value, 1)
         : kind === 'station' ? searchStations(input.value, 1) : searchDests(input.value, 1);
       if (!items.length) return;
@@ -847,7 +868,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
         const fallback = last?.href?.match(/dest=([a-z-]+)/)?.[1] || 'los-angeles';
         const d = getDest(fallback);
         if (d) setSearch('stays', { dest: label(d), destId: d.id });
-        else { toast('Choose a destination', 'err'); return; }
+        else { toast(tr('Choose a destination'), 'err'); return; }
       }
       const s2 = getSearch('stays');
       const q = `dest=${s2.destId}&q=${encodeURIComponent(s2.dest)}&checkin=${s.checkin}&checkout=${s.checkout}&rooms=${encRooms(s.rooms)}`;
@@ -865,7 +886,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
     } else if (tab === 'flights') {
       resolveText('from', 'airport'); resolveText('to', 'airport');
       const f = getSearch('flights');
-      if (f.fromId === f.toId) { toast('Origin and destination must differ', 'err'); return; }
+      if (f.fromId === f.toId) { toast(tr('Origin and destination must differ'), 'err'); return; }
       pushRecentSearch({ type: 'flight', title: `${f.from} → ${f.to}`, sub: `${plural(f.adults + f.children, 'traveler')}`,
         href: `#/flights?from=${f.fromId}&to=${f.toId}&depart=${f.depart}&return=${f.return}&trip=${f.trip}&cabin=${f.cabin}&adults=${f.adults}&children=${f.children}` });
       go(`/flights?from=${f.fromId}&to=${f.toId}&depart=${f.depart}&return=${f.return}&trip=${f.trip}&cabin=${f.cabin}&adults=${f.adults}&children=${f.children}`);
@@ -877,7 +898,7 @@ export function mountSearchWidget(root, { compact = false, onSearch } = {}) {
     } else if (tab === 'trains') {
       resolveText('tnfrom', 'station'); resolveText('tnto', 'station');
       const t = getSearch('trains');
-      if (t.fromId === t.toId) { toast('Choose two different stations', 'err'); return; }
+      if (t.fromId === t.toId) { toast(tr('Choose two different stations'), 'err'); return; }
       pushRecentSearch({ type: 'train', title: `${t.from} → ${t.to}`, sub: plural(t.passengers, 'passenger'),
         href: `#/trains?from=${t.fromId}&to=${t.toId}&date=${t.date}&cls=${t.cls}&pax=${t.passengers}` });
       go(`/trains?from=${t.fromId}&to=${t.toId}&date=${t.date}&cls=${t.cls}&pax=${t.passengers}`);

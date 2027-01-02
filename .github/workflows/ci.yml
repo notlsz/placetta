@@ -47,6 +47,17 @@ jobs:
       # the landing form and these workflows, each held to the country a place is in (docs/RELEASE-CHECKLIST.md).
       # Known gaps ratchet: scripts/prevention/known-gaps.json
       - run: npm run test:prevention
+      # written, and then run by nobody until 2027-01-01, when one of them had been red for weeks: a question beside the form fills
+      # what sign-up would; each line read beside its form; every answer at its place on the agency's page; the license report, the
+      # renewals and plan review; the free check of a store; who may be called; what Odelia suggests. A suite that nothing runs fails
+      # test:lessons now (the property "push: every suite is run by something, or says why not")
+      - run: npm run test:desk
+      - run: npm run test:answers
+      - run: npm run test:sheet
+      - run: npm run test:incumbents
+      - run: npm run test:stores
+      - run: npm run test:dnc
+      - run: npm run test:suggest
       # addresses from every continent, read through the open places database (public/data/places-v2.json, src/geo/gazetteer.ts),
       # which finds what places-v1 does for every name in it
       - run: npm run test:places
@@ -159,10 +170,14 @@ jobs:
       # parses and matches the visible FAQ, answer-first guides, no indexed near-duplicates, every page rebuilt (npm run seo)
       - name: Search and AI crawler checks
         run: npm run test:seo
-      # Trip by Tor at /trip/ (the vendored repository in trip/, scripts/trip-site.mjs): it ships as the preview build, runs
-      # under the site's Content-Security-Policy and reaches nothing, takes no card and claims no booking, and stays out of search
-      - name: The travel preview
+      # Trip by Tor at /trip/ (the vendored repository in trip/, scripts/trip-site.mjs): it ships as the live build, with none
+      # of the sample hotels, prices or reviews in its file, under a policy of its own, and never asks for a card itself
+      - name: The travel page has nothing made up in it
         run: npm run test:trip
+      # a room or a flight for a store, asked for in a sentence: the right nights, airport and address, with no model call, and a
+      # question about a hotel's license left alone (scripts/travel-test.ts)
+      - name: Getting to the store
+        run: npm run test:travel
       # the Markdown copy of every page and the Atom and RSS feeds made after the build (scripts/agent-ready.mjs)
       - name: Agent-readable copies and feeds
         run: node --test scripts/agent-ready.test.mjs
@@ -231,6 +246,26 @@ jobs:
       # say is counted, one press does what it says, nothing jumps, a jump lands, and all of it is there without a script (scripts/hold-test.mjs)
       - name: What can be taken hold of holds
         run: npm run test:hold
+      # a hotel found, paid for and booked on /trip/ with the real server code and a pretend supplier behind it, a card that fails,
+      # a price that moves, a booking cancelled, and with no supplier at all nine searches that open real sellers filled in
+      - name: A room is booked once, and every search leads to a seller
+        run: npm run test:trip-live
+      - name: A question about their own permit is answered from its record, and nothing else is
+        run: npm run test:own-permit
+      - name: The line outside a store (the page a printed code opens, against its function's own rules)
+        run: npm run test:line
+      # every store, tomorrow: how many come and what to bake, measured on weeks it has never seen; what it costs to be short and
+      # to throw away, a store copied, the two minutes before the doors open, in three languages (docs/RUN.md)
+      - name: Every store, tomorrow (the forecast, the baking, a store copied, the line-up)
+        run: npm run test:run
+      # a guest's card: what it earns and when, in eight languages and at every width, against its function's own rules, from
+      # the first scan to what is handed over, a friend, another phone, and thrown away (docs/CARDS.md)
+      - name: A guest's card (the page the code by a register opens)
+        run: npm run test:card
+      # the crew's games at somebody's store: the link that carries the shop, every game played to its end in three languages, and
+      # come back to the day after, at every width, with nothing sent anywhere (docs/RUN.md)
+      - name: The crew's games (the page the code by the staff door opens)
+        run: npm run test:shift
       # the first screen's three doors, the wall of forms and /why: each door says what its page sells, a store keeps
       # exactly its own forms, the FDA's door closes itself after the last order (scripts/doors-test.mjs)
       - name: The first screen sells what it says, and the wall can be checked

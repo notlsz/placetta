@@ -3,7 +3,7 @@
 // Run from scripts/agent-test.ts.
 import { previewPlan } from "../src/plan/preview";
 import { businessKey } from "../src/forms/businessKeys";
-import { compareTable, contactAsked, COVERAGE_SAY, fillByMeaning, missingFacts, openDoes, openLocations, parseTargets, planTarget, priceSay, readReplicateAsk, replicate, REPLICATE_ASK, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type TargetPlan } from "../src/replicate";
+import { compareTable, contactAsked, contactLines, COVERAGE_SAY, fillByMeaning, missingFacts, openDoes, openLocations, parseTargets, planTarget, priceSay, readReplicateAsk, replicate, REPLICATE_ASK, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type TargetPlan } from "../src/replicate";
 import { applyChange, normalizeState, isBlank as isBlankV } from "../src/core";
 import { seatsSet } from "../src/plan/seatsStep";
 import { openingOf } from "../src/smart";
@@ -300,6 +300,20 @@ export function replicateTests(ok: Ok, eq: Eq) {
     eq(contactAsked(withApp, withApp.stores!.find(s => s.id === aid)!), [], "a phone from Square, or hours waiting on the owner's answer to Square: not asked");
     eq(setLocationFacts(withApp, { [aid]: { phone: "(512) 555-0199" } }, D).stores!.find(s => s.id === aid)!.phone, "(512) 555-0100", "and the form never overwrites the app's number: that is the store page's to change");
     eq(contactAsked(aus, aus.stores!.find(s => s.id === "sanjose")!), [], "the original isn't asked");
+
+    // item 125: the copy sheet asks the same before the store exists, so a copy opened with everything typed has no form left
+    const plan = replicate(wr, "sanjose", ["Austin, TX"], { today: D })!.targets[0];
+    eq(plan.asksContact, ["phone", "hours"], "the copy sheet: Austin's plan asks the store's phone and hours, as the one form after would", plan.asksContact);
+    const full = openLocations(wr, "sanjose", [{ place: "Austin, TX", address: "500 Congress Ave, Austin, TX 78701", sqft: "1800", opening: "2027-03-01", seats: "60", phone: "(512) 555-0142", hours: "Tue to Sun 11 am to 10 pm" }], D);
+    const fS = full.stores!.find(s => s.replica)!;
+    ok(fS.phone === "(512) 555-0142" && fS.hours === "Tue to Sun 11 am to 10 pm", "typed on the copy sheet: saved on the new store as the owner's", [fS.phone, fS.hours]);
+    ok(missingFacts(fS).length === 0 && contactAsked(full, fS).length === 0 && !seatsAsked(full, fS), "and nothing is left for the one form after: it doesn't show", [missingFacts(fS), contactAsked(full, fS)]);
+    ok(line(full, fS.id, "aus-food-permit", /hours/i)?.value === "Tue to Sun 11 am to 10 pm", "Austin's food permit takes the hours typed on the sheet", line(full, fS.id, "aus-food-permit", /hours/i));
+    const la0 = replicate(wr, "sanjose", ["Los Angeles, CA"], { today: D })!.targets[0];
+    ok(!la0.asksContact.includes("hours"), "the copy sheet never asks what no form of that place asks (Los Angeles: one time of the day, not the week's hours)", la0.asksContact);
+    const bare = { ...wr, apps: wr.apps.map(a => ({ ...a, fields: a.fields.filter(f => !/phone|hours/i.test(f.label.en)) })) };
+    eq(contactLines(bare.apps), [], "applications with no phone or hours line ask neither");
+    eq(contactLines(plan.apps.map(a => ({ ...a, status: "ready" as const }))), [], "nor do forms already waiting for approval");
   }
 
   console.log("\n# Odelia: \"open 3 more like our San Jose store in Texas\"");

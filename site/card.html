@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your scarf | Placetta</title>
+<meta name="description" content="Every visit adds a line, in the color of what you had. No app, no name, no number.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F5A3B7">
+<meta property="og:title" content="Your scarf starts here">
+<meta property="og:description" content="Every visit adds a line, in the color of what you had. No app, no name, no number.">
+<meta property="og:image" content="https://www.placetta.com/media/og-run.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Where the code by a store's register leads (src/site/card.ts; supabase/functions/card; docs/CARDS.md). A guest's scarf gets a line
+     longer at every visit. What a phone keeps is a word of its own; nobody is asked who they are, and nothing on the page counts them. -->
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/card.css">
+<link rel="preload" as="image" href="/media/plan/line.webp" type="image/webp">
+<script src="/card.js" defer></script>
+</head>
+<body>
+<main class="cd" data-card>
+  <div class="cd-wall">
+    <div class="cd-aw"><canvas aria-hidden="true"></canvas></div>
+    <h1 class="cd-name">&nbsp;</h1>
+    <div class="cd-hang"><canvas role="img"></canvas></div>
+  </div>
+  <section class="cd-say" aria-live="polite"><h2>&nbsp;</h2><p>&nbsp;</p></section>
+</main>
+<noscript><p class="cd-no">This page needs JavaScript to keep your card.</p></noscript>
+</body>
+</html>

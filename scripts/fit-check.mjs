@@ -13,9 +13,10 @@
      node scripts/fit-check.mjs --url http://localhost:4921/app/ --out /tmp/fit-out
      node scripts/fit-check.mjs --url http://localhost:4920/app/ --signin --out /tmp/fit-out-cloud
 
-   Options: --widths 375,414,768,1024,1280  --height 800  --only <name substring>  --shots-all (screenshot every state)
+   Options: --widths 375,414,768,880,1024,1280  --height 800  --only <name substring>  --shots-all (screenshot every state)
             --touch (widths under 1024 as touch screens, as a phone opens them)
             --scrollbars (show classic scrollbars, which headless Chromium hides)
+            --dark (the app's dark look: run it over anything with colors of its own)
    --site <origin> --paths /a/,/b/: website pages (site/, served as production serves it, e.g. by
             scripts/site-links-test.mjs's router or vercel dev) in place of the app's states, each opened as it loads,
             with the same checks at the same widths (Dec 7: the customer stories, /customers/<slug>/)
@@ -28,6 +29,8 @@
      scroller  a box that scrolls or clips sideways because its content is too wide, unless it's meant to scroll
                sideways (a chip row, a tab strip, a table wrapper: see SIDEWAYS_OK) or what runs past it is an
                illustration marked to bleed off the edge (data-bleed, the cards around Finances' start)
+     unread    words in the color of the ground they stand on, in something to press or anywhere else
+     hover     the same with the mouse on it, where there is a mouse: a hover that darkens a button whose words are dark
      text      text that runs out of its own box without an ellipsis
      short     a name cut to its first lines where people know a thing by it: a license's under its picture on Home (Dec 27)
      beside    on a phone, a gap beside the ground behind the chat bar, where the page under it shows (Dec 27)
@@ -39,7 +42,7 @@
    Findings go to <out>/findings.json, with a screenshot of each page that has any, the offenders outlined.
    Exits 1 when anything is found.
 
-   --align: the same page states (at 375,414,768,1280,1440 unless --widths says otherwise), checked for alignment
+   --align: the same page states (at 375,414,768,880,1280,1440 unless --widths says otherwise), checked for alignment
    instead of fit:
      dialog    a modal, the tour card, the plans modal, ⌘K or a toast whose left and right gaps differ by more than
                2px (and top and bottom, for the ones centered both ways). A toast is centered over the content
@@ -84,8 +87,10 @@ const OUT = opt("out", ALIGN ? "align-out" : "fit-out");
 /* --touch: phone and tablet widths (under 1024) as touch screens, the way a phone opens them: (pointer: coarse) holds,
    so the rules made for a thumb (src/fine.css, the 44px tap layer and rows) are the ones measured. */
 const TOUCH = flag("touch");
+/* --dark: the app in its dark look (Settings, Appearance), on every page from its first picture on. */
+const DARK_ALL = flag("dark");
 const touchAt = W => TOUCH && W < 1024 ? { hasTouch: true, isMobile: true } : {};
-const WIDTHS = opt("widths", ALIGN ? "375,414,768,1280,1440" : "375,414,768,1024,1280").split(",").map(Number);
+const WIDTHS = opt("widths", ALIGN ? "375,414,768,880,1280,1440" : "375,414,768,880,1024,1280").split(",").map(Number);
 const HEIGHT = Number(opt("height", "800"));
 const ONLY = opt("only", "");
 const SIGNIN = flag("signin");
@@ -95,7 +100,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(
   import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
 
 /* Boxes that are meant to scroll sideways: they stay inside the screen and their content scrolls within them. */
-const SIDEWAYS_OK = [".set-nav", ".ptabs", ".sh-h .seg.tabs", ".gt-scroll", ".sugg", ".tscroll", "[data-hscroll]", "input", "textarea", "select", "pre"].join(",");
+const SIDEWAYS_OK = [".set-nav", ".ptabs", ".sh-h .seg.tabs", ".gt-scroll", ".sugg", ".tscroll", ".sw-tabs", "[data-hscroll]", "input", "textarea", "select", "pre"].join(",");
 
 /* -------------------------------- what's checked, in the page -------------------------------- */
 function check(SIDEWAYS_OK) {
@@ -223,6 +228,21 @@ function check(SIDEWAYS_OK) {
   if (dock && dock.getClientRects().length && parseFloat(getComputedStyle(dock, "::before").right) > 0) mark(dock, { kind: "beside", sel: sel(dock), text: "", detail: `its ground stops ${getComputedStyle(dock, "::before").right} short of the edge` });
   // short: a name people read a thing by, cut to its first lines (Home's row of licenses read "Health permit t…" and "Business
   // Tax…" at 1280, Dec 27; the ellipsis kept it out of "text")
+  // unread: what is pressed has words in its own ground's color (every dark button of Run was ink on ink in the app for a day; 2027-01-01)
+  { const rgb = c => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?/.exec(c); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; }, lum = c => { const [r, g, b] = c.map(v => { const x = v / 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    for (const el of document.querySelectorAll("button, a, [role=button], [role=tab], summary")) {
+      const cs = css(el); if (!el.getClientRects().length || !visible(el, cs) || el.disabled) continue; const t = [...el.childNodes, ...[...el.children].filter(k => /^(SPAN|B|EM|STRONG|I)$/.test(k.tagName)).flatMap(k => [...k.childNodes])].find(n => n.nodeType === 3 && n.data.trim()); if (!t) continue;
+      let ground = null; for (let a = t.parentElement; a && el.contains(a); a = a.parentElement) { const q = css(a); if (q.backgroundImage !== "none") break; const c = rgb(q.backgroundColor); if (c && c[3] >= .98) { ground = c; break; } if (c && c[3] > .02) break; }   // its own ground only: what lies under a bare word may be a photograph
+      const ink = rgb(css(t.parentElement).color); if (!ground || !ink || ink[3] < .5) continue; const x = lum(ground), y = lum(ink), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (k < 1.5) mark(el, { kind: "unread", sel: sel(el), text: label(el), detail: `its words on its ground: ${k.toFixed(2)} to 1` }); }
+    // and every other word, against what it stands on: on the screen, whatever is really under it there (a picture under it is a picture, and is left
+    // alone); further down, the nearest ground it is written in. In the app's dark look every heading of Run was ink on ink (2027-01-01)
+    const PIC = /^(IMG|CANVAS|VIDEO|PICTURE|svg|IFRAME|OBJECT)$/i, seenEl = new Set(), BACKS = [...document.querySelectorAll("[data-backdrop]")].map(e => e.getBoundingClientRect());
+    for (let w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), t = w.nextNode(); t; t = w.nextNode()) { if (!t.data.trim()) continue; const el = t.parentElement; if (seenEl.has(el) || marked.has(el)) continue; seenEl.add(el); if (el.closest("svg, script, style, noscript, [aria-hidden=true], button, a, [role=button], [role=tab], summary, option")) continue;
+      const cs = css(el); if (!visible(el, cs)) continue; const ink = rgb(cs.color); if (!ink || ink[3] < .5) continue; const box = document.createRange(); box.selectNodeContents(t); const r = [...box.getClientRects()].find(q => q.width > 2 && q.height > 2); if (!r) continue;
+      const x = r.left + Math.min(r.width / 2, 40), y = r.top + r.height / 2; let ground = null, pic = false; const stack = x > 0 && y > 0 && x < innerWidth && y < innerHeight ? document.elementsFromPoint(x, y) : null; if (stack && !(stack.includes(el) && (el.contains(stack[0]) || stack[0].contains(el)))) continue;   // something lies over it (an open dialog), or it can't be touched: not ours to judge
+      const under = stack ? stack.slice(stack.indexOf(el)) : (() => { const a = []; for (let e = el; e; e = e.parentElement) a.push(e); return a; })(); if (!stack && (under.some(e => /^(absolute|fixed)$/.test(css(e).position)) || BACKS.some(b => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom))) continue;
+      for (const e of under) { const q = css(e); if (PIC.test(e.tagName) || q.backgroundImage !== "none") { pic = true; break; } const c = rgb(q.backgroundColor); if (c && c[3] >= .98) { ground = c; break; } if (c && c[3] > .5) { pic = true; break; } }
+      if (pic) continue; ground ??= rgb(css(document.documentElement).backgroundColor); if (!ground || ground[3] < .98) continue; const A = lum(ground), B = lum(ink), k = (Math.max(A, B) + .05) / (Math.min(A, B) + .05); if (k < 1.5) mark(el, { kind: "unread", sel: sel(el), text: label(el), detail: `its words on what it stands on: ${k.toFixed(2)} to 1` }); } }
   for (const el of document.querySelectorAll(".dk-name > span, [data-whole]")) if (el.clientWidth && el.scrollHeight > el.clientHeight + 1) mark(el, { kind: "short", sel: sel(el), text: label(el), detail: `${el.clientHeight}px of ${el.scrollHeight}px shown, in ${el.clientWidth}px` });
   // strip: a drawer or dialog whose content scrolls in a box under half its height while the rest of it stands still
   // (Dec 5, the founder: a permit drawer's tall header left the tab "a scroll at the bottom", "super hard to navigate")
@@ -245,7 +265,7 @@ function check(SIDEWAYS_OK) {
 const INDENT_OK = "[data-indent]";
 
 function align(INDENT_OK) {
-  const W = window.innerWidth, H = window.innerHeight;
+  const W = window.innerWidth, H = window.innerHeight; const PEN = document.createElement("canvas").getContext("2d");
   const out = [];
   const CS = new Map(), SH = new Map();
   const css = el => { let v = CS.get(el); if (!v) { v = getComputedStyle(el); CS.set(el, v); } return v; };
@@ -502,11 +522,14 @@ function align(INDENT_OK) {
     if (bs.alignItems === "baseline" || bs.alignItems === "last baseline") {
       // text baselines on purpose: then the text's own baselines must meet, on each line of the row. Home's "Working"
       // sat 2px under the words beside it, because the dot before it gave its box a baseline of its own (2026-12-07)
+      // how far under its baseline a typeface's box reaches, from the typeface itself: 0.22 of its size for all of them put a 44px
+      // serif 1.6px off the 15px words it stood exactly beside (2027-01-01, measured in the picture)
+      const drop = el => { const c = css(el); PEN.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const d = PEN.measureText("Hg").fontBoundingBoxDescent; return Number.isFinite(d) && d > 0 ? d : 0.22 * px(c.fontSize); };
       const base = k => {
         const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT, { acceptNode: n => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP });
         const t = w.nextNode(); if (!t) return null;
         const rg = document.createRange(); rg.selectNodeContents(t); const rr = rg.getClientRects()[0]; if (!rr) return null;
-        return rr.bottom - 0.22 * px(css(t.parentElement).fontSize);
+        return rr.bottom - drop(t.parentElement);
       };
       for (const ln of linesOf) {
         if (ln.items.length < 2) continue;
@@ -563,12 +586,13 @@ function align(INDENT_OK) {
   }
 
   /* ---------------- overlap ----------------
-     (data-stack: marks that overlap on purpose, like the hero's three agent discs; 2026-12-19) */
+     (data-stack: marks that overlap on purpose, like the hero's three agent discs; 2026-12-19. data-backdrop: a picture that is there to
+     be stood on, like the room behind Home's first card; 2027-01-01) */
   for (const el of all) {
     if (!shown(el) || el.matches("svg") || el.hasAttribute("data-stack")) continue;
     const ks = kids(el); if (ks.length < 2) continue;
     const flow = ks.filter(inFlow);
-    const boxes = flow.filter(k => css(k).display !== "inline" && css(k).position !== "sticky");
+    const boxes = flow.filter(k => css(k).display !== "inline" && css(k).position !== "sticky" && !k.hasAttribute("data-backdrop"));
     for (let i = 0; i < boxes.length; i++) {
       const a = R(boxes[i]); if (!onScreen(a)) continue;
       for (let j = i + 1; j < boxes.length; j++) {
@@ -789,7 +813,7 @@ async function signIn(p) {
    addresses (/work, /applications, /context and the rest) are checked too: each opens its new home. */
 const SETTINGS = ["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "improve", "help"];
 const PAGES = [["home", ""], ["permits", "permits"], ["permits-filed", "permits/filed"], ["permits-review", "permits/review"], ["permits-documents", "permits/documents"], ["permits-deadlines", "permits/deadlines"],
-  ["find", "permits/find"], ["stores", "stores"], ["door", "door"], ["odelia-chat", "odelia"], ["odelia-work", "odelia/work"], ["odelia-leads", "odelia/leads"], ["odelia-playbooks", "odelia/playbooks"], ["odelia-updates", "odelia/updates"],
+  ["find", "permits/find"], ["stores", "stores"], ["door", "door"], ["run", "run"], ["run-oven", "run/oven"], ["run-practice", "run/practice"], ["run-stores", "run/stores"], ["run-door", "run/door"], ["run-guests", "run/guests"], ["odelia-chat", "odelia"], ["odelia-work", "odelia/work"], ["odelia-leads", "odelia/leads"], ["odelia-playbooks", "odelia/playbooks"], ["odelia-updates", "odelia/updates"],
   ["headquarters", "headquarters"], ["partner", "partner"],
   ["old-work", "work"], ["old-applications", "applications"], ["old-documents", "documents"], ["old-deadlines", "deadlines"], ["old-activity", "activity"], ["old-context", "context"], ["old-find", "find"]];
 
@@ -966,9 +990,19 @@ const STATES = [
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   // The world map on Stores (src/WorldMap.tsx, Dec 12): the world, every war and embargo shown, and a war opened, which
   // glides the map to it and opens its card (the waits are the glide's .9s)
+  // the copy sheet with one place pasted and its details open: address, size, guests, then the store's phone and hours
+  // where that place's forms ask (docs/AUTONOMY.md item 125)
+  { name: "stores-copy-sheet-details", go: async p => { await open(p, "stores"); if (!(await click(p, ".st-next"))) return false; await p.fill(".rep2-paste textarea", "Austin, TX"); await p.waitForTimeout(1500);
+    if (!(await click(p, ".rep2-more summary"))) return false; await settle(p); return (await p.locator(".rep2-contact input").count()) > 0; } },
   { name: "stores-map-world", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-places button"))) return false; await p.waitForTimeout(1000); return true; } },
   { name: "stores-map-all", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); return true; } },
   { name: "stores-map-war", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); const m = p.locator(".wm-m.m-conflict").last(); if (!(await m.count())) return false; await m.click({ force: true }); await p.waitForTimeout(1200); return (await p.locator(".wm-card").count()) > 0; } },
+  // Run (src/run, docs/RUN.md), past its first look: the day played, trays taken and a busy day, each of the five games, a store's strengths, and the guests' cards: what is given, the cards
+  // stopped (which is how the panel looks before they begin), and the two countries with the longest words (Jan 1: a button as wide as its words pushed the form off a phone)
+  ...[["day-played", "run", ["Play the day"]], ["lineup-2", "run", [/^Next$/]], ["lineup-es", "run", ["Español", /^Siguiente$/]], ["lineup-open", "run", [/^Next$/, /^Next$/, /^Next$/, /^Next$/, /^Next$/, "Open the doors"]], ["oven-busy", "run/oven", [/Bake \d+ tray/, "Busy"]], ["game-out", "run/practice", [/^What goes out/]], ["game-say", "run/practice", [/^Say it well/]], ["game-first", "run/practice", [/^What first/]], ["game-cold", "run/practice", [/^How cold/]],
+    ["stores-good", "run/stores", ["What it's good at"]], ["guests-de", "run/guests", ["Germany"]], ["guests-jp", "run/guests", ["Japan"]]].map(([k, path, press]) => ({ name: "run-" + k, go: async p => { await open(p, path); for (const t of press) { const l = p.locator(".rn-app button").filter({ hasText: t, visible: true }).first(); if (!(await l.count())) return false; await l.click(); await settle(p); } await p.waitForTimeout(500); return true; } })),
+  { name: "run-guests-give", go: async p => { await open(p, "run/guests"); return click(p, ".ra-more > summary"); } },
+  { name: "run-guests-start", go: async p => { await open(p, "run/guests"); if (!(await click(p, ".ra-more > summary"))) return false; return clickText(p, "Stop adding lines here"); } },
   // Step inside (src/road, Dec 23): the store as it is today, on opening day, from behind its counter, and an open store's year
   { name: "stores-inside-soon", go: async p => { await open(p, "stores"); if (!(await click(p, ".rd-day button:last-child"))) return false; await p.waitForTimeout(900); return true; } },
   { name: "stores-inside-end", go: async p => { await open(p, "stores"); const l = p.locator(".rd-step.next"); if (!(await l.count())) return false; await holds(p, ".rd-step.next"); for (let i = 0; i < 40 && await l.isEnabled(); i++) { await l.click(); await holds(p, ".rd-step.next"); } await p.waitForTimeout(600); return true; } },
@@ -1064,11 +1098,33 @@ const stood = new Map();
 async function holds(p, sel) { await p.evaluate(() => document.fonts.ready); const y = await p.locator(sel).first().evaluate(e => Math.round(e.getBoundingClientRect().top - e.closest("section, .page, main").getBoundingClientRect().top)); (stood.get(sel) ?? stood.set(sel, new Set()).get(sel)).add(y); }
 const summary = {};
 const byKind = {};
+/** What a mouse does to the words. Every pressable thing on the page is told at once that the mouse is on it (DevTools' own way, so nothing is pressed
+ *  and nothing opens), and its words are read against its own ground again: under the mouse Home's one button was dark on dark, and standing still
+ *  it was right (docs/LESSONS.md, 2027-01-01). Only where there is a mouse: from 1024 up, or anywhere without --touch. */
+async function hovered(p) {
+  const c = await p.context().newCDPSession(p), WHAT = "button, a, [role=button], [role=tab], [role=option], [role=menuitem], summary";
+  try {
+    await c.send("DOM.enable"); await c.send("CSS.enable"); const { root } = await c.send("DOM.getDocument", { depth: 0 }), { nodeIds } = await c.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: WHAT });
+    const still = await p.addStyleTag({ content: "*,*::before,*::after{transition:none!important}" }), tell = async on => { for (const nodeId of nodeIds) await c.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: on ? ["hover"] : [] }).catch(() => {}); };
+    await tell(true);
+    const out = await p.evaluate(WHAT => { const out = [], rgb = c => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?/.exec(c); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; }, lum = c => { const [r, g, b] = c.map(v => { const x = v / 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+      const name = e => { const w = []; for (let x = e; x && x !== document.body && w.length < 5; x = x.parentElement) w.unshift(x.tagName.toLowerCase() + (typeof x.className === "string" && x.className.trim() ? "." + x.className.trim().split(/\s+/).slice(0, 3).join(".") : "")); return w.join(" > "); };
+      for (const el of document.querySelectorAll(WHAT)) {
+        const cs = getComputedStyle(el), r = el.getBoundingClientRect(); if (!r.width || !r.height || el.disabled || cs.visibility === "hidden" || +cs.opacity < .1) continue;
+        const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let t = words.nextNode(); t; t = words.nextNode()) { if (!t.data.trim()) continue; const own = getComputedStyle(t.parentElement); if (own.visibility === "hidden" || !t.parentElement.getClientRects().length || t.parentElement.closest("svg")) continue;
+          let ground = null; for (let a = t.parentElement; a && el.contains(a); a = a.parentElement) { const q = getComputedStyle(a); if (q.backgroundImage !== "none") break; const c = rgb(q.backgroundColor); if (c && c[3] >= .98) { ground = c; break; } if (c && c[3] > .02) break; }
+          const ink = rgb(own.color); if (!ground || !ink || ink[3] < .5) continue; const x = lum(ground), y = lum(ink), k = (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+          if (k < 2) { el.setAttribute("data-fit", "hover" + out.length); out.push({ kind: "hover", sel: name(el), text: (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 70), detail: `with the mouse on it, its words are ${k.toFixed(2)} to 1 on their ground` }); break; } } }
+      return out; }, WHAT);
+    await tell(false); await still.evaluate(e => e.remove()); return out;
+  } catch (e) { return [{ kind: "hover", sel: "page", text: "", detail: `couldn't be read: ${String(e.message).split("\n")[0].slice(0, 120)}` }]; } finally { await c.detach().catch(() => {}); }
+}
 async function record(p, W, name) {
   const ATTR = ALIGN ? "data-al" : "data-fit";
   await p.evaluate(a => document.querySelectorAll(`[${a}]`).forEach(e => e.removeAttribute(a)), ATTR);
   const { out: found, notes } = ALIGN ? { out: await p.evaluate(align, INDENT_OK), notes: [] } : await p.evaluate(check, SIDEWAYS_OK);
   if (!ALIGN) for (const x of (await p.evaluate(logoFaults)).faults) found.push({ kind: "logo", sel: x.who, text: x.fault, detail: `${x.how}, at ${x.at.join(", ")}` });
+  if (!ALIGN && !(TOUCH && W < 1024)) found.push(...await hovered(p));
   for (const [sel, at] of stood) if (at.size > 1) found.push({ kind: "moves", sel, text: "", detail: `stood at ${[...at].sort((x, y) => x - y).join(", ")} px as it was worked` }); stood.clear();
   for (const f of found) { const k = (byKind[f.kind] ??= {}); k[W] = (k[W] ?? 0) + 1; }
   for (const n of notes) scrolls.push({ page: name, width: W, ...n });
@@ -1203,6 +1259,7 @@ for (const W of WIDTHS) {
   if (SIGNIN && !ONLY.startsWith("visitor")) await gate(W);
   const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", permissions: ["microphone"], ...touchAt(W), ...(storage ? { storageState: storage } : {}) });
   if (!SITE) await spa(ctx);   // the website routes its own pages; the app's fallback would answer every one with /app/
+  if (DARK_ALL) await ctx.addInitScript(() => { const on = () => { const h = document.documentElement; if (h && h.dataset.theme !== "dark") h.dataset.theme = "dark"; }; on(); new MutationObserver(on).observe(document, { attributes: true, childList: true, subtree: true, attributeFilter: ["data-theme"] }); });
   const p = await ctx.newPage();
   p.setDefaultTimeout(6000);
   p.on("pageerror", e => console.error(`  [${W}] page error: ${e.message}`));

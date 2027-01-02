@@ -4,6 +4,7 @@ import type { FoundPlace, Workspace } from "./model";
 import { premisesValue } from "./premisesLine";
 import { addressAs } from "./addressAsked";
 import { hasLineRead, readLineValue } from "./forms/lineReads";
+import { hoursInShape, hoursShape } from "./hoursShape";
 
 /* What a connected app's record means for licenses. A generic connector (Claude's, ChatGPT's, Zapier's) hands the model a
    location or a company record and leaves it there; it doesn't know that a store's address is the address on its health
@@ -179,6 +180,18 @@ export const NOT_STORE_HOURS = /\b(employee|staff|work(ing)? hours|delivery|cons
  *  operations (include business hours)", "Hours of Operation: Open: Opening time", "Patio hours of operation"). */
 export const NOT_FORM_HOURS = /\b(describ\w*|patio|sidewalk|menu|present|change of|(opening|closing) time|(mon|tues|wednes|thurs|fri|satur|sun)day operating hours|mon\w*thurs)\b|:\s*(open|closed?|to)\s*$/i;
 export const notStoreHoursLine = (label: string) => NOT_STORE_HOURS.test(label) || NOT_FORM_HOURS.test(label);
+/** What a line that asks for the store's hours takes (docs/AUTONOMY.md item 126): the hours in the line's own shape
+ *  (Denver's one day a line, Philadelphia's four parts, ABC-258's Monday line, src/hoursShape.ts), the one line as
+ *  written where the line asks them as one answer, or null to hold it when the hours can't be read into its shape (or
+ *  there are none). Undefined for a line that doesn't ask the store's hours. */
+export function hoursFor(label: string, hours: string | undefined): string | null | undefined {
+  const shape = hoursShape(label);
+  if (shape) return NOT_STORE_HOURS.test(label) ? undefined : hoursInShape(shape, hours);
+  if (!HOURS_LINE.test(label) || notStoreHoursLine(label)) return undefined;
+  return hours?.trim() ? hours : null;
+}
+/** A line that asks for the store's hours, in one answer or in a shape of its own. */
+export const asksStoreHours = (label: string) => hoursFor(label, undefined) !== undefined;
 /** A line that asks where the store is (the business's own premises), not a mailing, home or agent's address. */
 export const PLACE_LINE = /\b(business|physical|street|premises|location|store|site|establishment|facility)\b.*\baddress\b|\baddress\b.*\b(business|physical|premises|location|store|site|establishment|facility)\b|^(line [\w.-]+:\s*)?address$|经营地址|营业地址/i;
 export const NOT_PLACE = new RegExp("mailing|agent|registered office|home|residen|books|records|owner|billing|previous|prior"
@@ -326,7 +339,8 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
         return { ...f, value: v, from: fact ? { en: `From ${fact.source}`, zh: `来自 ${fact.source}` } : hasLineRead(a.official, f.id) ? { en: "From Stores and Context", zh: "来自门店和资料" } : { en: "From Stores", zh: "来自门店" } };
       }
       if (PHONE_LINE.test(label) && !notStorePhoneLine(label)) return take("store_phone", st.phone) ?? f;
-      if (HOURS_LINE.test(label) && !notStoreHoursLine(label)) return take("store_hours", st.hours) ?? f;
+      const hv = hoursFor(label, st.hours);
+      if (hv !== undefined) return take("store_hours", hv ?? undefined) ?? f;
       // with every part the line names ("Location Address, City, State, Zip"), or held when the address lacks one (item 112)
       if (PLACE_LINE.test(label) && !NOT_PLACE.test(label) && !MORE_THAN_PLACE(label)) return take("store_address", addressAs(label, st.address) ?? undefined) ?? f;
       return f;
