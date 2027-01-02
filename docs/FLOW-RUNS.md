@@ -22,8 +22,14 @@ Two things run every night:
    (`git fetch origin flow-fix/in-hand`; no workflow starts on it): commits there that are not on main and are under
    eight hours old are another run's work at its gate, and this run doesn't make them again. It does the watch's checks
    and the walk, reads nothing that branch's message says was read today, and fixes only what the branch doesn't hold.
-   And a run puts its own commit on that branch (`git push -f origin HEAD:flow-fix/in-hand`) as soon as it is made,
-   before `scripts/push.sh`.
+   And a run puts its own commit on that branch as soon as it is made, before `scripts/push.sh`. Since 2027-01-02 it
+   says what it is about to mend before it mends it, and never writes over another run's commit: as soon as it knows
+   what stopped, `git commit --allow-empty -m "in hand: <the check, the commit it was red on>"` goes on the branch; and
+   every push there is `git fetch origin flow-fix/in-hand` first, then
+   `git push --force-with-lease=flow-fix/in-hand:$(git rev-parse FETCH_HEAD) origin HEAD:flow-fix/in-hand`, and only
+   when what was fetched is on main, is this run's own, or is over eight hours old. (That day a run's mend appeared on
+   the branch 26 minutes after the next run had looked; the next run made the same mend and its `push -f` took the
+   first one's commit off the branch for a few seconds; docs/LESSONS.md.)
 3. **The jurisdiction watch** (`.github/workflows/jurisdiction-watch.yml`, every hour at :29, since 2026-12-05): every
    place the forms library can read, times ten kinds of business, through the one resolver every Find licenses surface
    lists (`npm run test:jurisdictions`, `scripts/jurisdiction-sweep.ts`): the country each place names, no foreign
@@ -494,6 +500,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2027-01-02, the fixing task (00:48 UTC): CI on main was red on eed7840 at part 7 of `test:ask-page` ("the address
+  follows the line"), and the 16:48 run was already mending it: its commit (4ccebdb) came onto `flow-fix/in-hand` at
+  01:16 UTC, 26 minutes after this run had looked there. This run made the same mend, and its `push -f` took 4ccebdb
+  off that branch for a few seconds before putting it back; this run's copy is dropped and 4ccebdb is carried under this
+  commit as it stood. From now a run says what it is about to mend on the branch before it mends, and no push there
+  writes over another run's commit (above, "The fixing task"; lesson and row). Measured here for 4ccebdb's lesson: the
+  address came 0.85, 1.4 and 1.3 seconds after the line while the page was flying, and the old check read it 0.95
+  seconds after at the soonest; `test:ask-page` with the mend, 82 of 82 on GitHub's Chromium and fonts. The watch: no
+  "Jurisdiction watch failing" or "Nightly flow walk failing" issue; the sweep and its coverage check held (484
+  places, 11 kinds, 5,324 plans, baseline met); four schedules late (the hourly watch 4.7 hours, the log export 4.7,
+  the heartbeat 2.4, the waiting check 2), so the watch's two checks ran here. The walk held on main (e3b241b):
+  sectors, agent (5,109), lessons (779 properties), home, smart, edges, invariants, jurisdictions. The re-read: 2,672
+  proofs, 2,469 found today with curl, 60 by WebFetch, 11 in a browser on their listed days, 132 not readable today,
+  none not found; the four that answer a not-found page are the four under Open work; 33 sentences read by hand have
+  15 days or more left (`cbp-5106` and `fre-business-tax` first). Gold cases: 236, 226 with curl, 9 by WebFetch, 1
+  not readable today. No widening: it is still January 1 where the task keeps its day, and the 08:48 run made that
+  day's.
 - 2027-01-01, the fixing task (16:48 UTC): CI on main had been red on every finished run for twelve hours, on two of
   /ask's walks and not on the page, and both are mended. `test:ask-page` read the score six seconds after a question;
   since /ask flies to a city, a question asked from one city of another lands later than that on GitHub's machine

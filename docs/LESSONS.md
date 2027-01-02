@@ -18511,3 +18511,19 @@ shape the label asks. The hours are read into the week once (src/hoursShape.ts) 
 they can't be read into (no am or pm, two periods where the boxes hold one, a time whose colon the boxes would cut, a day
 said twice) is held empty for the owner, never guessed. A new hours label in the library gets its shape there and a check
 in scripts/hours-shape-test.ts.
+
+## 2027-01-02: two runs of the fixing task did the same work, the seventh time, and one wrote over the other's commit on the branch made to stop it (nothing wrong went live; the commit was back within seconds)
+
+**What happened.** The 2027-01-01 rule has a run look at `flow-fix/in-hand` before its Step 1 and put its commit there with
+`git push -f`. The 16:48 run, after its push, saw CI red on eed7840 (part 7 of `test:ask-page`) and began a second mend; its
+commit reached the branch at 01:16 UTC. The 00:48 run had looked at 00:50, found the branch empty, found the same red check and
+made the same mend; its `push -f` at about 01:55 UTC replaced the first run's commit on the branch. It saw the other commit in the
+fetch it had made a line earlier, put it back at once, and dropped its own.
+
+**Why it got through.** The branch showed a mend only once it was committed, which is after the work of finding it; the look was
+taken once, at the start; and `push -f` writes over whatever is there.
+
+**Rule.** A run says what it is about to mend on `flow-fix/in-hand` before it mends it (an empty commit, "in hand: ..."), looks
+at the branch again before it commits, and pushes there only with `--force-with-lease` against what it just fetched, and only
+over a commit that is on main, its own, or more than eight hours old (docs/FLOW-RUNS.md, "The fixing task").
+
