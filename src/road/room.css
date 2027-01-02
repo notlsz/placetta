@@ -1,0 +1,104 @@
+/* Home standing in the store (HomeRoom.tsx, src/Desk.tsx). The picture goes from edge to edge; the words stand at its foot,
+   light on the dark of the floor, by day and by night alike; and the thing being worked on is held up in the room. */
+.page.home.desk-home.in-store { max-width: none; padding: 0 0 170px; }
+.in-store .dk { --gut: max(32px, calc(50% - 540px)); grid-template-columns: var(--gut) minmax(300px, 440px) minmax(24px, 1fr) minmax(0, 404px) var(--gut); column-gap: 0; row-gap: 20px; align-items: stretch; }
+.in-store .dk-room { position: relative; grid-column: 1 / -1; grid-row: 1; z-index: 0; min-height: clamp(456px, calc(100svh - 354px), 820px); margin-top: 10px; overflow: hidden; border-radius: 22px; background: #BDB6AB; isolation: isolate; }
+.in-store .dk-room[data-night] { background: #2A211A; }
+.in-store .dk-shelf { grid-column: 2 / -2; }
+.in-store > :not(.dk) { margin-inline: 32px; }
+.rm-host { position: absolute; inset: 0; overflow: clip; opacity: 0; transition: opacity .7s ease; }
+.dk-room[data-ready] .rm-host { opacity: 1; }
+/* the words' own ground. A layer of its own: on a sharp screen the page scrolls in one, and with room kept for a scrollbar on both sides
+   (.content) Chromium leaves the last 10 px at the right of it undrawn, a light strip down the picture's edge (docs/LESSONS.md, 2027-01-01) */
+.dk-room::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; will-change: transform; background: radial-gradient(ellipse 66% 104% at 8% 92%, rgba(14, 11, 8, .84) 0, rgba(14, 11, 8, .74) 42%, rgba(14, 11, 8, .34) 72%, transparent 100%), linear-gradient(0deg, rgba(14, 11, 8, .42) 0, transparent 30%); }
+/* the store keeps its own height over the words, however long they run: a real task's title runs to three and four lines, and it went
+   up behind the switch and left a dark card with no store in it (docs/LESSONS.md, 2027-01-01) */
+.in-store .dk-l { grid-column: 2; grid-row: 1; z-index: 1; align-self: end; padding: 112px 0 38px; }
+@media (min-width: 860px) { .in-store .dk-l { --ink: #FFFDF9; --ink2: rgba(255, 252, 246, .86); --ink3: rgba(255, 252, 246, .76); --on-ink: #17130F; --ink-hover: #E6E0D4; --e: 255, 255, 255; --accent: #A9D2FF; --warm: #FFCB78; } .in-store .dk-l :is(.dk-in, .sel) { --card: #fff; --ink: #17130F; --ink2: #4A463F; --ink3: #6B6760; --on-ink: #fff; --ink-hover: #30302E; --e: 20, 16, 12; --accent: #1B3FC4; } }
+@media (max-width: 859px) { .in-store .dk-l:not(:has(.dk-ask)) { --ink: #FFFDF9; --ink2: rgba(255, 252, 246, .86); --ink3: rgba(255, 252, 246, .76); --on-ink: #17130F; --ink-hover: #E6E0D4; --e: 255, 255, 255; --accent: #A9D2FF; --warm: #FFCB78; } }
+.in-store .dk-l .dk-hi { margin-bottom: 14px; } .in-store .dk-is { display: none; }
+.in-store .dk-l :is(.dk-ask, .dk-ready) h2 { font-size: 40px; line-height: 45px; }
+html[lang^="zh"] .in-store .dk-l :is(.dk-ask, .dk-ready) h2 { font-size: 32px; line-height: 43px; }
+.in-store .dk-l .dk-ready h2.long { font-size: 30px; line-height: 36px; } html[lang^="zh"] .in-store .dk-l .dk-ready h2.long { font-size: 26px; line-height: 37px; }
+.in-store .dk-l .dk-why { font-size: 16.5px; }
+/* the thing, held up in the room: its name over it, and nothing behind it but the store */
+.in-store .dk-r { grid-column: 4; grid-row: 1; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; padding-top: 28px; }
+.in-store .dk-cap { align-self: center; flex: none; justify-content: center; gap: 10px; max-width: 100%; margin: 0 0 14px; padding: 6px 15px; border-radius: 99px; background: #fff; box-shadow: 0 8px 22px -12px rgba(8, 10, 14, .55); font-size: 13.5px; line-height: 19px; color: #55514A; } .in-store .dk-cap b { color: #17130F; }
+/* what stands in the room ends where the picture does, its shadow too */
+@media (min-width: 860px) { .in-store .dk-r { clip-path: inset(-80px -80px 0); } }
+/* three papers at most, what is missing first: with five of them their names broke in the middle of a word */
+.in-store .dt-papers ul { grid-template-columns: repeat(var(--p), minmax(0, 104px)); gap: 14px; } .in-store .dt-papers li:nth-child(n + 4) { display: none; }
+.in-store .dk-r > .dt { height: auto; padding: 0 4px; border-radius: 0; background: none; overflow: visible; }
+.in-store .dk-r > .dt:not(:has(> .dt-text)) { padding-bottom: 34px; }
+.in-store .dk-r > .dt:has(> :is(.dt-slip, .dt-mail, .dt-steps)) { overflow: hidden auto; margin: 0 -14px; padding: 6px 14px 34px; max-height: calc(100svh - 430px); }
+.in-store .dk-r .dt-who { display: none; } .in-store .dk-r .dt-text { min-height: 0; }
+.in-store .dk-r .dt-phone { width: 306px; min-height: 336px; padding-bottom: 30px; box-shadow: 0 30px 60px -18px rgba(8, 10, 14, .62); }
+.in-store .dk-r .dt-paper { box-shadow: 0 2px 4px rgba(8, 10, 14, .14), 0 30px 60px -22px rgba(8, 10, 14, .62); }
+.in-store .dk-r .dk-sv { height: clamp(330px, calc(100svh - 448px), 640px); margin-bottom: 34px; background: none; }
+.in-store .dt-papers { box-sizing: border-box; height: auto; padding: 22px 18px 18px; gap: 16px; border-radius: 20px; background: rgba(255, 255, 255, .95); box-shadow: 0 30px 60px -22px rgba(8, 10, 14, .62); } .in-store .dt-papers ul { gap: 14px; } .in-store .dt-papers :is(.dt-name, .dt-drop) { color: #17130F; }
+.rm-tip { position: absolute; z-index: 2; top: 0; left: 0; padding: 6px 11px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(8, 10, 14, .1), 0 8px 22px -10px rgba(8, 10, 14, .46); font-size: 13px; line-height: 17px; font-weight: 500; color: #161512; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.rm-from { position: absolute; z-index: 2; right: 18px; bottom: 12px; font-size: 11.5px; line-height: 16px; color: rgba(255, 255, 255, .86); text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+/* what the light does as something becomes real */
+.rd-ring { position: absolute; width: 1400px; height: 1400px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 246, 224, .62) 0, rgba(255, 236, 196, .26) 34%, transparent 66%); }
+/* a dark room's own things: the sign and the screens give light */
+[data-night] .rd-sign[data-real="true"] { color: #FFF4DC; text-shadow: 0 0 10px rgba(255, 226, 170, .95), 0 0 34px rgba(255, 200, 120, .6); } [data-night] .rd-sign[data-real="false"], [data-night] .rd-menu[data-real="false"] { color: rgba(198, 210, 226, .85); }
+[data-night] .rd-pens { stroke-width: 2; filter: drop-shadow(0 0 5px rgba(156, 203, 255, .55)); }
+[data-night] .rd-paper[data-real="false"] { color: #BBD9FF; } [data-night] .rd-behind { filter: brightness(.3) saturate(.8) hue-rotate(-8deg) blur(1.1px); }
+/* today, or the day it opens: then the store has the stage to itself */
+.in-store .rm-top { grid-column: 2 / -2; grid-row: 1; z-index: 2; justify-self: start; align-self: start; display: flex; align-items: center; gap: 8px; margin: 28px 0 0; } .in-store .rm-day { flex: none; background: #fff; } .in-store .rm-day button { color: #55514A; } .in-store .rm-day button[aria-pressed="true"] { background: #17130F; color: #fff; }
+.in-store .dk-l, .in-store .dk-r { transition: opacity .35s ease, visibility .35s; } .in-store .dk:has(> .dk-room[data-soon]) :is(.dk-l, .dk-r) { opacity: 0; visibility: hidden; }
+.rm-soon { grid-column: 2 / -2; grid-row: 1; z-index: 2; justify-self: start; align-self: end; display: flex; flex-direction: column; align-items: flex-start; padding: 0 0 38px; color: #FFFDF9; animation: rm-came .7s cubic-bezier(.2, .8, .2, 1) 1.9s both; }
+.rm-soon h2 { margin: 0; font: 400 46px/52px var(--serif); letter-spacing: -.02em; text-wrap: balance; } .rm-soon p { margin: 8px 0 20px; font-size: 17px; line-height: 25px; color: rgba(255, 252, 246, .9); } .rm-soon .sbtn { background: #FFFDF9; color: #17130F; } .rm-acts { display: flex; flex-wrap: wrap; gap: 8px; } .rm-soon .sbtn.rm-two { background: rgba(255, 253, 249, .18); color: #FFFDF9; } .rm-soon .sbtn.rm-two:hover:not(:disabled) { background: rgba(255, 253, 249, .28); } html[lang^="zh"] .rm-soon h2 { font-size: 38px; line-height: 50px; }
+.rm-days { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; } .rm-days button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 44px; padding: 7px 15px; border: 0; border-radius: 13px; background: rgba(255, 253, 249, .16); color: #FFFDF9; font: inherit; cursor: pointer; transition: background .15s; } .rm-days button:hover { background: rgba(255, 253, 249, .26); } .rm-days button[aria-pressed="true"] { background: #FFFDF9; color: #17130F; } .rm-days b { font-size: 15px; line-height: 20px; font-weight: 600; } .rm-days small { font-size: 12.5px; line-height: 17px; opacity: .86; } .rm-days button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rm-soon .rm-due { margin: 0 0 18px; font-size: 14px; line-height: 20px; color: rgba(255, 252, 246, .8); }
+.rm-hold { position: fixed; z-index: 90; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); background: rgba(14, 11, 8, .88); color: #fff; } .rm-hold p { margin: 0; font-size: 16px; } .rm-hold img { max-width: min(92vw, 460px); max-height: 72svh; border-radius: 14px; } .rm-hold .sbtn { background: #fff; color: #17130F; }
+/* said as it happens: what has just become real */
+.rm-came { grid-column: 2 / -2; grid-row: 1; z-index: 2; justify-self: center; align-self: start; display: flex; align-items: center; gap: 11px; margin: 26px 0 0; padding: 11px 20px 11px 13px; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px rgba(8, 10, 14, .1), 0 14px 34px -14px rgba(8, 10, 14, .6); font-size: 15px; line-height: 21px; color: #161512; animation: rm-came .5s cubic-bezier(.2, .8, .2, 1) both; }
+.rm-came svg { flex: none; box-sizing: border-box; width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: #2F8F5B; color: #fff; } .rm-came b { margin-right: 8px; font-weight: 600; }
+@keyframes rm-came { from { opacity: 0; transform: translateY(12px); } }
+
+/* today's page, on the door (DayPage.tsx) */
+.dp-hang { grid-column: 1 / -1; grid-row: 1; z-index: 4; justify-self: center; align-self: center; padding: 18px; } .dp-hang[data-off] { pointer-events: none; }
+.in-store .dk:has(> .dp-hang) :is(.dk-l, .dk-r, .rm-top) { opacity: 0; visibility: hidden; } .dk-room:has(~ .dp-hang)::before { background: rgba(14, 11, 8, .34); } .in-store .dk:has(> .dp-hang) .rm-tip { display: none; }
+.dp-cal { position: relative; width: 322px; animation: dp-in .5s cubic-bezier(.2, .8, .2, 1) both; } .dp-hang[data-off] .dp-cal { animation: dp-out .3s ease .42s both; }
+.dp-bind { display: block; position: relative; z-index: 2; height: 30px; border-radius: 9px 9px 3px 3px; background: #24415F; } .dp-bind i { position: absolute; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: #F4EFE6; } .dp-bind i:first-child { left: 76px; } .dp-bind i:last-child { right: 76px; }
+.dp-page, .dp-next { background: #FFFDF8; color: #17130F; border-radius: 0 0 9px 9px; } .dp-next { position: absolute; inset: 30px 0 0; display: grid; place-items: start center; box-shadow: 0 30px 60px -20px rgba(8, 10, 14, .7); } .dp-next b { margin-top: 62px; font: 400 128px/1 var(--serif); letter-spacing: -.04em; color: #D9D2C6; }
+.dp-page { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 20px 24px 20px; text-align: center; box-shadow: 0 1px 2px rgba(8, 10, 14, .18); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; transform-origin: 50% 0; } .dp-page:active { cursor: grabbing; }
+.dp-page p { margin: 0; } .dp-date { font-size: 15px; line-height: 21px; font-weight: 500; } .dp-date small { display: block; font-size: 13.5px; font-weight: 400; color: #6A645A; } .dp-page .dp-no { margin: 6px 0 2px; font: 400 128px/1 var(--serif); letter-spacing: -.04em; font-variant-numeric: lining-nums; color: #24415F; } .dp-say { font-size: 17px; line-height: 24px; text-wrap: balance; }
+.dp-page ul { align-self: stretch; list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; text-align: left; } .dp-page li { display: flex; gap: 9px; font-size: 14px; line-height: 20px; color: #3E3A33; } .dp-page li svg { flex: none; width: 15px; height: 15px; margin-top: 3px; color: #24415F; } .dp-page li span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dp-page .dp-none { margin-top: 14px; font-size: 14px; line-height: 20px; color: #6A645A; } .dp-page .sbtn { margin-top: 18px; height: 44px; padding: 0 26px; font-size: 15px; background: #17130F; color: #fff; } .dp-page .dp-need { margin-top: 10px; font-size: 13.5px; line-height: 19px; color: #6A645A; }
+@keyframes dp-in { from { opacity: 0; transform: translateY(-22px) rotate(-1.4deg); } } @keyframes dp-out { to { opacity: 0; transform: translateY(-26px); } }
+
+@media (max-width: 1099px) { .in-store .dk { grid-template-columns: var(--gut) minmax(270px, 360px) minmax(16px, 1fr) minmax(0, 330px) var(--gut); } .in-store .dk-l :is(.dk-ask, .dk-ready) h2 { font-size: 34px; line-height: 39px; } }
+/* between a tablet and a laptop, beside the menu, there isn't room for both: the phone with the message on it ran off the window until
+   1010 (docs/LESSONS.md, 2027-01-01). The words keep their place, and the thing itself is one tap away, as on a phone */
+@media (min-width: 860px) and (max-width: 1009px) { .in-store .dk:has(.dk-ready) .dk-r { display: none; } }
+/* a phone: the store, with the words at its foot; the thing itself is one tap away. While a question is being answered the
+   form it lands on is what has to be seen, so there the page is the desk it was */
+@media (max-width: 859px) {
+  .page.home.desk-home.in-store { padding: 0 0 196px; } .phone .content.wash > .page.home.desk-home.in-store { padding-inline: 12px; }
+  .in-store.desk-home .dk { display: grid; grid-template-columns: 16px minmax(0, 1fr) 16px; gap: 14px 0; }
+  .in-store.desk-home .dk:has(.dk-ready) > .dk-top { display: contents; }
+  .in-store.desk-home .dk:has(.dk-ready) .dk-r { display: none; }
+  .in-store .dk-room { min-height: clamp(340px, calc(100svh - 360px), 620px); margin: 4px 0 0; }
+  .in-store .dk-room[data-soon] { min-height: clamp(468px, calc(100svh - 360px), 620px); } .in-store .dk-room:has(~ .dp-hang) { min-height: clamp(452px, calc(100svh - 360px), 620px); }
+  /* the store above, whole, and the floor in front of it for the words */
+  .in-store .dk-room, .in-store .dk-room[data-night] { background: #17120E; } .in-store .rm-host { bottom: 172px; }
+  .in-store .dk-room::before { background: linear-gradient(0deg, #17120E 0, #17120E 172px, rgba(23, 18, 14, .8) 204px, rgba(23, 18, 14, .36) 250px, transparent 320px); }
+  .in-store.desk-home .dk .dk-l { grid-column: 2; grid-row: 1; padding: 128px 4px 22px; }
+  .in-store .dk-l .dk-hi, .in-store .dk-l .dk-hi:has(.dk-news) { display: block; margin-bottom: 8px; font-size: 14px; line-height: 20px; }
+  .in-store.desk-home .dk .dk-l :is(.dk-ask, .dk-ready) h2 { font-size: 30px; line-height: 35px; } html[lang^="zh"] .in-store.desk-home .dk .dk-l :is(.dk-ask, .dk-ready) h2 { font-size: clamp(19px, 6.2vw, 26px); line-height: 1.36; }   /* a Chinese line breaks between words, so a word as long as the line has to fit on it: its last character stood alone */
+  .in-store.desk-home .dk .dk-l .dk-ready h2.long { font-size: 23px; line-height: 28px; } html[lang^="zh"] .in-store.desk-home .dk .dk-l .dk-ready h2.long { font-size: 21px; line-height: 29px; }
+  .in-store.desk-home .dk .dk-shelf { grid-column: 2; grid-row: 2; margin-top: 0; }
+  .in-store > :not(.dk) { margin-inline: 16px; }
+  .rm-from { bottom: auto; top: 56px; right: 16px; } .in-store .rm-top { grid-column: 2; margin: 12px 0 0 4px; gap: 6px; } .rm-soon { grid-column: 2; padding: 0 20px 24px; } .rm-soon h2, html[lang^="zh"] .rm-soon h2 { font-size: 32px; line-height: 38px; } .rm-soon p { margin: 4px 0 14px; }
+  .in-store.desk-home .dk:has(.dk-ask) :is(.rm-top, .rm-soon, .dp-hang) { display: none; }
+  .rm-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-self: stretch; } .rm-days button { align-items: center; text-align: center; padding: 7px 4px; } .rm-days b { font-size: 14.5px; white-space: nowrap; } .rm-days small { font-size: 12px; } .rm-days small span { display: none; } .rm-soon .rm-due { margin-bottom: 14px; }
+  .dp-hang { padding: 10px; } .dp-cal { width: 286px; } .dp-page { padding: 14px 18px 16px; } .dp-page .dp-no, .dp-next b { font-size: 96px; } .dp-page ul { margin-top: 14px; gap: 5px; } .dp-page li { font-size: 13.5px; line-height: 19px; } .dp-page li:nth-child(n + 3) { display: none; } .dp-page .sbtn { margin-top: 12px; }
+  /* a question and the form its answer lands on */
+  .in-store.desk-home .dk:has(.dk-ask) .dk-room { display: none; }
+  .in-store.desk-home .dk:has(.dk-ask) .dk-r { display: block; grid-column: 2; grid-row: 1; order: 0; margin: 0; padding: 12px 0 10px; } .in-store.desk-home .dk:has(.dk-ask) .dk-cap { align-self: auto; display: flex; justify-content: space-between; margin: 0 2px 8px; padding: 0; background: none; box-shadow: none; color: var(--ink2); } .in-store.desk-home .dk:has(.dk-ask) .dk-cap b { color: var(--ink); }
+  .in-store.desk-home .dk:has(.dk-ask) .dk-r .dk-sv { height: clamp(168px, 31svh, 280px); margin: 0; background: var(--stage); }
+  .in-store.desk-home .dk:has(.dk-ask) .dk-l { grid-row: 2; align-self: start; padding: 0; color: inherit; } .in-store.desk-home .dk:has(.dk-ask) .dk-shelf { grid-row: 3; }
+}
+@media (prefers-reduced-motion: reduce) { .rm-host, .in-store .dk-l, .in-store .dk-r { transition: none; } .rm-came, .rm-soon, .dp-cal, .dp-hang[data-off] .dp-cal { animation: none; } }

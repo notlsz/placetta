@@ -1,0 +1,2 @@
+.getting .ts-acts a.pill, .t-go a.pill.sm { text-decoration: none; }
+.t-go { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; } .t-go a.pill { padding: 0 18px; }

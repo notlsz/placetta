@@ -13,6 +13,7 @@ import { SAMPLE } from "../src/model";
 import type { Application, Workspace } from "../src/model";
 import { buildReport, reportCsv, reportLede, reportName, reportParts, say } from "../src/report";
 import { addDays, laneOf, runway } from "../src/runway";
+import { daysFromNow } from "../src/time";
 import { checkStores, requiredFor, toPlan } from "../src/plan/existing";
 import { runCompliance } from "./compliance-test";
 import { addBusinessDays, businessDaysBetween, designerPrompt, explainPrompt, newRound, notEnglish, parseComments, progress, responseLetter, sheetOf, waitingOn, whoFor } from "../src/corrections";
@@ -116,7 +117,8 @@ section("License report");
   ok(sj.rows.every(r => r.status === "held" || sjApps.has(r.id) || r.shared), "a store's report: its own applications and the company-wide ones");
   ok(!sj.rows.some(r => r.status === "held"), "another store's permits on file stay out");
   eq(sj.scope.en, "San Jose, North First St", "the scope is the store");
-  const fl = buildReport(ws, TODAY, { store: "flushing" });
+  // the sample's days move with the calendar, so its own renewals are asked about on the day this runs
+  const fl = buildReport(ws, daysFromNow(0), { store: "flushing" });
   ok(fl.renewals.some(x => x.store === "flushing"), "Flushing's renewals are in Flushing's report");
   // the founder's workspace, 2026-12-09: two stores, a business named by its first sign-up line, and applications no
   // store lists. Each store showed 18 and all locations 19; the title was the sign-up line, not the location

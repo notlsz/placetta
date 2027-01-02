@@ -726,7 +726,8 @@ async function stepInside(browser, viewport) {
   page.on("pageerror", e => problems.push(`uncaught: ${e.message}`)); page.on("console", m => { if (m.type() === "error" && /\[placetta\]/.test(m.text())) problems.push(m.text().slice(0, 200)); });
   await page.addInitScript(() => { window.__seen = []; window.__gl = 0; const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { if (/webgl/.test(k) && this.closest?.(".rd")) window.__gl++; return get.call(this, k, ...a); }; new MutationObserver(l => { for (const m of l) for (const e of m.addedNodes) if (e.classList?.contains("rd-cam")) window.__seen.push(`${e.dataset.view}${e.dataset.day ? `, ${e.dataset.day}` : ""}`); }).observe(document, { childList: true, subtree: true }); });
   await page.goto(BASE); await page.waitForSelector("#root > *", { timeout: 15000 });
-  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "stores"); dispatchEvent(new PopStateEvent("popstate")); });
+  // Home has a photograph of the store too, so what the store's own view shows is counted from the moment it is asked for
+  await page.evaluate(() => { window.__seen = []; history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "stores"); dispatchEvent(new PopStateEvent("popstate")); });
   try {
     await page.locator(".rd-stage").scrollIntoViewIfNeeded({ timeout: 15000 }); await page.waitForFunction(() => window.__seen.at(-1) === "whole, today", null, { timeout: 30000 });
     const seen = (await page.evaluate(() => window.__seen)).join(" > "); // its street in one picture or two (one that comes after the store is left out), then opening day, then today, each once
@@ -765,6 +766,26 @@ async function mapPress(browser, viewport) {
     await page.locator(".wm-card .wm-x").click(); await page.waitForTimeout(2200); if (await card()) problems.push(`closed while it was looking, and it opened by itself: "${await card()}"`);
     await press("New Mexico"); await page.waitForTimeout(400); const city = await card(); if (!/Albuquerque|Santa Fe|Las Cruces|Rio Rancho|Roswell/.test(city) || !/New Mexico/.test(city)) problems.push(`once the cities are here, New Mexico is: "${city.slice(0, 160)}"`);
     if (asked < 2) problems.push(`the list was asked for ${asked} time`);
+  } catch (e) { problems.push(e.message.split("\n")[0]); }
+  await ctx.close(); return problems;
+}
+
+/** Home's store on a sharp screen: the shade under the words is drawn to both edges of the picture, and nothing that stands in the
+ *  room, its shadow either, hangs out under it (docs/LESSONS.md, 2027-01-01). The picture is made white first, so that what is
+ *  read is the shade alone, whatever the hour. */
+async function sharp(browser, viewport) {
+  const problems = [], ctx = await browser.newContext({ viewport, locale: "en-US", deviceScaleFactor: 2, reducedMotion: "reduce" }), page = await ctx.newPage();
+  try {
+    await page.goto(BASE); await page.waitForSelector(".dk-room[data-ready]", { timeout: 20000 });
+    await page.addStyleTag({ content: ".dk-room{background:#fff!important}.rm-host,.rm-from,.rm-tip{visibility:hidden!important}.dk-shelf{visibility:hidden!important}" }); await page.waitForTimeout(700);
+    const shot = (await page.screenshot({ type: "png" })).toString("base64"), r = await page.evaluate(async d => {
+      const i = new Image(); i.src = "data:image/png;base64," + d; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0);
+      const k = i.width / innerWidth, q = document.querySelector(".dk-room").getBoundingClientRect(), row = y => { const a = x.getImageData(Math.round(q.left * k), Math.round(y * k), Math.round(q.width * k), 1).data; return Array.from({ length: a.length / 4 }, (_, j) => a[j * 4]); };
+      const low = Math.min(q.bottom, innerHeight) - 30, a = row(low), step = (from, to) => { let m = 0, at = 0; for (let j = from + 1; j < to; j++) if (Math.abs(a[j] - a[j - 1]) > m) { m = Math.abs(a[j] - a[j - 1]); at = j; } return [m, Math.round((a.length - at) / k)]; };
+      const under = q.bottom + 6 < innerHeight ? row(q.bottom + 6) : []; return { right: step(a.length - Math.round(34 * k), a.length - 2), left: step(2, Math.round(20 * k)), under: under.length ? Math.max(...under) - Math.min(...under) : 0, low: Math.min(...a) };
+    }, shot);
+    if (r.right[0] > 8) problems.push(`the shade ends ${r.right[1]}px before the picture does, at its right`); if (r.left[0] > 8) problems.push("the shade doesn't begin where the picture does, at its left");
+    if (r.low > 200) problems.push("no shade was found under the words at all"); if (r.under > 6) problems.push(`something in the room shows under it (${r.under} levels on the page's own ground)`);
   } catch (e) { problems.push(e.message.split("\n")[0]); }
   await ctx.close(); return problems;
 }
@@ -828,6 +849,11 @@ for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 900 }], 
   const problems = await stepInside(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Into the store from its street, through every license, and still when it stands still, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["laptop 1280", { width: 1280, height: 760 }], ["desktop 1512", { width: 1512, height: 982 }]]) {
+  const problems = await sharp(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Home's store is whole to its edges on a sharp screen, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 900 }], ["mobile 375", { width: 375, height: 812 }]]) {
   const problems = await mapPress(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);

@@ -1,0 +1,47 @@
+/* Made by node scripts/trip-words.mjs from words-zh.js. Never edited by hand. */
+export const HANT = {
+  title: '出行，都從這裡開始',
+  back: '返回快哉', trips: '我的預訂',
+  way: '從落地到開業', steps: [['簽證', '看看需要辦哪一種，直接申請', '/visas'], ['機票', '選好日期', '#/flights'], ['住宿', '住在門店或驗收地點附近', '#/hotels'], ['證照', '開店需要的每一張許可', '/plan']],
+  stays: (p) => `${p}的飯店`, homes: (p) => `${p}的民宿`, things: (p) => `${p}的當地玩樂`, cars: (p) => `${p}租車`,
+  flights: (a, b) => `${a}飛往${b}`, trains: (a, b) => `${a}到${b}的火車`, transfers: (a, b) => `從${a}到${b}的接送`, cruises: '郵輪', packages: (a, b) => `${a}到${b}，機票加飯店`,
+  nights: (k) => `${k} 晚`, travelers: (k) => `${k} 位旅客`, rooms: (k) => `${k} 間房`, oneway: '單程',
+  on: '去這裡預訂', also: '也可以去這裡預訂', flightOn: '機票', stayOn: '飯店',
+  filled: { all: '地點、日期、人數都已填好。', dates: '地點和日期已填好。', place: '地點已填好，日期在那邊選。', none: '打開對方的搜索頁。' },
+  open: (s) => `打開 ${s}`, outside: '預訂和付款都在對方網站完成。',
+  finding: '正在向飯店詢價', found: (k) => `${k} 家飯店`, none: '這幾晚這裡沒有空房。', noneHint: '換個日期，或看看附近的城市。',
+  sort: '排序', byPrice: '價格最低', byRating: '評分最高', freeOnly: '可免費取消',
+  free: (d) => `${d} 前可免費取消`, norefund: '不可退款', total: (k) => `${k} 晚總價`, nightly: (p) => `每晚 ${p}`, taxes: '已含稅費', desk: (p) => `另需到店支付 ${p}`,
+  rating: (r) => `${r} 分（滿分 10 分）`, stars: (k) => `${k} 星`, see: '查看房型', photo: '飯店沒有提供照片',
+  rooms_: '房型', about: '飯店介紹', has: '設施', checkin: '入住', checkout: '退房', choose: '預訂', gone: '這家飯店這幾晚沒有空房了。', sleeps: (k) => `最多住 ${k} 人`,
+  who: '入住人', whoHint: '請與辦理入住時出示的護照或證件一致（用拼音）。', first: '名', last: '姓', email: '郵箱', emailHint: '確認信會發到這裡。', room: (k) => `第 ${k} 間的入住人`, same: '與第一間相同',
+  pay: '去付款', holding: '正在為您留房', payTitle: '付款', merchant: '由飯店供應商 Nuitee 扣款，我們看不到您的卡號。', changed: (a, b) => `價格變為 ${a}，剛才是 ${b}。`, accept: (a) => `接受 ${a}`,
+  confirming: '正在預訂', confirmingHint: '可能需要一分鐘，請不要關閉頁面。', booked: '預訂成功', bookedHint: (e) => `請保存預訂碼。查看或取消預訂時需要它和 ${e}。`, code: '預訂碼', hotelCode: '飯店確認號', paid: '已付', print: '打印', copy: '複製預訂碼', copied: '已複製',
+  unpaid: '付款沒有成功', unpaidHint: '沒有預訂，也沒有扣款。', failed: '沒有訂到房', failedHint: '如果卡上顯示了扣款，會在 1 到 2 個工作日內退回。', again: '再試一次', another: '換一間房',
+  find: '查找預訂', findHint: '輸入預訂碼和預訂時用的郵箱。', findGo: '查找', noTrips: '這個瀏覽器裡還沒有預訂。', state: { held: '未付款', booking: '預訂中', booked: '已預訂', failed: '未訂到', cancelled: '已取消' },
+  cancel: '取消預訂', cancelFree: (d) => `${d} 前免費。之後飯店會按規定扣費。`, cancelNo: '此價格不可退款，取消後不退錢。', cancelSure: '確認取消', cancelKeep: '保留預訂', cancelled: '已取消', back_: (m) => `${m} 將退回到您的卡上。`,
+  test: '測試模式：價格來自供應商的測試系統，這裡的預訂都不是真的。',
+  err: { offline: '網絡似乎斷開了，請稍後再試。', busy: '搜索太頻繁，請過幾分鐘再試。', silent: '飯店系統沒有回應，請再試一次。', gone: '這個價格已經沒有了，請重新搜索。', none: '沒有找到對應的預訂，請核對預訂碼和郵箱。', off: '這裡暫時還不能預訂飯店。', bad: '請檢查日期和姓名後再試。', down: '我們這邊出了點問題，請再試一次。', supplier: '飯店系統拒絕了這次預訂，請換一間房。', state: '沒有可以取消的預訂。', script: '付款頁面沒有加載出來，請檢查網絡後再試。' },
+  desk_: '請我們來訂', deskHint: '我們去找，回信告訴您價格，您同意後才預訂。在那之前不收任何費用。', deskSay: '您需要什麼', deskGo: '發送', deskDone: '收到了', deskDoneHint: (e) => `我們會寫信到 ${e}，告訴您價格。`,
+  fly: {
+    finding: '正在向航空公司詢價', found: (k) => `${k} 個航班`, none: '這幾天沒有航空公司賣這段行程。', noneHint: '換個日期，或換附近的機場。', quick: '時間最短', nonstop: '直飛', stops: (k) => `中轉 ${k} 次`, wait: (at, t) => (t ? `${at} 停 ${t}` : at), time: (m) => (m < 60 ? `${m} 分鐘` : m % 60 ? `${Math.floor(m / 60)} 小時 ${m % 60} 分` : `${m / 60} 小時`), later: (k) => `+${k} 天`,
+    bags: (c, b) => (b ? `${c ? '手提行李，' : ''}託運 ${b} 件${c ? '' : '，無手提行李'}` : c ? '手提行李，無託運' : '不含行李'), unsaid: '', change: { no: '不可改簽', fee: (p) => `改簽費 ${p}`, free: '免費改簽' }, refund: { no: '不可退票', fee: (p) => `退票扣 ${p}`, free: '可全額退票' },
+    whole: '總價', all: (k) => `${k} 人總價`, choose: '選擇', feeNote: (p) => `價格已含我們的服務費，每位旅客 ${p}。`, fare: (k) => (k > 1 ? `${k} 人票價（含稅）` : '票價（含稅）'), fee: '服務費', total: '合計',
+    who: '乘機人', whoHint: '請與出行用的護照或證件一致（用拼音）。', adult: (k) => `第 ${k} 位旅客`, child: (k) => `第 ${k} 位旅客（兒童）`, born: '出生日期', sex: '護照或證件上的性別', f: '女', m: '男', reach: '航空公司怎麼聯繫您', phone: '電話（帶國家區號）', kept: '這些是航空公司要的。出票後，我們立刻刪除出生日期和電話。',
+    need: { first: '請填寫名。', last: '請填寫姓。', born: '請選擇出生日期。', sex: '請選擇證件上的性別。', email: '請填寫接收機票的郵箱。', phone: '請填寫帶國家區號的電話，例如 +86 138 0013 8000。' }, latin: '請用護照上的拼音填寫姓名，例如 Mei Lin。', check: '請檢查姓名、出生日期和電話。', sold: '這個價格已經沒有了，請返回重新選擇。', holding: '正在為您留座', another: '換一個航班',
+    confirming: '正在出票', booked: '出票成功', failed: '航空公司沒有確認這些座位', failedHint: '您的卡沒有扣款。如果銀行顯示了一筆預授權，它會自己消失。', ref: '航空公司預訂號',
+    give: '退票', giveCash: (p) => `航空公司退回 ${p}，退到您付款的卡上。我們的服務費不退。`, giveNone: '這個票價退票後不退錢。', giveCredit: (p) => `航空公司給 ${p} 的代金額度，用於以後的航班，不是現金。`, giveSure: '確認退票', less: (p) => `航空公司現在只退 ${p}，請看清後再決定。`, credit: (p) => `航空公司為您保留了 ${p} 的額度。`,
+  },
+  retry: '再試一次', footer: (hotels, flights) => [hotels && '這裡預訂的飯店由 Nuitee 銷售。', flights && '這裡預訂的機票由快哉銷售，由票面上的航空公司承運。'].filter(Boolean).join(''), seller: (s) => `加州旅行銷售商註冊號 ${s}`, terms: '條款', privacy: '隱私', type: (q) => `搜索“${q}”`, typeSub: '按您輸入的內容', popular: '熱門目的地', airports: '機場',
+};
+
+/* The search bar's own words (ui/searchWidget.js asks core/i18n.js for each by its English). */
+export const BAR = {
+  ', ': '，', '{n} traveler': '{n} 位旅客', '{n} travelers': '{n} 位旅客', '{n} room': '{n} 間房', '{n} rooms': '{n} 間房', '{n} night': '{n} 晚', '{n} nights': '{n} 晚', '{n} passenger': '{n} 位乘客', '{n} passengers': '{n} 位乘客',
+  'Add another room': '再加一間房', Adults: '成人', Children: '兒童', 'Ages 0 to 17': '0 到 17 歲', 'Child {n} age': '第 {n} 位兒童的年齡', 'Room {n}': '第 {n} 間', Remove: '刪除', Done: '完成',
+  Calendar: '日曆', 'Flexible dates': '日期不定', 'Clear dates': '清除日期', Clear: '清除', 'Select a date': '選擇日期', 'Select your dates': '選擇日期', 'How long do you want to stay?': '想住幾晚？', 'When do you want to travel?': '想什麼時候出發？', 'You can select more than one month.': '可以選擇多個月份。', 'Must include weekend': '必須包含週末', '1 night': '1 晚', '2-3 nights': '2 到 3 晚', '4-5 nights': '4 到 5 晚', '6-7 nights': '6 到 7 晚',
+  'Choose a date first': '請先選擇日期', 'Pick at least one month': '請至少選擇一個月份', 'Choose a destination': '請選擇目的地', 'Choose two different stations': '請選擇兩個不同的車站', 'Origin and destination must differ': '出發地和目的地不能相同', 'No matches. Try another search.': '沒有找到，換個詞試試。',
+  Class: '艙位', 'Class of travel': '艙位', Economy: '經濟艙', 'Premium economy': '超級經濟艙', Business: '商務艙', First: '頭等艙', 'First class': '一等座', Standard: '二等座', 'Standard Premier': '一等座', 'Business Premier': '商務座', 'Pick a time': '選擇時間', 'Any port': '任意港口', 'Departure port': '出發港口', 'Drop-off city': '目的地', 'Where do you want to sail?': '想去哪片海？', 'Return to same location': '在取車地點還車', 'Same as pick-up': '與取車地點相同',
+  Date: '日期', 'Departing from': '出發港口', 'Departure month': '出發月份', Destination: '目的地', 'Drop-off': '還車地點', 'Drop-off date': '還車日期', 'Pick-up': '取車地點', 'Pick-up date': '取車日期', 'Pick-up airport': '接機機場', 'Flying from': '出發地', 'Leaving from': '出發地', 'Going to': '目的地', Roundtrip: '往返', 'One-way': '單程', 'One way': '單程', Return: '往返',
+  'Airport or city': '機場或城市', Airport: '機場', 'City or airport': '城市或機場', 'City or station': '城市或車站', Caribbean: '加勒比海', Bahamas: '巴哈馬', Alaska: '阿拉斯加', Mediterranean: '地中海', 'Mexican Riviera': '墨西哥西海岸', 'Northern Europe': '北歐', Hawaii: '夏威夷', 'Panama Canal': '巴拿馬運河', Transatlantic: '跨大西洋',
+};

@@ -18,6 +18,8 @@ import "./sheet.css";        // an agency's own page, written on (src/SheetView.
 import "./desk.css";         // the desk: the work itself as the screen (src/Desk.tsx), over the passes above
 import "./ob.css";           // our 3D objects: the licenses' and the menu's (src/Ob.tsx)
 import "./brief.css";        // what Odelia's page opens on (src/OdeliaBrief.tsx)
+import "./road/room.css";    // Home, in the store itself (src/road/HomeRoom.tsx)
+import "./line/line.css";    // the line outside a store, as its owner sees it (src/line/OwnerLine.tsx)
 import { Guard } from "./SafeBoundary";
 import { cloudConfigured, preparePreview } from "./cloud/api";
 import { CloudRoot } from "./cloud/Root";

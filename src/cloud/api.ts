@@ -1095,6 +1095,23 @@ export const retentionGet = (ws: string) => rpcData<{ run_days: number | null; s
 export const retentionSet = (ws: string, days: number | null) => rpcData<{ run_days: number | null; set_at: string | null }>("retention_set", { ws, p_days: days });
 export const mcpTokenList = (ws: string) => rpcData<McpToken[]>("mcp_token_list", { ws });
 export const mcpTokenRevoke = (id: string) => rpcVoid("mcp_token_revoke", { p_id: id });
+/* ---- the line outside a store before it opens (src/line, 20261231233000_door_lines.sql) ---- */
+export async function linesMine(ws: string, since: string): Promise<import("../line/owner").OwnerLine[]> { const { data, error } = await supabase().rpc("door_lines_mine", { p_ws: ws, p_since: since }); if (error) throw fromPg(error); return Array.isArray(data) ? data as import("../line/owner").OwnerLine[] : []; }
+/** Starts one (open: true), or changes what it says; null where there is none to change. */
+export async function lineKeep(ws: string, store: string, p: Record<string, unknown>): Promise<import("../line/owner").OwnerLine | null> { const { data, error } = await supabase().rpc("door_line_keep", { p_ws: ws, p_store: store, p }); if (error) throw fromPg(error); return (data ?? null) as import("../line/owner").OwnerLine | null; }
+
+/* ---- the cards a store's guests have (src/card, 20270101120000_guest_cards.sql): counts, never a guest ---- */
+export async function cardsMine(ws: string): Promise<import("../card/owner").Cards | null> { const { data, error } = await supabase().rpc("card_mine", { p_ws: ws }); if (error) throw fromPg(error); return (data ?? null) as import("../card/owner").Cards | null; }
+/** Hands them out at a store (open: true), or changes what they are; null where there are none to change. */
+export async function cardsKeep(ws: string, store: string, p: Record<string, unknown>): Promise<import("../card/owner").Cards | null> { const { data, error } = await supabase().rpc("card_keep", { p_ws: ws, p_store: store, p }); if (error) throw fromPg(error); return (data ?? null) as import("../card/owner").Cards | null; }
+
+/* ---- a store's days, for its forecast (src/run, 20270101090000_run_days.sql) ---- */
+export async function runDays(ws: string): Promise<import("../run/own").Kept[]> { const out: import("../run/own").Kept[] = []; for (let from = 0; from < 12000; from += 1000) { const { data, error } = await supabase().from("run_days").select("store_id, day, kind, n, unit, hours, items, source, cur").eq("workspace_id", ws).order("day", { ascending: false }).order("store_id").order("kind").range(from, from + 999); if (error) throw fromPg(error); out.push(...(data ?? []).map(r => ({ ...r, n: Number(r.n) })) as import("../run/own").Kept[]); if ((data ?? []).length < 1000) break; } return out; }
+export async function runKeep(ws: string, store: string, kind: "sales" | "door", source: string, rows: { day: string; n: number; unit?: string; hours?: number[] | null; items?: Record<string, number>; cur?: string }[]): Promise<number> { let kept = 0; for (let i = 0; i < rows.length; i += 400) { const { data, error } = await supabase().rpc("run_days_keep", { p_ws: ws, p_store: store, p_kind: kind, p_source: source, p_rows: rows.slice(i, i + 400) }); if (error) throw fromPg(error); kept += Number(data) || 0; } return kept; }
+export const runForget = (ws: string, store: string) => rpcData<number>("run_days_forget", { p_ws: ws, p_store: store });
+export const tillDays = (ws: string, from: string, to: string) => integration<{ source: "square" | "toast"; rows: { location_id: string; location: string; address?: string; day: string; n: number; unit: "orders" | "guests"; hours: number[]; items: Record<string, number> }[]; complete: boolean }>(ws, "pos_days", { from, to });
+export const skyOf = (address: string) => fn<{ sky: import("../run/own").Skies | null }>("street", { address, want: "sky" }).then(x => x.sky);
+
 /** The MCP server's address. */
 /** An address a person sees or pastes somewhere (an assistant's connector, a calendar, an identity provider, a shared
  *  proof): Placetta's own on placetta.com, where vercel.json sends each path to its server function; the function's

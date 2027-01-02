@@ -39,6 +39,7 @@ import { ontoBody, ONTO_CSS, ONTO_META, ONTO_PATHS } from "./ontology.mjs";
 import { GOV_META, govBody, govFaq, OK as GOV_OK } from "./government.mjs";
 import { OFF as UNI_OFF, UNI_META, uniBody, uniFaq } from "./universities.mjs";
 import { NP_META, npBody, npFaq } from "./nonprofits.mjs";
+import { RUN_META, runBody, runFaq } from "./run.mjs";
 import { doorBody, DOOR_CSS, doorFaq, DOOR_META, DOOR_PATHS, DOOR_PIC } from "./door-page.mjs";
 import { inspectBody, INSPECT_META, INSPECT_PATHS, KITCHEN } from "./inspect-page.mjs";
 import { READERS, readerBody } from "./reader-pages.mjs";
@@ -91,8 +92,8 @@ const NEXT = {};
 // hashed with every address as the page answers at it (prettyUrls), so writing a page's .html links without the .html
 // doesn't move its day; `was` is the hash before that rule (2026-12-18), accepted once so no page is re-dated by it
 const dated = (path, html) => {
-  // the analytics tag (GA4, below) is no change to what a page says, so it never moves the day
-  const body = hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, "").replace('\n<script defer src="/ga.js"></script>', ""));
+  // the analytics tag (GA4, below) is no change to what a page says, so it never moves the day; nor is a new year in the footer (2027-01-01)
+  const body = hantUnswitch(html.replace(/© 2016–20\d\d/g, "© 2016–2026").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, "").replace('\n<script defer src="/ga.js"></script>', ""));
   const h = createHash("sha256").update(prettyUrls(body)).digest("hex").slice(0, 16), was = createHash("sha256").update(body).digest("hex").slice(0, 16);
   const prev = DATES[path], d = prev && (prev.h === h || prev.h === was) ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
 };
@@ -888,6 +889,12 @@ const faqLd = (path, qs) => ({ "@context": "https://schema.org", "@type": "FAQPa
 infoPage({
   file: "site/universities.html", path: "/universities.html", title: UNI_META.title, titleZh: UNI_META.titleZh, type: "WebPage", desc: UNI_META.desc,
   en: uniBody("en", cov), zh: uniBody("zh", cov), wide: true, image: ORIGIN + "/media/og-universities.jpg", headExtra: placeHead("campus-coffee") + `<link rel="stylesheet" href="/price.css">\n<script src="/city.js" defer></script>\n<script src="/universities.js" defer></script>\n`, extraLd: [faqLd("/universities.html", uniFaq("en", cov))],
+});
+/* Running every store, for a chain (scripts/seo/run.mjs; what moves is src/site/run.tsx) */
+infoPage({
+  file: "site/run.html", path: "/run.html", title: RUN_META.title, titleZh: RUN_META.titleZh, type: "WebPage", desc: RUN_META.desc,
+  en: runBody("en"), zh: runBody("zh"), wide: true, image: ORIGIN + "/media/og-run.jpg",
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/run.css">\n<link rel="preload" as="image" href="/img/run/front.webp" imagesrcset="/img/run/front-m.webp 880w, /img/run/front.webp 1760w" imagesizes="(max-width:719px) 117vw, 64vw" type="image/webp" fetchpriority="high">\n<script src="/run.js" defer></script>\n`, extraLd: [faqLd("/run.html", runFaq("en"))],
 });
 /* Nonprofits (scripts/seo/nonprofits.mjs); the states' filings are npm run site:nonprofits */
 const NP_CA = JSON.parse(readFileSync("site/data/nonprofits.json", "utf8")).states.CA;
@@ -1895,7 +1902,7 @@ for (const [id, P] of Object.entries(READERS)) for (const lang of ["en", "zh", "
 }
 const MONEY_PATHS = [...Object.values(PRICE_PATHS), ...MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant])];
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...Object.values(ASK_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), ...Object.values(READERS).flatMap(P => Object.values(P.paths)), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, ...Object.values(PLAN_PATHS), ...Object.values(ASK_PATHS), ...SELL.flatMap(x => Object.values(x.paths)), ...Object.values(WHY_PATHS), ...Object.values(ONTO_PATHS), ...Object.values(DOOR_PATHS), ...Object.values(INSPECT_PATHS), ...Object.values(SOMEDAY_PATHS), ...Object.values(READERS).flatMap(P => Object.values(P.paths)), "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/universities.html", "/nonprofits.html", "/run.html", "/sponsor.html", "/visas.html", "/together.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), ...HELD_PAGES.map(heldPath), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1995,6 +2002,7 @@ ${helpLinks.join("\n")}
 ## For government, universities and nonprofits
 - [Placetta for government](${ORIGIN}/government.html): AI services for permit offices. Find a US city, county or state and see which of its own permit pages Placetta has read, with the sentence taken from each; applications checked against the office's own checklists before they're filed; answers for applicants in English or Chinese; a Monday report; a two-week page review at $2,500, or a 90-day pilot for one permit type at $9,500, half of it due only if returns fall. The page writes a quote as a PDF at once.
 - [Placetta for universities](${ORIGIN}/universities.html): every filing a student team needs to open, by idea and city or campus, free; ${UNI_OFF.uni}% off Placetta's published prices for universities, and ${UNI_OFF.center}% off, with a session each term, for entrepreneurship centers and the teams they send (in writing, before anything is filed); an assignment any class can copy.
+- [Run every store](${ORIGIN}/run.html): for a chain of bakeries, tea shops or restaurants. How many people walk into each store tomorrow and why, what to bake and when, who stands where, training done in half a minute at a time, one thing worth doing in each store, a branch copied to another city with the licenses it asks for, a counter that runs on an old phone, and a loyalty card that works the way each country already likes. Everything about a shop on the page is made up; the accuracy figures were measured on two real bakeries.
 - [Placetta for nonprofits](${ORIGIN}/nonprofits.html): what it takes to start a nonprofit in each US state, with the fee and the official page; 25% off Placetta's fee on visas for staff of nonprofits, NGOs and humanitarian organizations.
 - [Sponsor the guides](${ORIGIN}/sponsor.html): for companies whose products owners use to open and run a business. A logo and link in the "Sponsored by" strip on every guide, in every language, marked rel="sponsored"; sponsors never change what a guide says; priced by written quote.
 
@@ -2054,7 +2062,8 @@ const TRACK_TAG = '<script defer src="/track.js"></script>';
 const SPECULATION_TAG = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[download],[target=_blank]"}}]},"eagerness":"moderate"}]}</script>';
 // site/d.html, where the sign by the register leads, is never counted by anyone, us included: its buttons hold a manager's
 // name and number, and its address holds the shop (npm run test:sign)
-const GA_SKIP = f => f === "site/d.html" || /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
+// site/card.html is opened by the guests of our customers and site/shift.html by their crews, who are not our visitors: their words say what is kept, and that is all.
+const GA_SKIP = f => f === "site/d.html" || f === "site/card.html" || f === "site/shift.html" || /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
 if (CLARITY_ID && !/^[a-z0-9]{8,12}$/.test(CLARITY_ID)) { console.error(`seo: CLARITY_ID "${CLARITY_ID}" isn't a Clarity project ID (lowercase letters and digits)`); process.exit(1); }
 if (BAIDU_TONGJI_ID && !/^[0-9a-f]{32}$/.test(BAIDU_TONGJI_ID)) { console.error(`seo: BAIDU_TONGJI_ID "${BAIDU_TONGJI_ID}" isn't a Baidu Tongji code (32 hex characters)`); process.exit(1); }
 if (YANDEX_METRICA_ID && !/^[0-9]{5,12}$/.test(YANDEX_METRICA_ID)) { console.error(`seo: YANDEX_METRICA_ID "${YANDEX_METRICA_ID}" isn't a Yandex Metrica counter number`); process.exit(1); }

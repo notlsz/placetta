@@ -33,7 +33,7 @@ export const KINDS: Record<string, string[]> = {
   "toy-store": w("toy store,toy shop,toys*,toy*,designer toys*,designer toy store,blind box*,blind boxes*,玩具,玩具店,潮玩,潮玩店,盲盒,手办店,おもちゃ屋,장난감"),
   "importer-ecommerce": w("importer,importers,import company,import business,import export,import and export,import,importing,进口商,进口公司,进口贸易,进口,进出口公司,进出口,跨境电商,跨境"),
   "warehouse-3pl": w("importing warehouse,import warehouse,进口仓库"),
-  "tech-office": w("tech office,tech company,tech startup,software*,software company,startup*,start up*,saas*,office,it company,ai company,ai startup,app company,headquarters*,hq*,us office,sales office,representative office,科技公司,科技,软件公司,软件,办公室,初创公司,创业公司,总部,オフィス,사무실"),
+  "tech-office": w("tech office,tech company,tech startup,software*,software company,startup*,start up*,saas*,office,it company,ai company,ai startup,ai lab,ai labs,ai research lab,app company,headquarters*,hq*,us office,sales office,representative office,科技公司,科技,软件公司,软件,办公室,初创公司,创业公司,总部,オフィス,사무실"),
   "game-studio": w("game studio,game company,video game*,video game studio,gaming studio,gaming company,game developer*,游戏公司,游戏工作室,游戏,ゲーム会社,게임"),
   "consumer-products-brand": w("consumer products importer,consumer goods importer,消费品进口商,消费品进口"),
   "cosmetics-brand": w("cosmetics importer,cosmetic importer,skincare importer,skin care importer,beauty importer,化妆品进口商,化妆品进口,护肤品进口"),

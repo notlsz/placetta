@@ -89,3 +89,5 @@
 .dockbar:has(> .here) .dock-live { display: none; }
 /* a phone keeps the verb and the timer-free line short; the step names are one tap away */
 @media (max-width: 640px) { .here-now small { display: none; } }
+/* and on the narrowest, without the seconds: "Searching…" was cut to make room for them */
+@media (max-width: 345px) { .here-time { display: none; } }

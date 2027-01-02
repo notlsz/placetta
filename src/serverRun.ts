@@ -207,7 +207,7 @@ export function familyReport(w: Workspace, parents: string[], res: ChildResult[]
 }
 /** Plain SMS only reads and drafts: these tools, and no other. */
 const PLAIN_SMS_MAY = new Set([
-  "find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "show_in_app", "city_records", "check_progress",
+  "find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "show_in_app", "city_records", "tomorrow_at_store", "check_progress",
   "address_rules", "inspection_guide", "appeal_options", "visa_options", "seller_template", "license_rules", "search_email", "read_email", "find_files", "get_income", "review_documents", "read_calendar",
   "draft_message", "send_email", "draft_document",
   // pulls up a document, and fills the owner's own form as a new copy in Documents; nothing is sent (src/docFill.ts)
@@ -612,7 +612,9 @@ async function roundsLoop(o: {
       addSpan(st.trace ??= [], { k: "tool", n: "instant_answer", at, ms: Date.now() - t0, r: 0 });
       o.draft?.(st.text);
       link();
-      return { reply: { text: hit.texts ?? [hit.text], approvals: [], ...(hit.sources.length ? { sources: hit.sources } : {}) } };
+      // on a channel with no buttons the addresses are written out
+      if (hit.go?.length && from.channel && from.channel !== "app") { const links = (l: "en" | "zh") => hit!.go!.map(g => `${g.label[l]}: ${g.url}`).join("\n"); hit = { ...hit, texts: [{ en: `${hit.text.en}\n\n${links("en")}`, zh: `${hit.text.zh}\n\n${links("zh")}` }] }; }
+      return { reply: { text: hit.texts ?? [hit.text], approvals: hit.approvals ?? [], ...(hit.apps?.length ? { apps: hit.apps } : {}), ...(hit.sources.length ? { sources: hit.sources } : {}), ...(hit.go?.length ? { go: hit.go } : {}) } };
     }
   }
   /* The start lane (src/start.ts, typedStart; 2026-12-04): a line that says what a pick on Home says ("I want an H-1B",

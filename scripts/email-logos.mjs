@@ -14,8 +14,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
   .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
   .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
 
-const src = readFileSync(new URL("../src/Logo.tsx", import.meta.url), "utf8");
-const lit = name => { const m = new RegExp(`const ${name} = "([^"]+)"`).exec(src); if (!m) throw new Error(`${name} not found in src/Logo.tsx`); return m[1]; };
+const src = readFileSync(new URL("../src/lockup.ts", import.meta.url), "utf8");
+const lit = name => { const m = new RegExp(`const ${name} = "([^"]+)"`).exec(src); if (!m) throw new Error(`${name} not found in src/lockup.ts`); return m[1]; };
 const MARK = lit("MARK_EN"), WORD_EN = lit("WORD_EN"), WORD_ZH = lit("WORD_ZH");
 export const INK = "#192F47";
 /** The lockups' boxes as src/Logo.tsx draws them; its "p" (and 快哉's brush strokes) hang below the box there, where the

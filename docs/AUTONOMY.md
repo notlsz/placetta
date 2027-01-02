@@ -462,33 +462,35 @@ item in a row on one axis, one focus per screen).
     item 160, the hand sinks; item 161, a plan in square meters.)
 122. (Done 2027-01-01 09:00 UTC: a plan's count or size that differs from the store's is put to the person once, and
     the same plan read again with the same count on file asks nothing, src/plan/seatsDoc.ts markAsked; log.)
-123. The first store's words the same way: "120-seat restaurant" puts the permit in the first plan too, and a Seats
-    fact or the store's own count under the city's leaves it there. The first plan's step has no seatsWords mark (the
-    plan predates it); mark it where src/plan/preview.ts adds it from seatsSaid, and let wordsUndone read the one-store
-    Seats fact as it reads a store's count, so the original is held to its own room as its copies are.
-124. Tell the owner on the Updates list, not only in the chat: a step taken back by a count typed on the store's page
-    is said in the chat and kept in the audit trail, but an owner who typed it and left sees nothing on Home. Add it to
-    the run's summary lines (serverRun.ts selfAdded is the pattern) so it reaches the next Update.
-125. Phone and hours in the copy sheet itself: "Open a new location" (ReplicateSheet) takes each place's address, size
-    and seats before the approval, but its phone and hours wait for the one form after. Ask them there too, beside the
-    seats, only where that place's plan has a form that asks (contactAsked on the target's apps), so a copy opened with
-    everything typed has no form left at all.
-126. Hours in the shape the line asks: "Hours of operation, Sunday to Saturday, one day per line" (Denver),
-    "Mon-Thurs; Fri-Sat; Sun; days closed" (Philadelphia) and the seven "Monday operating hours: opens; closes" lines
-    (now never filled, item 102) take the store's one line of hours as written, or nothing. Read the store's hours into
-    days and times once (Square, Google and Clover keep them by day) and write each line in its own shape, holding any
-    line the hours can't be read into.
-127. A Never by place on a call that names no store yet: prepare_application with an official_form_id and a city or
-    address ("prepare the Flushing health permit") is for no store until the application is added to one, so "Never
-    prepare anything for the Queens store" reads only the words. Read the call's address or city through addressFact's
-    same-place rule, so the application the call would add to a store is held as that store's own are.
+123. (Done 2027-01-01 13:00 UTC: the first plan's place of assembly permit that only the business's words put there is
+    marked seatsWords (src/plan/preview.ts), and wordsUndone holds it to the store's own count or, with one store, the
+    Seats fact, as a copy's is; log. Remainder: item 164, the step saying so on its face.)
+124. (Settled 2027-01-01 17:00 UTC, not built: a count typed on the store's page is the owner's own act, and what it took
+    out is said to them on that screen the same moment and kept in the audit trail, with nothing left for them to do;
+    a step a run takes out by a count (live.ts seatsNow) is already in that run's words, which become its Update
+    (agent-run, `run:` dedupe). An Update would only repeat what the owner did, and serverRun.ts has no selfAdded.)
+125. (Done 2027-01-01 17:00 UTC: the copy sheet asks each place's phone and hours beside its seats where that place's
+    own forms ask (TargetPlan.asksContact, src/replicate.ts contactLines), so a copy opened with its details typed has no
+    form left after.)
+126. (Done 2027-01-01 21:00 UTC: the store's hours are read into the week once (src/hoursShape.ts readWeek) and written
+    in each line's own shape: Denver's one day a line, Philadelphia's four parts, Boston's seven, ABC-258's and Placer's
+    seven day lines, Montgomery County's one time or "Varies", Fort Worth's "open - close" (connectorFacts.ts hoursFor,
+    on storeLines, contactSet and the copy sheet's asksContact); a line they can't be read into is held empty. Remainder:
+    items 168 to 171.)
+127. (Done 2027-01-02 01:00 UTC: a call that names no store is read as for the store its tool would put it under,
+    src/autonomy.ts wouldStore: prepare_application's city or county form, or one the library doesn't hold, with one
+    store; replicate_store's only store or only open one. prepare_application takes no city or address, so the item's
+    "read the call's address" had nothing to read; with several stores it refuses a local form until one is named,
+    and that call was already held. A state or federal filing stays the business's.)
 128. (Done 2026-12-25 09:00 UTC: in a store's job, find_documents lists that store's documents first, the business's
     next and the other stores' last, each marked (store, other_store); whose a document is comes from its application's
     store or a name only that store has, its own or a place only its address is in (src/storeDocs.ts docStores).)
-129. A store's bot's other document reads: review_documents with none named reads every store's files, and
-    fill_document, read_records and send attach take any store's by name. In a store's job, review its own store's and
-    the business's files when none are named, and say when a file named is another store's (docStores) before it is
-    filled or sent as this store's.
+129. (Done 2027-01-02 05:00 UTC: in a store's job, review_documents with none named reads its own store's and the
+    business's files and counts the other stores' it left out; one named is read, marked other_store, and what it states
+    about the business is never handed on to be saved (remember there pins to the job's store). fill_document and
+    draft_message's attach stop on another store's file, saying whose and why, until the person says to
+    (other_store_ok), and then the approval card names whose it is; read_records marks it. src/storeDocs.ts
+    otherStores. Remainder: item 172, a drive file imported in a store's job.)
 130. A document's store from what it says: docStores reads only the name, label and application; review_documents
     already reads the premises address on a lease or certificate (business_facts Address). Tie the document to the store
     whose address that is (addressFact's same-place rule), so "Scan 0042.pdf" with San Jose's address is San Jose's.
@@ -754,9 +756,108 @@ item in a row on one axis, one focus per screen).
 163. Say on the store's page what a plan says against it: a difference put in the chat (planAsked) is seen only there.
     Show it once on the store's page beside its seats or size ("pell-plan.pdf says 90"), with Use 90, so the owner can
     answer where the count lives, the chat's answer and the page's being the same record.
+164. The first plan's step says why: a copy's place of assembly step says "Added because the business's own words says
+    120" (src/replicate.ts assemblyWhy), while the first plan's, now marked seatsWords too, keeps the library's line, so
+    the owner can't see that the words alone put it there until a count takes it back. Write the same why on it in
+    previewPlan, with the agency's quote, and check the plan screen at 375, 768 and 1280.
+165. A Seats fact with no store: a workspace made before stores (stores empty, one location) keeps a words-only step
+    whatever its Seats fact says, since wordsUndone is called for a store. Read it for the one location too, or give such
+    a workspace its store first (normalizeState), so the count holds the step there as well.
+166. Phone and hours said to replicate_store: "open one like Flushing in Austin, (512) 555-0142, Tue to Sun 11 to 10" plans
+    the place but drops the phone and hours, so the one form after asks them again. Take them as seats are taken (one
+    value for one place only, contactClean, src/live.ts factsAt), onto the approval card's targets.
+167. The copy sheet's size box cuts its own hint: "Size, the original is 1,150 sq ft" shows as "Size, the original is
+    1,150 sq" at 375 and 1280 (src/ReplicateStore.tsx). Say it in fewer words ("1,150 sq ft there") so it fits the box.
+168. Hours with no days: "11am-10pm" on the store says no day, so every shaped line is held (src/hoursShape.ts readWeek).
+    Where a connected app keeps the store's days (Square's periods, Google's regularHours) and agrees with those times,
+    read the days from it; otherwise ask once on the store's page "Which days?" with the seven days to tap, and write
+    the week from that answer.
+169. A day said twice: "Mon-Sun 11am-10pm, Fri 11am-11pm" is held (a day with two answers). People write the later
+    day as the exception; read it so only where the second names fewer days than the first and the times are one period.
+170. Half hours on Denver's and Fort Worth's boxes: their `head` and `tail` picks split at the first colon
+    (src/forms/boxes.ts SPLIT), so "11:30am - 10pm" would go in as "11" and "30am - 10pm", and those lines are held.
+    Let `head` and `tail` split a time range at " - " before a colon (checked through every map that uses them,
+    scripts/fixtures/forms-samples.json), then write half hours there.
+171. Hours written in Chinese, Japanese or Spanish: "周二至周日 11:00-22:00", "火曜から日曜 11時から22時",
+    "martes a domingo de 11 a 22" aren't read, so a store whose owner typed them has its shaped lines held. Read the
+    day names src/contactWords.ts already folds, in an address-free line only.
+172. A drive file imported in a store's job: import_file (src/live.ts, Google Drive or Dropbox) puts a file on any
+    application's checklist by id, so San Jose's job can put "flushing-lease.pdf" from the drive on San Jose's health
+    permit. Read its name by docStores' rule before it lands, and say whose it is, as fill_document now does
+    (item 129's otherStores and notYours).
 
 ## Log
 
+- 2027-01-02 05:00 UTC (Jan 2 midnight, Eastern), autonomy builder: a store's bot reads, fills and sends its own
+  store's documents (item 129; no owner's ask was open: the feedback query returned no rows; items 1 to 5, 12, 16, 17,
+  76, 88, 99 and 104 still wait). Before, in San Jose's job, review_documents with none named read every store's files,
+  and Flushing's lease came back with its address as a business fact to save with remember, which in a store's job pins
+  to San Jose; fill_document and draft_message's attach took Flushing's rider as San Jose's, and read_records gave
+  Flushing's payroll totals unmarked: the owner had to catch each on a card, or never saw it (4 ways in, 1 touch each).
+  Now review_documents with none named reads San Jose's and the business's files and counts what it left out; a file
+  named that is another store's is read and marked other_store, and nothing it states is handed on to be saved;
+  fill_document and the attach stop with whose it is and why until the person says so (other_store_ok), and then the
+  approval card says "(Flushing, Main St's)"; read_records marks it (0 touches; the main Odelia's tools unchanged).
+  src/storeDocs.ts otherStores, src/live.ts elsewhere and notYours. 9 new checks in test:agent (5 red on the old code).
+  No screen changed (a card's line of text only), so no screenshots. Score 9.5: matter-scoped documents with a
+  stated reason and an explicit override, as Harvey's and Legora's matter walls work; a drive import is still open
+  (item 172).
+- 2027-01-02 01:00 UTC (Jan 1 8pm, Eastern), autonomy builder: a Never on a store by place holds a call that names no
+  store yet (item 127; no owner's ask was open: the feedback query returned no rows; items 1 to 5,
+  12, 16, 17, 76, 88, 99 and 104 still wait). Before, with one store recorded as "Flushing, NY 11354", "Never prepare
+  anything for the Queens store" stopped prepare_application only when the model passed store_id, so the usual call
+  (the only store, no id) put New York City's food permit under Flushing anyway, and "Never change the Queens store"
+  let replicate_store copy it with no store named: the owner had to catch the card and decline it (1 touch a call).
+  Now callStores also reads the store the tool would choose by itself (wouldStore, the same rule as live.ts's target
+  and replicate_store's source), so both are held with the rule named (0 touches); a state filing, San Jose as the
+  only store, and two stores with none named are unchanged. 10 new checks in test:agent (6 red on the old code), two of
+  them through the agent loop. No screen changed, so no screenshots. Score 9.5: guardrails scoped to the location an
+  action lands on, as Sierra's and Decagon's are; the item's address reading was settled as nothing to read (why in
+  the list).
+- 2027-01-01 21:00 UTC (Jan 1 4pm, Eastern), autonomy builder: the store's hours go on each form in the shape its line
+  asks (item 126; no owner's ask was open: the feedback query returned no rows; items 1 to 5, 12, 16, 17, 76, 88, 99 and
+  104 still wait). Before, a store's hours were one line, put as written on any line that asked the hours as one answer,
+  so Denver's plan review (one day a line, read by its boxes at each " - ") and Fort Worth's "open - close" took the
+  whole week, and Sunday's boxes would have held "MONDAY 11" and "00-22:00"; Philadelphia's four parts, Boston's seven,
+  ABC-258's seven day lines, Placer's seven and Montgomery County's one matched nothing and were typed by hand (19 lines
+  on 7 forms: 17 typed, 2 wrong). Now src/hoursShape.ts reads the app's periods or the owner's words ("Tue-Sun 11am-10pm",
+  "Mon to Fri 9am to 5pm, Sat 10am-4pm, Sun closed", "11am-10pm daily", a period past midnight) into the week and writes
+  each line in its shape, each checked through that form's own boxes; times with no am or pm, a day said twice, two
+  periods where the boxes hold one or a half hour the boxes would cut are held empty, never guessed. It holds on Square's
+  and Google's fill, the owner's change on the store's page (a shaped line the old hours filled takes the new ones, or is
+  emptied) and the copy sheet, which now asks the hours where only a shaped line wants them (0 typed of the 19 when the
+  hours are readable; after: 0 lines wrong). Compared: Sierra and Decagon normalize what a system of record holds into
+  the shape each destination asks, and Harvey fills a court's form field by field from one matter record; none writes a
+  field it can't read. 31 new checks in test:agent (scripts/hours-shape-test.ts, 6 of them red on the old code); lesson
+  and row added. No screen changed (values only), so no screenshots. Score 9.5: every hours label in the library has its
+  shape, the value is proven through its boxes, and the rest fails closed. Next: items 168 to 171.
+- 2027-01-01 17:00 UTC (Jan 1 noon, Eastern), autonomy builder: the copy sheet asks each new place's phone and hours
+  (item 125; item 124 settled as not worth building, reason in the list; no database read is open to this run, so the
+  feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88, 99 and 104 still wait). Before, "Open a new location"
+  took each place's address, size, seats and opening day, but where that place's forms ask the store's phone or hours
+  (Austin's food permit asks both), a second form came up after the approval with those boxes (1 form after, 2 boxes).
+  Now replicate() gives each place asksContact from its own open forms (contactLines, the same rule the form after uses:
+  the store's own phone line and the week's hours, never a contractor's or one time of the day), the sheet shows a phone
+  and an hours box under the rest, and what is typed goes on the approval card and onto the store and its forms as the
+  owner's (0 forms after when the rest is typed; a box left blank is still asked after, as before). 7 new checks in
+  test:agent (replicate), red without it; a fit-check state, stores-copy-sheet-details, 0 offenders at 375, 768 and 1280
+  on both passes; walked in the sample: Austin opened with no form left and its phone and hours on its page. Score 9.5:
+  everything one location needs in the one sheet before one approval, as EliseAI and Sierra collect a record's fields
+  in one intake; what Odelia hears in the chat for a copy is item 166.
+
+- 2027-01-01 13:00 UTC (Jan 1 8 am, Eastern), autonomy builder: the first plan's place of assembly permit is held to the
+  store's own count (item 123; no database read is open to this run, so the feedback query was not run; items 1 to 5,
+  12, 16, 17, 76, 88, 99 and 104 still wait). Before, "120-seat restaurant" in New York City put the Place of Assembly
+  certificate in the first plan as a step, and when the floor plan's Seats (40) or the count typed on the store's page
+  came in under the city's 75, the step stayed: the owner had to see it no longer applied and decline it (1 step to
+  notice and decline), while a copied store's had been taken back by itself since item 101. Now previewPlan marks the
+  step seatsWords when no count was asked or answered, and wordsUndone reads the store's count or, with one store, the
+  Seats fact, so the step is taken out with why in the audit trail and in remember's answer (0 steps); at or over the
+  count it stays, now said as the count's, and a higher count later puts it back. A step waiting for approval, filed
+  or filled, or a Seats fact with two stores, never takes it out. 14 new checks in test:plan and 2 in test:agent, all
+  red without it. No screen changed. Score 9: the same record held to the count that decides it, as Sierra and EliseAI
+  re-derive a step when its fact changes; short of 9.5 because the first plan's step doesn't yet say on its face that
+  the words put it there (item 164), and a workspace with no store isn't covered (item 165).
 - 2027-01-01 09:00 UTC (Jan 1 4 am, Eastern), autonomy builder: a plan's count put to the owner once stays answered
   (item 122; no database read is open to this run, so the feedback query was not run; items 1 to 5, 12, 16, 17, 76, 88,
   99 and 104 still wait). Before, a floor plan whose seats (or floor area) differed from the store's count on file was

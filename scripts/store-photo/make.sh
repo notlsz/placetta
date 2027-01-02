@@ -24,4 +24,4 @@ for v in ${*:-whole front open till staff kitchen wall}; do for d in opening tod
   [ "$v$d" = opentoday ] && continue; f="$O/$v$([ $d = today ] && echo -bare || true).png"; [ -f "$f" ] && continue
   shoot "$f.part.png" "$v" 2050 1350 "$([ $d = today ] && echo 18 || echo 28)" --day=$d; mv "$f.part.png" "$f"
 done; done
-python3 $H/marks.py "$S" "$W/marks"; python3 $H/pack.py "$O" "$W/marks" src/road/photos
+python3 $H/marks.py "$S" "$W/marks"; python3 $H/pack.py "$O" "$W/marks" src/road/photos; node $H/two.mjs

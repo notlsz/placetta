@@ -5,6 +5,9 @@ import { nextAction, progress, reconcile } from "./jobs";
 import { B, SRC, same, type Application, type Approval, type Bi, type Doc, type Fact, type Workspace } from "./model";
 import { fmtDay, daysFromNow, money, nowIso } from "./time";
 import { groundedAnswer } from "./answer";
+import { ownPermit } from "./ownPermit";
+import { travelLane } from "./travel/trip";
+import { openingPath } from "./smart";
 import { farPlace, MEALS, ownWords, readLine, readStart } from "./plan/line";
 import { simp } from "./zhFold";
 import { CITIES as WORLD_CITIES } from "./forms/world";
@@ -1105,6 +1108,12 @@ function plan(req: Request, ctx: Context): Plan {
   if ("approveAll" in req) return fileAll(req.approveAll, ctx);
   if ("upload" in req) return upload(req.upload, ctx);
   if ("match" in req) return match(ctx, req.match.what, req.match.where);
+  // rooms and flights for a store: the same answer a live account gets with no model call (src/instantLane.ts)
+  const way = travelLane(req.text, ctx.current, daysFromNow(0), s => openingPath(s, ctx.current, daysFromNow(0)).landing ?? s.plannedOpen);
+  if (way) return { steps: [S("searching", "Checking the store's dates", "查看门店的日期")], reply: { text: [way.text], go: way.go } };
+  // one of their own permits by name: its record, as a live account's lane answers (src/ownPermit.ts)
+  const mine = ownPermit(ctx.current, req.text, daysFromNow(0));
+  if (mine) return { steps: [S("searching", "Read from your permits", "读取自您的许可")], reply: { text: mine.text, apps: [mine.app], approvals: mine.approvals, ...(mine.sources.length ? { sources: mine.sources } : {}) } };
   // the scripted jobs that start with their own words first, then a question about a requirement, then the rest
   const own = SCRIPTS.slice(0, 10).find(s => s.match.test(req.text)) ?? PROMISES.find(s => s.match.test(req.text));
   // what a tap in Store tools or Where you stand hands her (and the addresses, questions or email it asks for)

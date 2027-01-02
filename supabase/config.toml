@@ -9,6 +9,18 @@ verify_jwt = false
 [functions.intent]
 verify_jwt = false
 
+# Hotels and flights (placetta.com/trip/): anyone may search; a booking proves itself with its code (travel/run.ts).
+[functions.travel]
+verify_jwt = false
+
+# The line outside a store before it opens (placetta.com/line): anyone may save a place, limited by address.
+[functions.line]
+verify_jwt = false
+
+# A guest's card (placetta.com/card): whoever scans the code by a register, limited by address.
+[functions.card]
+verify_jwt = false
+
 # What visitors do on the website (site/track.js): sent by pages, which have no session.
 [functions.events]
 verify_jwt = false

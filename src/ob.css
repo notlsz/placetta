@@ -11,9 +11,9 @@
 .nav :is(button, a) > span.nav-odelia, .slim .nav :is(button, a) > span.nav-odelia { width: 26px; min-width: 26px; }
 .side .nav-odelia > svg { width: 26px; height: 26px; }
 /* Settings and the languages share the last row, inside the menu's edge; a longer word for Settings sends the languages under it */
-.shell:not(.slim) .side .side-bot { flex-wrap: wrap; gap: 6px 2px; padding: 12px 0 0; }
+.shell:not(.slim) .side .side-bot { flex-wrap: wrap; gap: 6px 2px; padding: 12px 0 14px; }
 .side .setb { gap: 10px; margin-left: 0; } .shell:not(.slim) .side .setb { padding: 8px 8px 8px 10px; }
-.shell:not(.slim) .side .lang { margin-right: 4px; padding: 2px; } .shell:not(.slim) .side .lang button { padding: 3px 7px; }
+.shell:not(.slim) .side .lang { padding: 2px; } .shell:not(.slim) .side .lang button { padding: 3px 6.5px; }
 .slim .side .nav .nav-beta { display: none; }   /* no room beside a thing on its own */
 .tabbar a > .ob, .tabbar a > span.nav-odelia { width: 28px; height: 28px; }
 .tabbar .nav-odelia > svg { width: 28px; height: 28px; }
@@ -38,3 +38,5 @@
 .page.stores-page .store-rows .store-row.plain { grid-template-rows: 52px auto; } .page.stores-page .store-rows .store-row.plain .sr-ico { width: 52px; height: 52px; margin: 0 0 0 -4px; }
 /* what an owner comes to start: seven things in a row */
 .desk-home .hm-start-g button, .page.home.simple-home .hm-start-g button { height: 46px; gap: 9px; padding: 0 18px 0 10px; font-size: 14.5px; font-weight: 500; color: var(--ink); }
+/* six tabs on the narrowest phones: "Inspections" ended where "Odelia" began */
+@media (max-width: 345px) { .tabbar a { font-size: 11px; letter-spacing: -.02em; } }

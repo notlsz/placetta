@@ -76,12 +76,26 @@ const PROOF: Record<string, RegExp[]> = {
   // to size, and a cap on each session's events
   "events": [/if \(origin && !SITE\.test\(origin\)\) return done\(403\)/, /parseBatch\(await req\.text\(\)\)/, />= 2000\) return done\(429\)/],
   "i18n": [/filter\(\(k\): k is string => typeof k === "string" && SOURCE\.has\(k\)\)/, /if \(busy\(ip\)\)/],
+  // hotels and flights (/trip/): anyone may search and book, so no person is proven. A booking is read back with the token its
+  // buyer was given, the email it was made with, or the session of whoever made it (run.ts, held below); the sweep with the
+  // monitor key. No workspace is in any of it
+  "travel": [/monitor_key_ok/, /auth\.getUser\(jwt\)/, /mine === true \? say\(/],
+  // a place in the line outside a store (/line): anyone who passes, by the code on its poster. A phone is a hash of a word only it
+  // has, and what comes back is the line's own public lines and that phone's place. The owner's side is in the database, by role
+  "line": [/CODE\.test\(s\)/, /rpc\("door_line_join", \{ p_code: code, p_who: who, p_by: by \}\)/, /if \(raw\.length > 2000\) return say\(/],
+  // a guest's card (/card): anyone with a shop's code, and a phone by a hash mixed with that brand, so the same phone is nobody in
+  // particular from one brand to the next. The owner's side is in the database, by role (card_keep, card_mine)
+  "card": [/rpc<string>\("card_knit", \{ p_code: code, p_who: await own\(code, who\)/, /own = async \(code: string, who: string\)/, /if \(raw\.length > 2000\) return say\(/],
 };
 // a function whose request handler lives in a module beside its index.ts: what that module must do
 const HANDLER: Record<string, [string, RegExp[]]> = {
   "stripe-webhook": ["handler.ts", [/verified\(raw, req\.headers\.get\("stripe-signature"\)/, /if \(!\(await verified\(/]],
   // Amazon SES over SNS: the signature, our own topics, before anything else
   "odelia-mail": ["../_shared/ses_inbound.ts", [/const v = await verifySns\(raw, env/, /if \(!v\.ok\)/]],
+  // a booking only to whoever holds its token, its email or its session; every action counted against the address asking
+  "travel": ["run.ts", [/await hash\(token\) === row\.token_hash\) \|\| \(email && email === row\.email\) \|\| \(d\.user && d\.user === row\.user_id\)/, /throw new Refused\("busy", 429/]],
+  "line": ["run.ts", [/\.hit\(/, /429/]],
+  "card": ["run.ts", [/\.hit\(/, /429/]],
 };
 
 Deno.test("every server function says how it knows who is calling, and does it", () => {
