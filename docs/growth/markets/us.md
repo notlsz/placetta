@@ -49,6 +49,28 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2027-01-01, later: the parts of Run that a store uses on a real day (the founder: "make it so any dumbass can run it and not sacrifice quality", "interactive training materials", "launch rewards systems for each enterprise client").
+  A guest's card that works from a code by the register, with no app and nobody's name (docs/CARDS.md). The measure here is Starbucks': 35.5M active members in the US, rebuilt into three levels in March 2026 (its source is beside the number in
+  `src/run/regulars.ts`). Ours has three gifts too, at 5, 12 and 30 visits; what is owed is seen growing and not counted down, and the person at the register can give one because they felt like it, as Pret's were once known for †. The gifts are the owner's to
+  change, and what they cost is said beside them as a share of what regulars spend.
+  The crew's own page, from a code by the staff door: five games of half a minute on the shop's own things, one brought back each day by what somebody missed. Two minutes before the doors open: what to say to the crew, from tomorrow's own number, in their languages.
+  To judge it, from the day it is live: cards with a fifth line in them, out of cards begun, per store; staff pages opened on a second day; line-ups copied or printed (`run_lineup`), and signs (`run_crew`, `run_cards`). One number decides whether the card is sold by
+  itself: guests who come back sooner than the same store's guests without one, which takes a till to know.
+  Not known: whether an owner puts a second code by the register when the till already has points. Not built: a card inside Apple's or Google's wallet, which needs accounts only the founder can open.
+- 2027-01-01: the head of a chain, not only its first store (the founder: "make it easy for businesses like portos bakery to standardize ... make opening a new branch as easy as copy and paste ... identify strengths of each store ... top 3 biggest pain points").
+  placetta.com/run and Run in the app (docs/RUN.md): tomorrow's number for each store, what to bake for it, half a minute of practice before a shift, one thing worth doing in each store, a store copied to another city with what that city asks for counted, and
+  how a regular's card would work in nine countries. Who it is for: a family's bakery, tea or noodle brand with 3 to 50 stores that opens one or two a year. Why it belongs to a licensing company: the sale is the next branch, and the branch is what they already
+  come to us for; what runs it the day after is why they stay. They stay because it learns their days, and not because leaving is hard: every day comes out as a file.
+  What a new location costs them, from public pages: Porto's has said two to two and a half years goes into a new one, for want of people who can bake (ocbj.com). Turnover was about 64 in 100 in 2024, at $2,706 in hard costs each (QSR Magazine, Black Box Intelligence).
+  To judge it, from the day it is live: files dropped on the page (`run_file`), shops sent to somebody (`run_send`), requests with a number of stores in them (`run_ask`), and of those, chains with a real till connected. One number decides whether it gets a price: stores whose owner
+  opens it on a fifth morning.
+  Not known: whether the number is any better than a good manager's own guess, in a store that isn't one of the two it was tried on. Nobody's till is connected yet.
+- 2026-12-31, night: why anybody would come back, and why they'd tell somebody (the founder: "make people come back. Blow people away ... Make people tell all their friends and strangers because its so good"). Home is the store itself, photographed as it
+  will be and bare as it is, by day and after dark; what is approved stands in it and what isn't is a drawing. A page a day hangs on its door with the days left. The owner picks the day to open on, from weekends after the permits are due in, with what the old
+  calendar says of each in Chinese. One tap shows opening day, and makes a picture of it to send. And a line outside: a code on the papered window, a place with one tap, no name asked (docs/LINE.md).
+  To judge it, from the day it is live: owners who open the app on a second day, and on an eighth (that is what the page a day is for); pictures of opening day sent (`home_opening_picture`); lines started and signs printed (`line_start`, `line_print`); places
+  saved per sign; and how many of those who stood in one go on to a plan of their own (`line_plan`). One number decides whether the line stays on Home: strangers it brings to /plan, per store that prints one.
+  Not known: whether an owner prints a sign at all before the lease is signed, and whether a landlord minds it on the glass.
 - 2026-12-31: four kinds of reader, each met where they are (the founder: "promise-led, solution-aware copy ... give the process a name ... start by describing their pain better than they can ... people who dont realize
   they have a problem", "cut in half, you show whats inside", "stack proof, demos, reviews and guarantees", "make future product offerings popup as notifications"). On the home page: a coffee shop to cut open, standing on San Francisco's
   own list of fifteen filings (any of five kinds of shop in 52 cities); the way it's done, by name (the Yesfall; in Chinese 关关过); a wall of what it takes by hand, which comes down when its string is pulled; sixteen

@@ -85,6 +85,7 @@ html:not([lang^="zh"]) .page.home > .dtn h2 { font-size: 28px; line-height: 34px
 /* numbers that size a business stand alone, in the serif, with no tile behind them (Headquarters, like the map's row) */
 .hq-tot { gap: 8px 44px; grid-template-columns: repeat(4, max-content); margin-bottom: 32px; }
 .hq-tot > div { padding: 0; border-radius: 0; background: none; }
+@media (max-width: 345px) { .hq-tot { gap: 8px 24px; } .hq-tot dd { font-size: 27px; } }
 html:not([lang^="zh"]) .hq-tot dd { font-family: var(--serif); font-size: 40px; font-weight: 400; letter-spacing: -.02em; }
 @media (max-width: 699px) { .hq-tot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; } }
 

@@ -314,8 +314,11 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
 {
   // a search engine's verification file (yandex_*.html, naver*.html, google*.html) is the engine's bare page, not one of ours
   // d.html is the screen the sign by the register opens: one thing on it, and no menu to press by mistake
+  // line.html is the front of somebody's own store, and one button
+  // card.html is a guest's own card at somebody's store: their scarf, and what they had
+  // shift.html is the crew's games, at somebody's store
   // ask.html is one screen with the Earth on it and one line to type in, as /demo is: the name at the top goes home, and there is no menu over the picture
-  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html", "d.html", "ask.html"]);
+  const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html", "d.html", "line.html", "card.html", "shift.html", "ask.html"]);
   const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n) && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n),
     ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
   const LINKS = ["/how-it-works", "/customers", "/visas", "/pricing", "/faq"];  // the Customers and Visas menus' panels (.dd-p) are not counted (Dec 20, Dec 25)

@@ -105,3 +105,5 @@ button.tk-main { cursor: pointer; }
   .tk-all { margin-left: 32px; min-height: 44px; }
   .tk-you { max-width: 92%; }
 }
+/* the narrowest phones: the views and both tools still on one line, whole */
+@media (max-width: 345px) { .tk-bar { gap: 4px; } .tk-bar > .seg.tk-views button { padding-inline: 10px; } .tk-ic { width: 38px; } }

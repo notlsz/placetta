@@ -95,7 +95,7 @@ import { canFileLine, firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts
 import { browserSeen, dollarsInWords, downPage, gatePage, holdsFee, notFoundPage, sentHome, sweepFinding } from "../src/qa/sweep";
 import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { runInNewContext, Script } from "node:vm";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -305,7 +305,9 @@ forEvery("status: a new account's \"what's left\" is answered at once, with Home
   return true;
 });
 forEvery("status: most of those questions are answered at once (so the property above tests something)", [STARTS.flatMap(x => STATUS_QS.map(q => instantLane(q, { ws: x.w, today }))).filter(Boolean).length / (STARTS.length * STATUS_QS.length)], share => share > 0.9 || `only ${(share * 100).toFixed(0)}% answered`);
-await forAll("status: one permit by name, a why, a request to do work or something that happened always goes to the model", r => { const x = pick(r, STARTS), a = pick(r, x.w.apps); return { w: x.w, q: pick(r, [`What's left on the ${a.name.en}?`, `What do I still need for the ${a.name.en.toLowerCase()}?`, `${a.name.zh}还差什么？`, "What's left on the business license?", "Do I still need a seller's permit?", "Why are we still waiting on what's left?", "How do I finish what's left?", "Prepare what's left.", "Go ahead and file what's left", "把圣何塞店的开业日期改到 2027 年 4 月 15 日。", "Move our opening date to April 15.", "Set the opening date to May 1", "Push the opening date back two weeks", "Opening date: June 1", "把开业时间推迟两周", "The city rejected it. What's left?", "I received a notice, what do I still need to do?", `What do I still need to open?\n${words(r, 3)}`]) }; }, ({ w, q }) => instantLane(q, { ws: w, today }) === null || `answered "${q}" without the model`, N * 2);
+// one permit by name (since 2026-12-31, src/ownPermit.ts): from that permit's own record, or the model's; never the general list, and never another permit's
+await forAll("status: one permit by name is answered from its own record or left to the model, never with the whole list", r => { const x = pick(r, STARTS), a = pick(r, x.w.apps); return { w: x.w, id: a.id, n: a.name.en, q: pick(r, [`What's left on the ${a.name.en}?`, `What do I still need for the ${a.name.en.toLowerCase()}?`, `${a.name.zh}还差什么？`, `Where's the ${a.name.en}?`, `Did you file the ${a.name.en}?`, `When will the ${a.name.en} be approved?`, `${a.name.zh}办好了吗？`]) }; }, ({ w, id, n, q }) => { const x = instantLane(q, { ws: w, today }); return x === null || (x.kind === "status" && x.apps?.length === 1 && x.apps[0] === id && !/\b\d+ of \d+ done\b|to go\b|undefined|NaN/.test(x.text.en)) || `"${q}" (${n}) was answered with ${show(x)}`; }, N * 2);
+await forAll("status: a why, a request to do work or something that happened always goes to the model", r => { const x = pick(r, STARTS), a = pick(r, x.w.apps); return { w: x.w, q: pick(r, [`Why is the ${a.name.en} taking so long?`, `File the ${a.name.en}.`, `The ${a.name.en} was rejected. What's left on it?`, `${a.name.zh}为什么还没下来？`, "Do I still need a seller's permit?", "Why are we still waiting on what's left?", "How do I finish what's left?", "Prepare what's left.", "Go ahead and file what's left", "把圣何塞店的开业日期改到 2027 年 4 月 15 日。", "Move our opening date to April 15.", "Set the opening date to May 1", "Push the opening date back two weeks", "Opening date: June 1", "把开业时间推迟两周", "The city rejected it. What's left?", "I received a notice, what do I still need to do?", `What do I still need to open?\n${words(r, 3)}`]) }; }, ({ w, q }) => instantLane(q, { ws: w, today }) === null || `answered "${q}" without the model`, N * 2);
 forEvery("status: with no workspace, an empty one, or a store nobody has planned, the model takes it", [undefined, { ...STARTS[0].w, apps: [] }, { ...STARTS[0].w, stores: [{ ...STARTS[0].w.stores![0], apps: [] }, { ...STARTS[0].w.stores![0], id: "s2", name: { en: "Second store", zh: "第二家店" }, apps: [] }] }], w => instantLane("What do I still need to open?", { ws: w as never, today }) === null || "answered without the permits to answer from");
 
 // 2026-12-01: the nightly sweep was red for 39 nights and its "safe fixes" were wrong (a fee the page states in words,
@@ -932,9 +934,16 @@ forEvery("place: a city's name typed without its accents is still that city", WO
     const q = v.listed!.map(l => l.quote.trim().split(/\s+/));
     return (q.length > 0 && !!v.only?.nationals.length && v.listed!.every(l => l.read === v.proof.read)
       && q.every((w, i) => i === 0 || [1, 2, 3, 4].some(n => w.slice(0, n).join(" ") === q[i - 1].slice(-n).join(" ")))) || `${v.id}: its list has a gap between two pieces`; });
-  forEvery("visa: Chad's exempt list is held as the page has it, and its e-Visa is for nobody on it", [["KE", true], ["KW", true], ["ZA", true], ["MA", true], ["NG", true], ["CM", true], ["US", false], ["CN", false], ["FR", false], ["TD", false]] as [string, boolean][], ([c, free]) => {
+  // 2027-01-02: the next day the list was 15 names, all from the first 22: the 34 of January 1 were gone, and seven of the
+  // first ones with them (Niger and Senegal among them). The whole quote saw it that day. Taking a name off is the
+  // direction that strands somebody: told they need no visa, refused at the border. And the last piece had ended on the
+  // list's last name, so a name added after it would have been seen by nothing: the pieces now run from the list's
+  // heading to the button under it.
+  forEvery("visa: Chad's exempt list is held as the page has it, and its e-Visa is for nobody on it", [["NG", true], ["CM", true], ["BJ", true], ["FM", true], ["TG", true], ["KE", false], ["KW", false], ["ZA", false], ["MA", false], ["NE", false], ["SN", false], ["US", false], ["CN", false], ["FR", false], ["TD", false]] as [string, boolean][], ([c, free]) => {
     const f = VISAS.find(v => v.id === "td-visa-free"), e = VISAS.find(v => v.id === "td-evisa");
-    return (!!f?.listed && f.only?.nationals.length === 56 && new Set(f.only.nationals).size === 56 && f.only.nationals.includes(c) === free && !!e?.notFor && e.notFor.includes(c) === free && e.notFor.length === 56) || `${c}: free is not ${free}`; });
+    return (!!f?.listed && f.only?.nationals.length === 15 && new Set(f.only.nationals).size === 15 && f.only.nationals.includes(c) === free && !!e?.notFor && e.notFor.includes(c) === free && e.notFor.length === 15) || `${c}: free is not ${free}`; });
+  forEvery("visa: Chad's list is quoted from its heading to the button under its last name, so a name added at either end is a sentence gone", [VISAS.find(v => v.id === "td-visa-free")], f =>
+    (!!f?.listed?.length && f.listed[0].quote.startsWith("Les pays exemptés de visa : ") && f.listed[f.listed.length - 1].quote.endsWith(" Togo Fermer")) || "the list's first piece doesn't begin at its heading, or its last doesn't end past its last name");
   // 2026-12-03 (night): a compiled Python file was tracked, and a test run changed it under a rebase. The rule lived
   // only in .gitignore; this reads what git tracks.
   { const tracked = spawnSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).stdout?.split("\n").filter(Boolean) ?? [];
@@ -1410,6 +1419,18 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const steps = readFileSync(".github/workflows/ci.yml", "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n"), here = readFileSync("scripts/ci-local.mjs", "utf8") + readFileSync("scripts/test-db-local.sh", "utf8");
         const files = [...new Set(steps.match(/scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts|sh|py)/g) ?? [])];
         forEvery("push: every check CI calls by its file runs before a push, or says why not", files, f => here.includes(f) || (f === "scripts/buy-walk.mjs" && here.includes('"test:buy"')) || `${f} is only in ci.yml: add it to CMD or NOT_HERE in scripts/ci-local.mjs`);
+      }
+      // Jan 1: Run had 1,898 checks and its own name in package.json, and nothing ran them but the person who wrote them. Eleven older
+      // suites had gone the same way, and one of those had been red for weeks. Each is run by a workflow or by the push, or says why not.
+      {
+        const names = Object.entries((JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> }).scripts).filter(([k]) => k.startsWith("test:"));
+        const flows = readdirSync(".github/workflows").map(f => readFileSync(`.github/workflows/${f}`, "utf8")).join("\n").split("\n").filter(l => !/^\s*#/.test(l)).join("\n"), here = readFileSync("scripts/ci-local.mjs", "utf8");
+        const BY_HAND: Record<string, string> = {
+          "test:ci-local": "the run of all of them", "test:qa": "the nightly run walks the sample (test:qa:sample); this one also needs the preview build and the website served beside it",
+          "test:signin": "needs Postgres, Deno and a browser together, with Google, Microsoft and Twilio answered here: by hand after a change to how anybody signs in",
+          "test:demo": "prints scores to compare and fails nothing", "test:hero": "by hand after a change to the first screen; test:doors holds the same screen in CI",
+        };
+        forEvery("push: every suite is run by something, or says why not", names, ([k, run]) => { const file = /scripts\/[\w./-]+\.(?:mjs|mts|cjs|ts)/.exec(run)?.[0]; return new RegExp(`\\b${k}(?![\\w:-])`).test(flows) || (!!file && flows.includes(file)) || here.includes(`"${k}"`) || (k === "test:functions" && flows.includes("deno test -A supabase/functions")) || k in BY_HAND || `${k}: no workflow runs it and neither does a push: a step in .github/workflows/ci.yml, or a line in BY_HAND here that says why not`; });
       }
       // Dec 31: a machine restarted twice in a morning, and the push's 40 minutes of checks began from nothing each time. What passed is
       // kept now, and only for exactly the same tree, main, Node, browser and packages, on the same day, for six hours.
@@ -6468,7 +6489,7 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
    somebody hot was here: the fix of the day before had covered the page that was looked at. Every script that saves a
    request sends the team that request, whatever page it's on. */
 {
-  const site = readdirSync("site").filter(f => /\.js$/.test(f) && !/\.hant\.js$|^(plan|beam|stores-check|email-check|delaware)\.js$/.test(f)).map(f => "site/" + f), src = readdirSync("src/site").filter(f => /\.tsx?$/.test(f)).map(f => "src/site/" + f);
+  const site = readdirSync("site").filter(f => /\.js$/.test(f) && !/\.hant\.js$|^(plan|beam|run|stores-check|email-check|delaware)\.js$/.test(f)).map(f => "site/" + f), src = [...readdirSync("src/site").filter(f => /\.tsx?$/.test(f)).map(f => "src/site/" + f), "src/run/ui/Ask.tsx"];
   const saves = [...site, "scripts/guides.js", ...src].filter(f => { const t = readFileSync(f, "utf8"); return /rest\/v1\/(plan_requests|\$\{leads\.table\})/i.test(t); });
   forEvery("requests: every page that saves one tells the team the minute it's saved", saves, f => { const t = readFileSync(f, "utf8"); return (/functions\/v1\/intent/.test(t) && /\{ ?lead: /.test(t)) || `${f} saves a request and tells nobody which`; });
   forEvery("requests: and the pages that save one are the ones we know", ["at least seven"], () => saves.length >= 7 || `only ${saves.join(", ")}`);
@@ -6537,8 +6558,22 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(`${d}/${e.name}`) : /\.ts$/.test(e.name) && !/_test\.ts$/.test(e.name) ? [`${d}/${e.name}`] : []);
   const pages = (f: string, code: string) => [...code.matchAll(/\.range\(/g)].map(m => { const from = Math.max(code.lastIndexOf(";", m.index), code.lastIndexOf(".from(", m.index)); return [f, code.slice(from, m.index)] as const; }).filter(([, q]) => /\.select\(/.test(q));
   const all = under("supabase/functions").flatMap(f => pages(f, readFileSync(f, "utf8")));
-  forEvery("pages: a list read in pages names its order, to the last row (by its id or its key)", all, ([f, q]) => /\.order\("(?:id|key)"\)\s*$/.test(q) || `${f}: ${q.replace(/\s+/g, " ").slice(0, 160)}`);
+  // a table whose key is several columns: each of them is either fixed or named in the order
+  const WHOLE: Record<string, string[]> = { run_days: ["workspace_id", "store_id", "day", "kind"] }, whole = (q: string) => { const k = WHOLE[/\.from\("(\w+)"\)/.exec(q)?.[1] ?? ""]; return !!k && k.every(c => q.includes(`.eq("${c}"`) || q.includes(`.order("${c}"`)); };
+  forEvery("pages: a list read in pages names its order, to the last row (by its id or its key)", all, ([f, q]) => /\.order\("(?:id|key)"\)\s*$/.test(q) || whole(q) || `${f}: ${q.replace(/\s+/g, " ").slice(0, 160)}`);
   forEvery("pages: and one that names none, or only a time two rows can share, is caught", ['x.from("t").select("key").eq("lang", l).range(0, 999);', 'x.from("t").select("id").order("created_at").range(0, 999);'], c => !/\.order\("(?:id|key)"\)\s*$/.test(pages("", c)[0]?.[1] ?? 'order("id")') || "let through");
+}
+
+/* 2026-12-31: src/road/ahead.ts stood beside src/road/Ahead.tsx. Git and Linux kept them apart; a bundler that looks names up without their case
+   read one for the other, and a Mac's disk holds only one of the two. */
+{
+  const names = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", maxBuffer: 1 << 26 }).split("\n").filter(Boolean), stem = (f: string) => f.toLowerCase().replace(/\.(tsx?|mts|mjs|jsx?)$/, ""), exact = (f: string) => f.replace(/\.(tsx?|mts|mjs|jsx?)$/, "");
+  const twins = (list: string[]) => { const m = new Map<string, string>(), out: string[] = []; for (const f of list) { const k = stem(f), was = m.get(k); if (was && exact(was) !== exact(f)) out.push(`${was} and ${f}`); else m.set(k, f); } return out; };
+  // six pairs were here before the rule (each one a screen and the logic under it); the list may only get shorter
+  const OLD = new Set(["Allowance", "FirstRun", "Ideas", "Legal", "Standing", "Stores"].map(n => `src/${n}.tsx and src/${n[0].toLowerCase()}${n.slice(1)}.ts`)), fresh = (l: string[]) => twins(l).filter(t => !OLD.has(t));
+  forEvery("files: no two names in the repo are the same but for capitals", [names], l => fresh(l).length === 0 || fresh(l).slice(0, 5).join("; "));
+  forEvery("files: every older pair on the list is still one", [...OLD], t => twins(names).includes(t) || "gone: take it off the list");
+  forEvery("files: and two that are would be caught, with one ending or two", [["src/road/Ahead.tsx", "src/road/ahead.ts"], ["a/B.ts", "a/b.ts"]], l => twins(l).length === 1 || "let through");
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

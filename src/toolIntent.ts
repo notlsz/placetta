@@ -8,7 +8,7 @@
 import type { Tool } from "./live";
 import { fold } from "./odeliaMemory/fold";
 
-export type Group = "stores" | "inspections" | "documents" | "mail" | "routines" | "spending" | "customers" | "app" | "appeals" | "visas" | "sellers";
+export type Group = "stores" | "run" | "inspections" | "documents" | "mail" | "routines" | "spending" | "customers" | "app" | "appeals" | "visas" | "sellers";
 export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegExp }> = {
   stores: {
     tools: ["add_store", "update_store", "remove_store", "replicate_store", "copy_answers", "split_job", "plan_markets", "connected_locations", "company_profile",
@@ -22,6 +22,12 @@ export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegE
     tools: ["inspection_guide", "inspection_booking"],
     about: "the inspections a store must pass, booking one, its result, a mock inspection",
     words: /\b(inspections?|inspectors?|health grade|re-?inspect\w*|mock)\b|检查|卫生|验收/i,
+  },
+  // a store's day ahead, from its own days of sales (src/run): on its own, so a question about a permit never pays for it
+  run: {
+    tools: ["tomorrow_at_store"],
+    about: "how busy a store will be tomorrow or another day ahead, how many hands it needs, how much to bake or prep, and what to tell the crew before the doors open",
+    words: /\b(how (many|busy|much)\b.{0,40}\b(people|customers|guests|orders|busy|bake|prep|make|staff|schedule|tomorrow)|busy|busier|busiest|slow (day|week)|forecasts?|predict\w*|foot ?traffic|walk[- ]?ins?|bak(e|ing)|oven|prep (list|for)|thrown? (away|out)|waste|sell(ing)? out|sold out|rush|understaffed|overstaffed|how will (we|tomorrow|today)|tomorrow'?s (sales|orders|crowd)|(line-?up|huddle|pre-?shift)|tell (the|my|our) (crew|staff|team|people) (before|tomorrow|in the morning))\b|班前会|晨会|开门前.{0,6}(说|讲)|客流|多少(人|客人|顾客|单)|几个(人|客人)|忙不忙|有多忙|生意怎么样|备货|备料|烤多少|做多少|预测|卖完|高峰|排班|浪费/i,
   },
   documents: {
     tools: ["review_documents", "import_file", "find_files", "fill_document", "find_documents", "draft_sheet", "read_records"],

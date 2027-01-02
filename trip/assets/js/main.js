@@ -10,6 +10,7 @@ import { getState, setState, pushRecentSearch, getSearch } from './core/store.js
 import { renderHeader } from './ui/header.js';
 import { renderFooter } from './ui/footer.js';
 import { wireCarousels, wireFavs } from './ui/components.js';
+import { useProps } from './ui/searchWidget.js';
 
 import { renderHome } from './pages/home.js';
 import { renderStays } from './pages/stays.js';
@@ -33,6 +34,8 @@ import {
 import { renderOwed } from './pages/owed.js';
 import { renderRevenue } from './pages/revenue.js';
 import { isPreview, sealNetwork, renderPreviewGate } from './core/preview.js';
+
+useProps(['Grandview Suites', 'Harborview Hotel & Spa']);
 
 // A public preview has no server: refuse /api before anything renders.
 sealNetwork();

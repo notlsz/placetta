@@ -401,6 +401,7 @@ export function TurnView({ m, last, latest, speaking, onSay, asked, onAskPerson,
           <UsedLine items={r.recalled} />
           <KeptLine memory={r.memory} remembered={r.remembered} learned={r.skills} />
           {showSources && <SourcesRow said={said} links={r.sources} />}
+          {!!r.go?.length && <p className="t-go">{r.go.map((g, i) => <a key={g.url} className={"pill sm " + (i ? "quiet" : "ink")} href={g.url} target="_blank" rel="noopener" data-track="chat_go">{b(g.label)}</a>)}</p>}
           {last && r.matches && <button type="button" className="pill quiet" onClick={() => go("find")}>{b({ en: "Open the results", zh: "查看结果" })}</button>}
           {last && r.next && <button type="button" className="pill primary sm" disabled={busy} onClick={() => run(r.next!.req, b(r.next!.label))}><span>{b(r.next.label)}</span><i aria-hidden="true"><I.arrow /></i></button>}
           {r.undo && <UndoTurn id={r.undo} open={undoing} onClose={() => setUndoing(false)} />}

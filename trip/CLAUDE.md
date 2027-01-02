@@ -63,6 +63,12 @@ Concrete non-negotiables (full detail in DESIGN.md):
   and closes checkout (`assets/js/core/preview.js`). Without Stripe the
   ordinary checkout simulates payment, so a build without `--preview` goes
   public only when payments and suppliers are live.
+- A build that really books is `node build-standalone.mjs out/index.html
+  --live=https://the/server --split --no-webfonts`. Its entry is
+  `assets/js/live/main.js`; only what that reaches is bundled, so never
+  import the sample catalogue (`data/hotels.js`, `data/flights.js`,
+  `data/cruises.js`, `ui/components.js`) from anything under `live/` or from
+  the search bar. `node server/live.test.mjs` holds its links and words.
 - Windows quirk: the Bash tool mangles backslashes and some quoting in
   heredocs — write patch scripts to files with the Write tool and run
   `python file.py`, or use the Edit tool, for anything non-trivial.

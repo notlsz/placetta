@@ -12,7 +12,7 @@ import { SIMPLE } from "../pricing.ts";
 import { paperApp } from "../firstAnswers";
 import { fillable } from "../forms/fill";
 import { Guard } from "../SafeBoundary";
-import { pictured } from "../road/ahead.ts";
+import { pictured } from "../road/kinds.ts";
 import "../firstrun.css";
 
 /* Right after what and where: Odelia builds the plan in front of the owner (Devin's first session: give it the task,

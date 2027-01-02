@@ -110,8 +110,8 @@ const roomOf = (p, title) => p.evaluate(title => {
   const bar = [...document.querySelectorAll(".dockbar .c-edge")].map(e => e.getBoundingClientRect()).filter(x => x.width > innerWidth * .6 && x.top > innerHeight / 2)[0];
   const over = [...document.querySelectorAll("nav")].map(e => e.getBoundingClientRect()).filter(x => x.width > innerWidth * .6 && x.top > innerHeight / 2).map(x => x.top);
   // over the chat bar the page fades for 24 px: a button in it looks half gone
-  const top = Math.min(innerHeight - 8, ...over.map(x => x - 8), ...(bar ? [bar.top - 24] : [])), thing = document.querySelector(".dk-r > :is(.dt, .sv)")?.getBoundingClientRect(), shelf = document.querySelector(".dk-shelf")?.getBoundingClientRect(), act = document.querySelector(".dk-act").getBoundingClientRect();
-  const r = { name: go.textContent.trim(), of: q?.textContent.trim() ?? "", room: Math.round(top - go.getBoundingClientRect().bottom), thing: thing ? Math.round(thing.height) : 999, clear: !shelf || shelf.top >= act.bottom - 1 };
+  const top = Math.min(innerHeight - 8, ...over.map(x => x - 8), ...(bar ? [bar.top - 24] : [])), thing = document.querySelector(".dk-r > :is(.dt, .sv)")?.getBoundingClientRect(), store = document.querySelector(".in-store .dk-room")?.getBoundingClientRect(), first = [...document.querySelectorAll(".dk-l .dk-hi, #dk-q")].map(e => e.getBoundingClientRect()).filter(x => x.height)[0], pills = document.querySelector(".rm-top")?.getBoundingClientRect(), shelf = document.querySelector(".dk-shelf")?.getBoundingClientRect(), act = document.querySelector(".dk-act").getBoundingClientRect();
+  const r = { name: go.textContent.trim(), of: q?.textContent.trim() ?? "", room: Math.round(top - go.getBoundingClientRect().bottom), thing: thing ? Math.round(thing.height) : 999, seen: store?.height && first ? Math.round(first.top - store.top) : null, under: !!pills && !!first && first.top < pills.bottom + 4, past: !!pills && !!store?.height && Math.round(pills.right - store.right + 8), clear: !shelf || shelf.top >= act.bottom - 1 };
   if (title) { q.textContent = was[0]; q.className = was[1]; document.documentElement.lang = was[2]; }
   return r;
 }, title);
@@ -128,7 +128,11 @@ const firstScreens = async p => {
         const at = `${w}x${h}, "${r.of.length > 60 ? r.of.slice(0, 57) + "..." : r.of}"`;
         if (r.room < 0) out.push(`${at}: "${r.name}" is ${-r.room}px too low for the first screen`);
         else if (!r.clear) out.push(`${at}: "${r.name}" lies over the small sheets`);
-        else if (r.thing < 60) out.push(`${at}: what the button is for is ${r.thing}px high`);
+        // Home stands in the store (2027-01-01): there what is seen is the store, and the thing itself is one tap away
+        else if (r.seen !== null && r.seen < 90) out.push(`${at}: ${r.seen}px of the store is seen over the words`);
+        else if (r.seen !== null && r.under) out.push(`${at}: the words run up behind the switch`);
+        else if (r.seen !== null && r.past > 0) out.push(`${at}: the row over the store runs ${r.past}px too far for the picture's edge`);
+        else if (r.seen === null && r.thing < 60) out.push(`${at}: what the button is for is ${r.thing}px high`);
       }
     }
   }

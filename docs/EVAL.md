@@ -35,7 +35,7 @@ Nothing here has run on a real model yet. To start:
 
 ## Last run
 
-**Dry run** on 2026-12-12: a scripted model, no API key. These numbers prove the harness runs end to end (scenarios, turns, tools, graders, judge plumbing, history, A/B and gate); they say nothing about how well a real model does. Run it with a key for that.
+**Dry run** on 2027-01-01: a scripted model, no API key. These numbers prove the harness runs end to end (scenarios, turns, tools, graders, judge plumbing, history, A/B and gate); they say nothing about how well a real model does. Run it with a key for that.
 
 | | |
 |---|---|

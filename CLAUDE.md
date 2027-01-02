@@ -38,10 +38,14 @@ as a visitor's name is (`sgSays`, site/landing.js). After changing either file, 
 street behind it: `npm run lit:pictures`, then `npm run test:lit` and `npm run test:doors`. Words that glow by a text shadow (`.flat`, `.bare`)
 are only for a browser that can have neither.
 
+## The type check is `npx tsc -b`
+
+`tsc -p .` reads a file that lists no files, finds nothing and says nothing (docs/LESSONS.md, 2027-01-01).
+
 ## What the build makes is not in the repo
 
 `site/guides/` (6,760 files), `site/stores-check.js`, `site/email-check.js`, `site/delaware.js`, `site/plan.js`, `site/desk.js`, `site/desk-pdf.js`, `site/door.js`,
-`site/door-maker.js`, `site/where.js`, `site/where.txt`, `site/sign.js`, `site/flag.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six
+`site/door-maker.js`, `site/where.js`, `site/where.txt`, `site/line.js`, `site/card.js`, `site/shift.js`, `site/sign.js`, `site/flag.js`, `site/beam.js`, `dist-single/` and Odelia's server copy (the six
 bundles `npm run build:agent` writes under `supabase/functions/`) are built, never committed. Run `npm run build:agent`
 before the deno tests, `test:e2e` or `test:qa` on a fresh checkout (the last two do it themselves).
 The deploy builds the guides (`npm run guides:build`, the same bytes every time), so the live pages don't depend on a
@@ -88,9 +92,19 @@ headless runs were a tenth of its traffic. A push that changes nothing the site 
 
 - [docs/SECURITY.md](docs/SECURITY.md): what must never ship to the browser.
 
-- [docs/TRIP.md](docs/TRIP.md): Trip by Tor, the founder's travel agency, vendored in `trip/` and served at /trip/ as a
-  preview (sample listings, no checkout). Read it before touching `trip/` or `scripts/trip-site.mjs`; `trip/CLAUDE.md`
-  and `trip/DESIGN.md` are law under that folder. Only the preview build ships until its four switches are on.
+- [docs/LINE.md](docs/LINE.md): the line outside a store before it opens (`/line`, `src/line`): nobody is asked who they are, every number on
+  it is counted. `npm run test:line` after touching any of it.
+
+- [docs/RUN.md](docs/RUN.md): every store, tomorrow (`/run`, and Run in the app): how many people come, what to bake, who practices what, a store copied. Its
+  numbers are measured; change one only from a run of the code that ships. `npm run test:run`.
+
+- [docs/CARDS.md](docs/CARDS.md): a guest's card (`/card`, Run's Guests, `supabase/functions/card`): a line of a scarf a visit. Nobody is asked who they are,
+  nothing is won by chance, and no counter of ours is on it. `npm run test:card`.
+
+- [docs/TRIP.md](docs/TRIP.md): Trip by Tor, the founder's travel agency, vendored in `trip/` and served at /trip/: hotels
+  booked on the page once `LITEAPI_KEY` is set (`supabase/functions/travel`), every other search opening real sellers filled
+  in. Read it before touching any of it; `trip/CLAUDE.md` and `trip/DESIGN.md` are law under that folder. Nothing made up
+  ships: `npm run test:trip` and `npm run test:trip-live`.
 
 ## Anything in the United States: America.gov's route first (the founder, 2026-12-04)
 
@@ -116,6 +130,7 @@ For every task the founder assigns, run this loop, and keep running it until the
 2. Do it.
 3. Check and reconfirm it: run the tests, look at screenshots at 375, 768 and 1280, run `scripts/fit-check.mjs` and
    `scripts/fit-check.mjs --align` (two passes: what fits, and what lines up; docs/LESSONS.md, 2026-12-09).
+   Anything new in the app once more with `--dark`, the app's dark look (docs/LESSONS.md, 2027-01-01).
 4. Score it out of 10 against them, honestly.
 5. Confirm it works as intended, end to end.
 6. Adjust what falls short, then repeat from 1.

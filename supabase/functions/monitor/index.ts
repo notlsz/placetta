@@ -31,7 +31,7 @@ import { HOOK_KINDS, hookData, hookDigest, hookPlan, postHook, type HookKind, ty
 import { dbJobs, pollBatches } from "../_shared/batch.ts";
 import { deadlineRules } from "../_shared/business_rules.ts";
 // @deno-types="../_shared/opening.d.ts"
-import { appealFor, daysLeft, preloadGazetteer, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, review, sweepPlan, noticeKey, reminderNo, textedRows, toldBefore, toldOf, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
+import { appealFor, daysLeft, preloadGazetteer, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, review, sweepPlan, noticeKey, reminderNo, textedRows, toldBefore, toldOf, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS, weekSay } from "../_shared/opening.js";
 import { cityOf, cityRecords, type CityRecord } from "../../../src/opendata.ts";
 import { workspaceToday } from "../../../src/localDay.ts";
 import { renewalInHand } from "../../../src/renewal.ts";
@@ -1186,6 +1186,14 @@ Deno.serve(async (req) => {
     for (const id of watchDue(all, started.getUTCDay(), new Set((recent ?? []).map((r) => r.workspace_id as string))).slice(0, MAX_WATCHES)) {
       const { data: plan } = await admin.rpc("plan_of", { ws: id });
       if (plan === "none") continue;
+      // without the store plan she isn't at work, and a check asked of her only stops there. Their week is said from their own
+      // record (src/week.ts), unless Monday's already told them what is due
+      const { data: paid } = await admin.rpc("plan_paid", { ws: id });
+      if (paid !== true) {
+        const st = states.get(id) ?? null, said = st && !weekAhead(id, st, 0, today) ? weekSay(normalizeState(names.get(id) ?? "", st as Record<string, unknown>), today) : null;
+        if (said) await admin.from("updates").upsert({ workspace_id: id, kind: "agent", title: said.title, body: said.body, dedupe: `plan-week:${said.week}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
+        continue;
+      }
       // in the language the person last used with the agent
       const { data: last } = await admin.from("agent_runs").select("lang").eq("workspace_id", id).eq("kind", "task").order("created_at", { ascending: false }).limit(1);
       const res = await fetch(`${SUPABASE_URL}/functions/v1/agent-run`, {

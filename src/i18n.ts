@@ -14,6 +14,7 @@ export const S = {
   nav_overview: B("Home", "首页"),
   nav_stores: B("Stores", "门店"),
   nav_door: B("Inspections", "迎检"),
+  nav_run: B("Run", "运营"),
   nav_odelia: B("Odelia", "Odelia"),
   nav_work: B("Tasks", "任务"),
   nav_playbooks: B("Playbooks", "手册"),

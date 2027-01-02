@@ -125,6 +125,7 @@ const LegalReader = lazy(() => import("./Legal").then(m => ({ default: m.LegalRe
 // behind their own doors, and fetched once the first screen is quiet (below): Settings, and the Placetta team's own queue
 const Settings = lazy(() => loadSettings().then(m => ({ default: m.Settings })));
 const ops = () => import("./cloud/Ops"), Queue = lazy(() => ops().then(m => ({ default: m.Queue }))), QueueLocked = lazy(() => ops().then(m => ({ default: m.QueueLocked })));
+const RunPage = lazy(() => import("./run/RunPage").then(m => ({ default: m.RunPage })));   // how many walk in tomorrow, what to bake, who stands where (src/run)
 const DoorPage = lazy(() => door().then(m => ({ default: m.DoorPage }))), DoorNow = lazy(() => door().then(m => ({ default: m.DoorNow })));
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
@@ -146,6 +147,7 @@ const NAV: { v: View; k: Key; ob: ObName }[] = [
   { v: "overview", k: "nav_overview", ob: "house" },
   { v: "permits", k: "nav_apps", ob: "frame" },
   { v: "stores", k: "nav_stores", ob: "store" },
+  { v: "run", k: "nav_run", ob: "register" },
   { v: "door", k: "nav_door", ob: "clipboard" },
   { v: "odelia", k: "nav_odelia", ob: "bubble" },
 ];
@@ -617,6 +619,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     me: cloud.me.id,
     // Odelia Network: the businesses connected with this one, read fresh at each call
     peers: async () => (await net.netList(cloud.wsId)).peers,
+    // the stores' own days of sales and the weather over one (tomorrow_at_store); the preview keeps none
+    ...(api.PREVIEW ? {} : { days: () => api.runDays(cloud.wsId), sky: (address: string) => api.skyOf(address) }),
     setting: (key, value) => {
       const v = value.trim().toLowerCase();
       if (key === "theme" && (v === "light" || v === "dark" || v === "system")) { saveTheme(v); return v; }
@@ -1934,6 +1938,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     partner: <PartnerPage lang={lang} sample={!cloud} />,
     finances: <FinancesPage />,
     door: <Suspense fallback={null}><DoorPage /></Suspense>,
+    run: <Suspense fallback={null}><RunPage /></Suspense>,
   }[view];
   // Home's count is everything waiting on the owner: the same list as Home's "Do this next" and "Waiting on you" and the
   // chat's greeting (src/doNext.ts todos), never the approvals alone
