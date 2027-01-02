@@ -558,7 +558,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   commit from the moment it was made. CI on that push (eed7840) passed the score checks and stopped in the same file at
   part 7: the page's address read 850 milliseconds after the answer, while GitHub's machine was drawing a flight and the
   page had not yet written it. That read waits for the address now, as does the press on the page's own answer, and the
-  rest of part 9's limits are the landing's (second push, 2027-01-02; the lesson says what to do the first time).
+  rest of part 9's limits are the landing's (second push, 2027-01-02; the lesson says what to do the first time). That
+  push (4ccebdb) stopped once more, on an eight-second limit for an old browser to reach the home page; e3b241b, with
+  the first mend, had passed whole. Every wait in the file now has the one limit (third push).
 - 2027-01-01, the fixing task (12:48 UTC): this run made the 08:48 run's three changes a second time, and the two runs
   now have a way to see each other. The 08:48 run was still at its checks when this one began and pushed two hours
   later (937e6f7, 14:54 UTC); nothing on GitHub showed its work, so this run read the library again, found the same

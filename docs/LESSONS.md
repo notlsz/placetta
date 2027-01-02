@@ -18730,6 +18730,11 @@ address 850 milliseconds after the answer, when the page writes it 700 after the
 was drawing a flight. It waits for the address now. Three of one kind in one file in a day: when one fixed second is found in a
 walk, every other read in that walk that follows something timed is looked at before the push, not after the next red run.
 
+And it was not kept the first time it was written: that push (4ccebdb) looked at the reads after a pause and left the waits with a
+limit, and CI stopped at one of those, eight seconds for an old browser to reach the home page. Every wait in the file has one
+limit now (`LAND`, 45 seconds), and that one waits for the address to change, not for the home page to finish loading.
+"Looked at" means every place the file names a number of milliseconds, listed by a search and not by eye.
+
 ## 2027-01-01: Denver's one-day-a-line hours took the store's one line whole (found by the autonomy builder, item 126; no filing went out with it)
 
 **What happened.** A store's hours are kept as one line: an app's periods ("MONDAY 11:00-22:00; TUESDAY 11:00-22:00") or
