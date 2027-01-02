@@ -27,7 +27,7 @@ skeptical Chinese franchise owner would.
 
 ## Placetta's baseline, as it stands today
 
-**Business model** (docs/PRICING.md, src/pricing.ts). The store plan is $149 a store a month, billed yearly ($1,788 up
+**Business model** (docs/PRICING.md, src/pricing.ts). The store plan is $149 a store a month, cancel anytime, or $1,490 a year ($1,788 up
 front). A new license is $299, a complex one (liquor, building plan review, import permit) $999, and a renewal the plan
 doesn't cover $99. With 10 or more stores, new licenses are included. The plan preview is free and government fees
 are at cost. Each franchisee usually pays for its own stores, and headquarters sees every store for free. There are no

@@ -12,32 +12,32 @@ import { GO, OK } from "./government.mjs";
 import { faqPart } from "./universities.mjs";
 
 export const PRICE_PATHS = { en: "/pricing", zh: "/zh/pricing", hant: "/zh-hant/pricing" };
-const P = { store: 149, monthly: 179, license: 149, complex: 999, renewal: 99, chain: 10, tm: 2399, dba: 2499 };
+const P = { store: 149, monthly: 149, year: 1490, license: 149, complex: 999, renewal: 99, chain: 10, tm: 2399, dba: 2499 };
 /** What a permit expediter charges a location in a multi-site rollout, before agency fees (PermitPlace's cost guide, docs/PRICING-RESEARCH.md). */
 export const EXPEDITER = { low: 1000, high: 3500, url: "https://permitplace.com/permit-expediter-cost-guide/" };
-/** The packages: the list price, counted. A year is twelve months of the yearly plan; the pilot is month to month. */
+/** The packages: the list price, counted. A year is the yearly plan ($1,490 a location, two months free); the pilot is month to month. */
 export const PACKS = [{ id: "pilot", n: 10, month: true }, { id: "rollout", n: 100 }, { id: "portfolio", n: 500 }, { id: "national", n: 1000 }];
-export const packUsd = p => p.n * (p.month ? P.monthly : P.store * 12);
+export const packUsd = p => p.n * (p.month ? P.monthly : P.year);
 const usd = n => "$" + n.toLocaleString("en-US"), usdZh = n => n.toLocaleString("en-US") + " 美元";
 
 export const PRICE_META = {
   title: { en: "Pricing: Fixed-Price US Licenses, Permits & Trademarks | Placetta", zh: "价格｜美国开店执照许可与商标固定价｜快哉 Placetta" },
-  desc: { en: `Placetta's prices, for one store or five thousand: ${usd(P.store)} a location a month billed yearly, ${usd(P.license)} a license when approved, every new license included from ${P.chain} locations. In USD.`,
-    zh: `快哉价格，一家店到五千家店都写在这里：每家门店每月 ${usdZh(P.store)}，按年计费；每项执照 ${usdZh(P.license)}，获批后收费；${P.chain} 家门店起新执照全部包含。以美元计价。` },
+  desc: { en: `Placetta's prices, for one store or five thousand: ${usd(P.store)} a location a month or ${usd(P.year)} a year, ${usd(P.license)} a license when approved, every new license included from ${P.chain} locations. In USD.`,
+    zh: `快哉价格，一家店到五千家店都写在这里：每家门店每月 ${usdZh(P.store)}，或每年 ${usdZh(P.year)}；每项执照 ${usdZh(P.license)}，获批后收费；${P.chain} 家门店起新执照全部包含。以美元计价。` },
 };
 
 const T = {
   en: {
     h1: 'One store or five thousand. <span class="m">The price is on the page.</span>', who: "Whose stores?", whoPh: "Your company", loc: "locations", loc1: "location", slide: "How many locations",
-    each: "a location a month", sum: "{t} a year, billed yearly.", inc: "Every new license included.", not: "New licenses $149 each, when approved.", get: "Get the proposal", call: "Book a call",
+    each: "a location a month", sum: "{t} a year, billed yearly, two months free.", inc: "Every new license included.", not: "New licenses $149 each, when approved.", get: "Get the proposal", call: "Book a call",
     withL: "We partner with Fortune 500s and hyper-scaling companies across 100+ industries.",
     pp: { h: 'Your proposal is written. <span class="m">Send it to procurement today.</span>', co: "Company", n: "Locations", o: "Opening this year", b: "Billing", y: "Yearly", mo: "Month to month", pdf: "Download the PDF", mail: "Email it", copy: "Copy a link to it", copied: "Copied",
-      doc: "Proposal", for: "Prepared for", you: "Your company", total: "{n} locations, 12 months", total1: "1 location, 12 months", totalM: "{n} locations, one month", totalM1: "1 location, one month", at: "{p} a location a month",
+      doc: "Proposal", for: "Prepared for", you: "Your company", total: "{n} locations, 12 months", total1: "1 location, 12 months", totalM: "{n} locations, one month", totalM1: "1 location, one month", at: "{p} a location a month", atY: "{p} a location a year",
       rows: [["Every new license, permit and registration", "lic"], ["Renewals Odelia files on her own", "inc"], ["Odelia, for your whole team", "inc"], ["Agency fees", "cost"]], inc: "Included", each: "$149 each, when approved", cost: "At cost",
       big: "A named person, invoices with 30 days to pay, a report every week", vs: "To open {o}, an expediter charges {a} to {b} before agency fees.", vsIn: "Here it's included.", vsOut: "Here each license is $149.", src: "PermitPlace's range for a rollout", terms: "Prices as published today, in US dollars. Work starts once both sides have signed an agreement, or when a plan is paid online." },
     plans: { h: 'One price list. <span class="m">It doesn\'t change when we hear your name.</span>', c: [
       ["Start here", "Free", "", "Every license, permit and registration your store needs, with its agency, its fee and its place in line.", "See my list", "/plan", ""],
-      ["One store", P.store, "a store a month", `Billed yearly, or ${usd(P.monthly)} month to month. Every date watched, every renewal Odelia can file, filed. New licenses ${usd(P.license)} each, charged when the agency approves.`, "Get the store plan", "/start", ""],
+      ["One store", P.store, "a store a month", `Month to month, or ${usd(P.year)} a year, two months free. Every date watched, every renewal Odelia can file, filed. New licenses ${usd(P.license)} each, charged when the agency approves.`, "Get the store plan", "/start", ""],
       ["10 stores or more", P.store, "a store a month", "The same plan, and every new license is included. Liquor, plan review and import permits too.", "Make my proposal", "#proposal", "10"],
       ["100 locations or more", P.store, "a location a month", "All of that, with a named person, invoices with 30 days to pay, your contract or ours, and a report every week.", "Book a call", "", ""]] },
     packs: { h: 'Four ways a big company starts. <span class="m">The same price in each.</span>', load: "Make this my proposal", c: [
@@ -52,7 +52,7 @@ const T = {
       ["Finance", ["The plan renews at the same price.", "Agency fees at cost, never marked up.", "Turned down because of our mistake? You pay nothing for it, and we pay back the agency's fee."], ["/terms", "Read the Terms"]]] },
     all: { h: "Every price", head: ["Service", "Price", "Who does it"], rows: [
       ["Free plan preview", "Free", "Placetta"],
-      ["Store plan", `${usd(P.store)} a store a month, billed yearly; ${usd(P.monthly)} month to month`, "Placetta"],
+      ["Store plan", `${usd(P.store)} a store a month, cancel anytime; ${usd(P.year)} a store a year, two months free`, "Placetta"],
       [`New license, with ${P.chain} or more stores on the plan`, "Included", "Placetta"],
       ["New license, permit or registration", `${usd(P.license)}, charged when the agency approves it`, "Placetta"],
       ["FDA food facility registration, new or expired", `${usd(P.license)}, back in full if the FDA doesn't confirm it. <a href="/fda-registration">Order it</a>`, "Placetta"],
@@ -76,15 +76,15 @@ const T = {
   },
   zh: {
     h1: '一家店，或者五千家。<span class="m">价格就在这一页。</span>', who: "谁家的门店？", whoPh: "您的公司", loc: "家门店", loc1: "家门店", slide: "门店数量",
-    each: "每家门店每月", sum: "每年 {t}，按年计费。", inc: "新执照全部包含。", not: "新执照每项 149 美元，获批后收费。", get: "生成报价方案", call: "预约通话",
+    each: "每家门店每月", sum: "每年 {t}，按年计费，免两个月。", inc: "新执照全部包含。", not: "新执照每项 149 美元，获批后收费。", get: "生成报价方案", call: "预约通话",
     withL: "我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。",
     pp: { h: '方案已经写好。<span class="m">今天就能发给采购。</span>', co: "公司", n: "门店数量", o: "今年新开", b: "付款方式", y: "按年", mo: "按月", pdf: "下载 PDF", mail: "用邮件发送", copy: "复制链接", copied: "已复制",
-      doc: "报价方案", for: "致", you: "您的公司", total: "{n} 家门店，12 个月", total1: "1 家门店，12 个月", totalM: "{n} 家门店，1 个月", totalM1: "1 家门店，1 个月", at: "每家门店每月 {p}",
+      doc: "报价方案", for: "致", you: "您的公司", total: "{n} 家门店，12 个月", total1: "1 家门店，12 个月", totalM: "{n} 家门店，1 个月", totalM1: "1 家门店，1 个月", at: "每家门店每月 {p}", atY: "每家门店每年 {p}",
       rows: [["每一项新执照、许可和登记", "lic"], ["Odelia 可自行提交的续期", "inc"], ["整个团队使用 Odelia", "inc"], ["机构规费", "cost"]], inc: "已包含", each: "每项 149 美元，获批后收费", cost: "按成本",
       big: "专属负责人、发票 30 天付款、每周一份报告", vs: "新开 {o} 家，许可代办公司收费 {a} 至 {b}，不含规费。", vsIn: "在这里已经包含。", vsOut: "在这里每项执照 149 美元。", src: "PermitPlace 公布的多店代办价格", terms: "价格以今日公布为准，以美元计价。双方签署协议后，或在线支付方案后，开始办理。" },
     plans: { h: '一份价目表。<span class="m">不会因为您是谁而改变。</span>', c: [
       ["从这里开始", "免费", "", "您的门店需要的每一项执照、许可和登记，写明主管机构、规费和办理顺序。", "查看我的清单", "/zh/plan", ""],
-      ["一家门店", P.store, "每家门店每月", `按年计费，或按月付费 ${usdZh(P.monthly)}。每个日期都有人盯着，Odelia 能办的续期都办好。新执照每项 ${usdZh(P.license)}，机构批准后收取。`, "开通门店方案", "/start?lang=zh", ""],
+      ["一家门店", P.store, "每家门店每月", `按月付费，或每年 ${usdZh(P.year)}，免两个月。每个日期都有人盯着，Odelia 能办的续期都办好。新执照每项 ${usdZh(P.license)}，机构批准后收取。`, "开通门店方案", "/start?lang=zh", ""],
       ["10 家及以上", P.store, "每家门店每月", "同一个方案，新执照全部包含，酒类执照、图纸审查和进口许可也在内。", "生成我的方案", "#proposal", "10"],
       ["100 家及以上", P.store, "每家门店每月", "以上全部，另有专属负责人、发票 30 天付款、用您的合同或我们的合同，以及每周一份报告。", "预约通话", "", ""]] },
     packs: { h: '大公司的四种开始方式。<span class="m">价格都一样。</span>', load: "用作我的方案", c: [
@@ -99,7 +99,7 @@ const T = {
       ["财务", ["方案按同一价格续费。", "机构规费按成本收取，绝不加价。", "因我们的失误被退回？您无需付费，机构规费也由我们退还。"], ["/terms", "阅读服务条款"]]] },
     all: { h: "全部价格", head: ["服务", "价格", "办理方"], rows: [
       ["免费开店许可清单", "免费", "快哉自办"],
-      ["门店方案", `每家门店每月 ${usdZh(P.store)}，按年计费；按月付费 ${usdZh(P.monthly)}`, "快哉自办"],
+      ["门店方案", `每家门店每月 ${usdZh(P.store)}，可随时取消；每家门店每年 ${usdZh(P.year)}，免两个月`, "快哉自办"],
       [`新执照（方案内有 ${P.chain} 家及以上门店）`, "已包含", "快哉自办"],
       ["新执照、许可或登记", `每项 ${usdZh(P.license)}，机构批准后才收取`, "快哉自办"],
       ["FDA 食品设施注册，新注册或失效后重新注册", `${usdZh(P.license)}，FDA 未予确认则全额退还。<a href="/zh/fda-registration">立即办理</a>`, "快哉自办"],
@@ -129,7 +129,7 @@ const LOGO = `<svg class="pp-logo" viewBox="42 40 480 430" aria-hidden="true"><p
 /** The page's body. logos: the partners page's own row, one list for both. */
 export const priceBody = (l, { logos }) => {
   const t = T[l], p = t.pp, d = t.dep, $ = l === "zh" ? usdZh : usd, big = n => (l === "zh" ? `${n.toLocaleString("en-US")}<small> 美元</small>` : usd(n)), wl = s => s.replace(/<[^>]+>/g, ""), start = 100, open = 20, book = `<a class="gv-btn gv-ghost" data-call href="mailto:support@placetta.com?subject=${encodeURIComponent(l === "zh" ? "快哉企业方案" : "Placetta for our company")}">${t.call}</a>`;
-  const words = { money: l === "zh" ? "{n} 美元" : "${n}", loc: t.loc, loc1: t.loc1, sum: t.sum, inc: t.inc, not: t.not, pp: { total: p.total, total1: p.total1, totalM: p.totalM, totalM1: p.totalM1, at: p.at, inc: p.inc, each: p.each, vs: p.vs, vsIn: p.vsIn, vsOut: p.vsOut, you: p.you, copied: p.copied, doc: p.doc }, packs: Object.fromEntries(PACKS.map(x => [x.id, [x.n, x.month ? "m" : "y"]])), rate: { y: P.store, m: P.monthly }, ex: [EXPEDITER.low, EXPEDITER.high], chain: P.chain,
+  const words = { money: l === "zh" ? "{n} 美元" : "${n}", loc: t.loc, loc1: t.loc1, sum: t.sum, inc: t.inc, not: t.not, pp: { total: p.total, total1: p.total1, totalM: p.totalM, totalM1: p.totalM1, at: p.at, atY: p.atY, inc: p.inc, each: p.each, vs: p.vs, vsIn: p.vsIn, vsOut: p.vsOut, you: p.you, copied: p.copied, doc: p.doc }, packs: Object.fromEntries(PACKS.map(x => [x.id, [x.n, x.month ? "m" : "y"]])), rate: { y: P.year, m: P.monthly }, ex: [EXPEDITER.low, EXPEDITER.high], chain: P.chain,
     mail: l === "zh" ? ["快哉报价方案：{who}", "快哉为 {who} 准备的报价方案：\n{line}：{sum}\n\n{link}"] : ["Placetta proposal for {who}", "Placetta's proposal for {who}.\n{line}: {sum}\n\n{link}"] };
   return `<section class="pr-hero" data-pr>
 <div class="gv-w pr-in">
@@ -143,7 +143,7 @@ export const priceBody = (l, { logos }) => {
 <p class="pr-k">${[1, 10, 100, 1000, 5000].map(n => `<button type="button" data-to="${n}">${n.toLocaleString("en-US")}</button>`).join("")}</p>
 </form>
 <div class="pr-say">
-<p class="pr-sum"><span data-sum>${t.sum.replace("{t}", $(start * P.store * 12))}</span> <span data-inc>${t.inc}</span></p>
+<p class="pr-sum"><span data-sum>${t.sum.replace("{t}", $(start * P.year))}</span> <span data-inc>${t.inc}</span></p>
 <p class="gv-ctas"><a class="gv-btn" href="#proposal" data-get>${t.get}</a>${book}</p>
 </div>
 </div>
@@ -157,7 +157,7 @@ export const priceBody = (l, { logos }) => {
 <div class="pp-sheet" data-sheet>
 <div class="pp-top">${LOGO}<p><b>${p.doc}</b><time data-day></time></p></div>
 <p class="pp-for"><span>${p.for}</span><b data-name>${p.you}</b></p>
-<div class="pp-big"><p><b data-line>${p.total.replace("{n}", start)}</b><b data-total>${$(start * P.store * 12)}</b></p><p><span data-at>${p.at.replace("{p}", $(P.store))}</span></p></div>
+<div class="pp-big"><p><b data-line>${p.total.replace("{n}", start)}</b><b data-total>${$(start * P.year)}</b></p><p><span data-at>${p.atY.replace("{p}", $(P.year))}</span></p></div>
 <ul class="pp-rows">${p.rows.map(([a, k]) => `<li><span>${a}</span><b${k === "lic" ? " data-lic" : ""}>${k === "cost" ? p.cost : p.inc}</b></li>`).join("")}<li data-bigrow><span>${p.big}</span><b>${p.inc}</b></li></ul>
 <p class="pp-vs"><span data-vs>${p.vs.replace("{o}", open).replace("{a}", $(open * EXPEDITER.low)).replace("{b}", $(open * EXPEDITER.high))} ${p.vsIn}</span></p>
 <p class="pp-terms">${p.terms}</p>

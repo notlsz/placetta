@@ -5,7 +5,7 @@ in `docs/PRICING-RESEARCH.md`. Never quote a number that isn't on this page.
 
 ## The prices, from memory
 
-**$149 a store a month, billed yearly ($179 month to month). $149 a new license. $999 a complex one. Both are charged
+**$149 a store a month, cancel anytime (or $1,490 a year, two months free). $149 a new license. $999 a complex one. Both are charged
 when the agency decides, not when the owner approves. $99 a renewal the plan doesn't cover. The plan preview is free.
 Government fees at cost.**
 
@@ -14,7 +14,7 @@ Government fees at cost.**
   it down for a reason that isn't Placetta's mistake (zoning, not eligible by law, wrong or incomplete information from
   the business, or the business withdrew it). Turned down because of a Placetta mistake: nothing is charged.
 
-- The **store plan** ($1,788 a store a year) covers tracking every license and renewal date, renewal monitoring,
+- The **store plan** ($1,490 a store a year) covers tracking every license and renewal date, renewal monitoring,
   rule-change alerts, the document vault, Odelia for the whole team, and every renewal Odelia files on her own.
 - **10 or more stores on the plan:** every new license is included too. This is the plan to lead with for chains.
 
@@ -25,11 +25,11 @@ Government fees at cost.**
    from memory.
 2. **Count the new licenses.** Each is $149. Each one on the complex list is $999. Anything staff earn themselves
    (food handler cards, food manager certificates) and inspections inside a permit are tracked free.
-3. **Add the store plan:** $1,788 a store a year.
+3. **Add the store plan:** $1,490 a store a year.
 4. **Say the government fees separately,** from the plan, at cost. Never fold them into Placetta's price.
 
 Worked example (Placetta's own plan for a restaurant in San José): 9 licenses × $149 + 2 building plan reviews × $999
-= **$3,339 to open**, each charged when the agency decides, plus **$1,788** for the first year of the store plan, plus agency fees at cost.
+= **$3,339 to open**, each charged when the agency decides, plus **$1,490** for the first year of the store plan, plus agency fees at cost.
 
 ## The complex list (fixed; nothing else is $999)
 

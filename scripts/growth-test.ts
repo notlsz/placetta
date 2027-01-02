@@ -127,7 +127,7 @@ export function growthTests(ok: Ok, eq: Eq) {
     ok(d.zh.includes("自动续费") && consentLine.zh.length > 0, "and in Chinese");
     // headquarters paying agrees to the whole charge, its minimum with it, and to nothing that isn't so: until 2027-01-01 it read "$1,788 a year" beside $25,000
     const q1 = hqQuote({ billTo: "hq", tier: "essentials", locations: 1, people: 1 }), hd = disclosure({ years: 1, tier: "essentials", locations: 1, hqYearUsd: q1.yearUsd });
-    ok(hd.en.includes("one year at $25,000 a year") && hd.en.includes("the 1 location that has joined") && hd.en.includes("$1,788 a year, past the headquarters minimum") && hd.en.includes("on this page") && !/15 to 45 days|Settings, Billing/.test(hd.en) && hd.zh.includes("每年 $25,000"),
+    ok(hd.en.includes("one year at $25,000 a year") && hd.en.includes("the 1 location that has joined") && hd.en.includes("$1,490 a year, past the headquarters minimum") && hd.en.includes("on this page") && !/15 to 45 days|Settings, Billing/.test(hd.en) && hd.zh.includes("每年 $25,000"),
       "headquarters is shown the year's whole charge before it agrees", hd.en);
     eq(yearUsd({ years: 1, tier: "essentials", locations: 2 }), PUBLISHED.essentialsMonth * 24, "the year at the published price");
     eq([termYearCents("essentials", 1), termYearCents("essentials", 2), termYearCents("essentials", 3), termYearCents("pro", 2), termYearCents("pro", 3)], [178800, 169860, 160920, 340860, 322920], "5% off for two years, 10% for three, to the cent");
@@ -174,7 +174,7 @@ export function growthTests(ok: Ok, eq: Eq) {
     ok(f.yearUsd === 0 && /Headquarters pays nothing to see them all/.test(f.lines[0].en), "franchisees pay: headquarters pays nothing, as the landing page says");
     const h = hqQuote({ billTo: "hq", tier: "essentials", locations: 15, people: 60 });
     const extra = 60 - 15 * APPROVED.includedPeoplePerLocation;
-    eq([h.locationsUsd, h.extraPeople, h.peopleUsd, h.topUpUsd, h.yearUsd], [15 * 1788, extra, extra * APPROVED.personYearUsd, 0, 15 * 1788 + extra * APPROVED.personYearUsd], "locations and people drive the price");
+    eq([h.locationsUsd, h.extraPeople, h.peopleUsd, h.topUpUsd, h.yearUsd], [15 * 1490, extra, extra * APPROVED.personYearUsd, 0, 15 * 1490 + extra * APPROVED.personYearUsd], "locations and people drive the price");
     eq(hqQuote({ billTo: "hq", tier: "essentials", locations: 2, people: 2 }).yearUsd, PUBLISHED.hqFromYear, "the published $25,000 floor");
     eq([cleanCode("https://placetta.com/app/settings/team?hq=" + "a".repeat(64)), cleanCode("short"), cleanCode(" ab-cd ".repeat(4) + "x".repeat(10))], ["a".repeat(64), null, "abcd".repeat(4) + "x".repeat(10)], "an invite code from a link or pasted");
     eq(inviteLink("https://placetta.com/", "abc"), "https://placetta.com/app/settings/team?hq=abc", "the invite link opens where an owner joins");

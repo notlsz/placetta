@@ -1,3 +1,10 @@
+# Price change: 2026-12-13 (no new Terms version)
+
+> The founder: "change listed price to 149". The Terms' "Plans and billing" line now reads $149 a store a month,
+> month to month, or $1,490 a store a year billed yearly (was $149 a month billed yearly, $1,788 a year, or $179 month
+> to month), English and Chinese. No re-acceptance: the price only goes down, and every existing subscription keeps the
+> Stripe price it was bought at until it is changed with the owner's agreement.
+
 # Legal changes: version 2026-12-09
 
 > Published on the founder's instruction (2026-12-09), without counsel review. Migration

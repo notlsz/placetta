@@ -53,7 +53,7 @@ function SimplePlans({ reason, prices, onClose }: { reason: "start" | "file"; pr
             </div>
             {monthly
               ? <span className="price">{money(SIMPLE.planStoreMonthlyUsd)}<small>{zh ? " /店/月，可随时取消" : " a store a month, cancel anytime"}</small></span>
-              : <span className="price">{money(SIMPLE.planStoreMonthUsd)}<small>{zh ? ` /店/月，按年计费（${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元）` : ` a store a month, billed yearly (${money(PLAN_STORE_YEAR_USD)})`}</small></span>}
+              : <span className="price">{money(PLAN_STORE_YEAR_USD)}<small>{zh ? " /店/年，按年计费，免两个月" : " a store a year, billed yearly, two months free"}</small></span>}
             {!monthly && <p className="note plan-save">{b(B(`Save ${money(PLAN_STORE_YEAR_SAVES_USD)} a store a year`, `每家门店每年节省 ${PLAN_STORE_YEAR_SAVES_USD} 美元`))}</p>}
             <ul>{([["Every license and renewal date tracked", "跟踪每一项执照与续期日期"], ["Renewal monitoring and rule-change alerts", "续期监控与规则变化提醒"], ["Your document vault", "文件库"], ["Odelia, in chat, for your whole team", "Odelia 聊天，全团队可用"], ["Every renewal Odelia files on her own, included", "Odelia 自行提交的续期全部包含"], [`${SIMPLE.chainMinStores} or more stores: every new license included too`, `${SIMPLE.chainMinStores} 家及以上门店：每项新执照也全部包含`]] as [string, string][]).map(([en, z], i) => <li key={i}><I.check />{zh ? z : en}</li>)}</ul>
             {onPlan ? <p className="note">{b(B("You're on the store plan.", "您已开通门店方案。"))}</p> : <>

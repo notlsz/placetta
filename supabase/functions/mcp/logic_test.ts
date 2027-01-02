@@ -295,7 +295,7 @@ Deno.test("selling to agents: quote prices the whole job, request_order saves an
   assert(!q.isError, JSON.stringify(q.content).slice(0, 300));
   const t = q.structuredContent.totals as Record<string, number>;
   assert(t.placetta_first_year_usd === t.placetta_license_fees_usd + t.store_plan_first_year_usd && t.due_today_usd === 0, JSON.stringify(t));
-  assertEquals((q.structuredContent.store_plan as { first_year_usd: number }).first_year_usd, 3 * 1788);
+  assertEquals((q.structuredContent.store_plan as { first_year_usd: number }).first_year_usd, 3 * 1490);
   assert(/^PQ-/.test(String(q.structuredContent.quote_id)) && new URL(String((q.structuredContent.order as { start_url: string }).start_url)).pathname === "/app/");
   const chain = await structured(await off.post(call("quote", { business: "restaurant", place: "Austin, TX", stores: 12, billing: "month" })));
   assertEquals((chain.structuredContent.totals as Record<string, number>).placetta_license_fees_usd, 0, "10+ stores: new licenses are included");

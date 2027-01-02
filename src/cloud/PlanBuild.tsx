@@ -8,7 +8,7 @@ import { canFileLine, firstRunFacts, restLine, untilSay, whoFiles, yearlyLine, t
 import { estimateSay } from "../smart";
 import { HingeLine } from "../OpeningEstimate";
 import { placeLabel, zhPlace } from "../plan/line";
-import { SIMPLE } from "../pricing.ts";
+import { PLAN_STORE_YEAR_USD, SIMPLE } from "../pricing.ts";
 import { paperApp } from "../firstAnswers";
 import { fillable } from "../forms/fill";
 import { Guard } from "../SafeBoundary";
@@ -142,7 +142,7 @@ export function PlanBuild({ lang, ws, desk, place, instant, busy, err, onBack, o
               : <button type="button" className="sbtn ink big" disabled={busy} onClick={onNext} data-plan-next="" autoFocus={!visitor}>{busy ? "…" : visitor ? (zh ? "保存计划，免费" : "Save my plan, free") : unread ? (zh ? "让 Odelia 逐项核实" : "Have Odelia confirm them") : zh ? "填写第一份申请" : "Fill my first application"}</button>}
             </span>
           </div>
-          <p className="pv-hint">{visitor && onStart ? (zh ? `每家门店每月 ${SIMPLE.planStoreMonthlyUsd} 美元，按年付费则每月 ${SIMPLE.planStoreMonthUsd} 美元。不经您同意，不提交、不付款。` : `$${SIMPLE.planStoreMonthlyUsd} a store a month, or $${SIMPLE.planStoreMonthUsd} billed yearly. Nothing is filed or paid without you.`)
+          <p className="pv-hint">{visitor && onStart ? (zh ? `每家门店每月 ${SIMPLE.planStoreMonthlyUsd} 美元，按年付费为 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元（免两个月）。不经您同意，不提交、不付款。` : `$${SIMPLE.planStoreMonthlyUsd} a store a month, or $${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} a year (two months free). Nothing is filed or paid without you.`)
             : visitor ? (zh ? "保存免费。开通门店方案后，Odelia 会填好第一份申请，等您批准。不经您同意，不提交、不付款。" : "Saving it is free. On the store plan, Odelia fills your first application for you to approve. Nothing is filed or paid without you.")
             : unread ? (zh ? "回答 3 个问题，Odelia 就开始查阅每个机构的官方页面，逐项核实要求。" : "3 answers, then Odelia reads each agency's own page and confirms what it asks for.")
             : zh ? "回答 3 个问题，再开通门店方案，Odelia 就会填好第一份申请，等您批准。" : "3 answers, then the store plan, and Odelia fills your first application for you to approve."}

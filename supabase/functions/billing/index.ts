@@ -23,7 +23,7 @@ import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, HQ_MINIM
   returnOrigins, safeReturn, simpleApproval, simpleQuote, type Store, storesFrom, STRIPE_FAILED, LIVE_SUB, packCheckoutParams, SIMPLE_PACK_CREDIT_USD, syncStep } from "./logic.ts";
 import { moduleById } from "../../../src/modules.ts";
 import { giftCreditParams, normalizeCode } from "./gift.ts";
-import { APPROVED, chargedOnApproval, MODULE_PRICES, planTerms, OWNER_PRICE_ENV, priceModelOf, PUBLISHED, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
+import { APPROVED, chargedOnApproval, MODULE_PRICES, planTerms, OWNER_PRICE_ENV, PLAN_STORE_YEAR_USD, priceModelOf, PUBLISHED, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
 import { OUTCOME_NOTICE, stripeRaw, sweep, type Claimed, type Notice } from "../_shared/outcome.ts";
 // The simple model (src/pricing.ts SIMPLE, docs/PRICING.md), for every workspace that wasn't a customer before it shipped
 // (billing.price_model = 'simple'). Customers from before ('legacy') keep the plans above, and the old checkouts stay
@@ -35,7 +35,7 @@ import { OUTCOME_NOTICE, stripeRaw, sweep, type Claimed, type Notice } from "../
 //   STRIPE_PRICE_LICENSE_COMPLEX   $999 one time, a license on the complex list (liquor, building plan review, import
 //                                  permits), charged the same way
 //   STRIPE_PRICE_RENEWAL           $99 one time, a renewal the plan doesn't include, after the owner's one-tap approval
-//   STRIPE_PRICE_STORE_PLAN        $1,788 a year: the store plan, $149 a store a month, billed yearly
+//   STRIPE_PRICE_STORE_PLAN        $1,490 a year: the store plan, billed yearly (two months free)
 //   license_quote   what this filing costs, shown before approval: $299, $999, a $99 renewal, free, or included (a
 //                   renewal Odelia files on her own, on the store plan; everything, with 10 or more stores on it)
 //   license_pay     that filing, approved at the price shown. A new or complex license (outcome pricing): the card is
@@ -290,7 +290,7 @@ async function hqAction(body: Record<string, unknown>, user: { id: string; email
         // the location line: the store plan's yearly price (or, for a brand plan from before, its own price)
         const item = (sub.items?.data ?? []).find((i: { price?: { id?: string; lookup_key?: string | null } }) => storePlanItemOf(i.price, env) === "plan" || !!itemOf(i.price, env) && itemOf(i.price, env) !== "pack");
         const people = (sub.items?.data ?? []).find((i: { price?: { id?: string } }) => !!i.price?.id && i.price.id === env(OWNER_PRICE_ENV.hqPerson.env))?.quantity ?? 0;
-        const step = hqSyncStep(sub.items?.data ?? [], item, { locations: c.locations, locationUsd: PUBLISHED.essentialsMonth * 12, floorUsd: PUBLISHED.hqFromYear, peopleUsd: people * APPROVED.personYearUsd });
+        const step = hqSyncStep(sub.items?.data ?? [], item, { locations: c.locations, locationUsd: PLAN_STORE_YEAR_USD, floorUsd: PUBLISHED.hqFromYear, peopleUsd: people * APPROVED.personYearUsd });
         if (step) await stripe(`subscriptions/${encodeURIComponent(String(plan.subscription_id))}`, step);
       }
       const { data: n } = await admin.rpc("hq_cover_apply", { p_email: email });
@@ -298,7 +298,7 @@ async function hqAction(body: Record<string, unknown>, user: { id: string; email
     }
     if (!ok) return fail(409, "nothing_to_bill", plan.bill_to === "hq" ? "No location has joined yet. Send an invite first." : "Franchisees pay for their own stores on this plan.");
     if (body.renewal_consent !== true) return fail(400, "consent_required", "Agree to the renewal terms first.", "请先同意续费条款。");
-    // a location: the store plan's yearly price ($1,788, the same $149 a month). Pro has no current price: the team quotes.
+    // a location: the store plan's yearly price ($1,490). Pro has no current price: the team quotes.
     const loc = tier === "essentials" ? await simplePrice("plan") : null;
     if (!loc) {
       await teamQuote(null, `Quote the brand plan (${tier}) for ${email}`, { hq_email: email, tier, locations: quote.locations }, `quote:hq:${email}:${tier}`);
@@ -577,7 +577,7 @@ Deno.serve(async (req) => {
       const all = await stores(ws);
       const qty = planQuantity(all.length);
       if (Number(body.shown_stores) !== qty) return fail(409, "price_changed", "The number of stores changed since it was shown. Look at the price again. Nothing was charged.", "门店数量已与显示时不同，请重新查看价格。未收取任何费用。");
-      // yearly ($149 a store a month, billed yearly) or month to month ($179, cancel anytime); each from its own approved price
+      // yearly ($1,490 a store) or month to month ($149, cancel anytime); each from its own approved price
       const interval = planIntervalOf(body.interval);
       if (!interval) return fail(400, "bad_interval", "Choose yearly or monthly.", "请选择按年或按月。");
       const chain = await simplePrice(interval === "month" ? "planMonthly" : "plan");

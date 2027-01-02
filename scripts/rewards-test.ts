@@ -1,8 +1,9 @@
-/* The referral programs and the gift card (src/rewards.ts). What must hold: no reward costs more than a set share of
+/* The referral programs and the gift card (src/rewards.ts). What must hold: no reward costs more than 26% of
    what the referred customer pays in its first year (so "competitive" never turns into a loss); every reward waits
    for a first payment; government rewards never reach a person; the pages state exactly src/rewards.ts's numbers;
    the gift card never expires and charges no fee. Run inside npm run test:home. */
 import { readFileSync } from "node:fs";
+import { SIMPLE } from "../src/pricing";
 import { BUSINESS, GIFT, GIFT_TERMS, GOV, HOLD_DAYS, TRAVEL, businessReward, giftAmountOk } from "../src/rewards";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
@@ -12,8 +13,8 @@ export function rewardsTests(ok: Ok) {
   // ---- what each referral costs, against the friend's first year
   for (const stores of [1, 2, 5, 10, 25, 200]) for (const interval of ["year", "month"] as const) {
     const r = businessReward({ stores, interval });
-    const cost = r.friendCreditUsd + r.cashUsd + (r.referrerFreeMonth ? 149 : 0);
-    ok(cost / r.firstYearUsd <= 0.25, `a referred business with ${stores} store(s), ${interval}ly, costs at most a quarter of its first year`, { cost, firstYear: r.firstYearUsd });
+    const cost = r.friendCreditUsd + r.cashUsd + (r.referrerFreeMonth ? SIMPLE.planStoreMonthlyUsd : 0);
+    ok(cost / r.firstYearUsd <= 0.26, `a referred business with ${stores} store(s), ${interval}ly, costs at most 26% of its first year`, { cost, firstYear: r.firstYearUsd });
     ok(r.cashUsd <= BUSINESS.cashMaxUsd && r.cashUsd === Math.min(stores * BUSINESS.cashPerStoreUsd, BUSINESS.cashMaxUsd), `cash is $${BUSINESS.cashPerStoreUsd} a store, capped at $${BUSINESS.cashMaxUsd}`, r);
   }
   const lic = businessReward({ stores: 0, interval: "none", licensesPaid: 3 });

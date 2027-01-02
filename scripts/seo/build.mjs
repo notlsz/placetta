@@ -47,9 +47,9 @@ import { READERS, readerBody } from "./reader-pages.mjs";
 import { transformSync } from "esbuild";
 
 // what a partner earns on one restaurant (explained at /partners below); the home page says the same figure
-const PT_STORE = { plan: 1788, fees: 3339 }; // a restaurant's first year on Placetta, from its own price
+const PT_STORE = { plan: 1490, fees: 3339 }; // a restaurant's first year on Placetta, from its own price
 const PT_PART = [PT_STORE.plan * 0.20 * 3, PT_STORE.fees * 0.20]; // three years of the plan, one opening's license fees
-const PT_PER = Math.round((PT_PART[0] + PT_PART[1]) * 100) / 100; // 1740.6
+const PT_PER = Math.round((PT_PART[0] + PT_PART[1]) * 100) / 100; // 1561.8
 
 const CHECK = process.argv.includes("--check");
 const TODAY = process.env.SEO_TODAY ?? new Date().toISOString().slice(0, 10);
@@ -703,7 +703,7 @@ infoPage({
    numbers are the program's own terms (pa.DEFAULT_TERMS: 20% of the plan and 20% of license fees for 36 months, matched to HubSpot, Shopify and Gusto; a business is
    the partner's when it first arrives through the link or code and signs up within 90 days) and Placetta's own price
    for a restaurant in San José (site/landing.js price.m.s2: 9 licenses at $149 and 2 plan reviews at $999, $3,339, and
-   a year on the store plan, $1,788). Resale is 20% off list (Gusto's firm billing); visas and other services earn the same 20%, added at payout by hand.
+   a year on the store plan, $1,490). Resale is 20% off list (Gusto's firm billing); visas and other services earn the same 20%, added at payout by hand.
    The dashboard in the hero is an illustration, its figures the terms applied to list prices. A request adds a row to
    public.plan_requests (source "partner"); site/partners.js sends it and runs the calculator. Styles: government.css,
    then partners.css. */
@@ -736,7 +736,7 @@ const ptBody = l => {
       ["visas", "出行", "旅行社、大学和雇主", "推荐需要签证的旅客，签证按政府官方表格准备。每份签证，您获得快哉服务费的 20%。"]],
     cH: "为这样的公司而设。", cM: "找到您所在的一类。", cL: "公司类别", you: "贵公司",
     eH: "这笔钱怎么算出来的。", eM: "按快哉自己的价格计算。",
-    eRows: [["门店方案", "每家店每年方案费用 1,788 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]], eIn: "连锁的方案已包含新执照", eSum: "三年合计",
+    eRows: [["门店方案", "每家店每年方案费用 1,490 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]], eIn: "连锁的方案已包含新执照", eSum: "三年合计",
     eNote: "以餐厅估算，并假设每家店都留用方案三年。同一客户达到 10 家店，新执照已包含在方案中，您的 20% 按方案计算。9 项执照每项 149 美元、2 次图纸审查每次 999 美元，加上三年的门店方案，价格取自快哉为圣何塞一家餐厅制定的计划；续期和其他服务另计。其他业态所需执照有多有少。政府规费按实际金额直接付给各机构，不计佣金。",
     sH: "如何加入。", sM: "四步。",
     steps: [["申请", "介绍贵机构、您的客户和您服务的市场。"], ["审核", "合作伙伴团队人工审核每一份申请，只接受客户要开店、扩张或出行的机构。获批后，条款书面确认。"], ["启用", "第一天就拿到推荐链接、推荐码、二维码、开店计划框、合作伙伴 API 和后台。"], ["获得佣金", "三年内每家商家付款，您都获得 20%，每月结束后银行转账支付。商家首次通过您的链接或推荐码到达并在 90 天内注册，即算作您的推荐。"]],
@@ -771,7 +771,7 @@ const ptBody = l => {
       ["visas", "Travel", "Travel agencies, universities and employers", "Send travelers for visas prepared from the government's own form. Earn 20% of Placetta's fee on every visa."]],
     cH: "Built for companies like these.", cM: "Find your kind.", cL: "Kinds of company", you: "Your company",
     eH: "How that adds up.", eM: "From Placetta's own prices.",
-    eRows: [["The store plan", "20% of $1,788 a store a year, for 3 years"], ["New licenses", "20% of $3,339 a store in opening license fees"]], eIn: "Included in a chain's plan", eSum: "Over three years",
+    eRows: [["The store plan", "20% of $1,490 a store a year, for 3 years"], ["New licenses", "20% of $3,339 a store in opening license fees"]], eIn: "Included in a chain's plan", eSum: "Over three years",
     eNote: "An estimate for restaurants that keep the plan for three years. Once one client has 10 stores, its new licenses are included in the plan and your 20% is of the plan. The numbers: 9 licenses at $149 and 2 plan reviews at $999, and three years on the store plan, priced from Placetta's own plan for a restaurant in San José; renewals and other services earn more. Other businesses need fewer or more licenses. Government fees go straight to each agency and earn nothing.",
     sH: "How to join.", sM: "Four steps.",
     steps: [["Apply", "Tell us about your organization, your clients and the markets you serve."], ["Get approved", "The partner team reviews every application by hand and accepts organizations whose clients open, expand or travel. Approved partners get terms in writing."], ["Enable", "Your link, code, QR code, plan box, Partner API and dashboard, ready on day one."], ["Earn", "Earn 20% for three years as each business pays, by bank transfer after each month closes. A business is yours when it first arrives through your link or code and signs up within 90 days."]],
@@ -1724,7 +1724,7 @@ function moneyPage(m, lang) {
     ld.push({ "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name: tm ? "US trademark registration" : "US licenses, permits and trademarks",
       serviceType: tm ? "Trademark registration" : "Business licenses, permits and registrations", provider: { "@id": ORG_ID }, areaServed: "US", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
       offers: tm ? [offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)]
-        : [offer("Store plan, billed yearly", 149, "store a month"), offer("Store plan, month to month", 179, "store a month"), offer("New license, permit or registration", 149, "license"),
+        : [offer("Store plan, month to month", 149, "store a month"), offer("Store plan, billed yearly", 1490, "store a year"), offer("New license, permit or registration", 149, "license"),
           offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] });
   }
   html = block(html, "head", head({ path, title, desc, zh: zhish, locale: zhish ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(m), ld }), "</title>");
@@ -1736,7 +1736,7 @@ for (const lang of ["en", "zh", "hant"]) onePage({ paths: PRICE_PATHS, meta: PRI
   headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/price.css">\n<script src="/city.js" defer></script>\n<script src="/price.js" defer></script>\n`,
   ld: ({ path, htmlLang, L, conv }) => { const offer = (name, price, unit) => ({ "@type": "Offer", name, price, priceCurrency: "USD", ...(unit ? { priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "USD", unitText: unit } } : {}), seller: { "@id": ORG_ID } }); return [
     { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name: "US licenses, permits and trademarks", serviceType: "Business licenses, permits and registrations", provider: { "@id": ORG_ID }, areaServed: "US", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
-      offers: [offer("Store plan, billed yearly", 149, "store a month"), offer("Store plan, month to month", 179, "store a month"), offer("New license, permit or registration", 149, "license"), offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] },
+      offers: [offer("Store plan, month to month", 149, "store a month"), offer("Store plan, billed yearly", 1490, "store a year"), offer("New license, permit or registration", 149, "license"), offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] },
     { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", inLanguage: htmlLang, mainEntity: priceFaq(L).map(([q, a]) => ({ "@type": "Question", name: conv(q), acceptedAnswer: { "@type": "Answer", text: conv(a.replace(/<[^>]+>/g, "")) } })) }]; } }, lang);
 /* ------------------------------------------------------------ what is sold on a page of its own, one page a language:
    the FDA renewal and registration (scripts/seo/fda.mjs), Delaware's report (scripts/seo/delaware.mjs). Prices and dates

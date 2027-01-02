@@ -2,8 +2,8 @@
    file since 2026-12-30, scripts/seo/pricing.mjs), opening a store in the USA and the US trademark, each in English and Chinese. Built by scripts/seo/build.mjs
    into real pages with their own canonical, hreflang for en, zh-Hans, zh-Hant and x-default, and a sitemap entry.
 
-   Prices are the published ones (src/publishedPrices.ts, from site/landing.js): $149 a store a month billed yearly or $179
-   month to month, $149 a license when approved, $999 for a liquor license, building plan review or import permit, $99 for a
+   Prices are the published ones (src/publishedPrices.ts, from site/landing.js): $149 a store a month, or $1,490 a store a
+   year (two months free), $149 a license when approved, $999 for a liquor license, building plan review or import permit, $99 for a
    renewal outside the plan. The trademark prices are the founder's ($2,399 a class, $2,499 with a DBA) and depend on the
    partner US attorney: no partner firm has signed yet, so the pages never call the price guaranteed or name an attorney.
    The USPTO facts ($350 base fee a class; a US attorney for anyone domiciled outside the US) are the ones the answer guide
@@ -11,7 +11,7 @@
    The US visa isn't sold (California's immigration consultant rules): L-1 is a link to free guidance only. */
 
 export const TM = { class: 2399, dba: 2499, uspto: 350 };
-const P = { store: 149, monthly: 179, license: 149, complex: 999, renewal: 99 };
+const P = { store: 149, year: 1490, license: 149, complex: 999, renewal: 99 };
 const usd = n => "$" + n.toLocaleString("en-US");
 const usdZh = n => n.toLocaleString("en-US") + " 美元";
 
@@ -94,11 +94,11 @@ export const MONEY = [
     body: {
       en: [p(`A store in the USA needs filings at four levels: federal, state, county and city. Which ones depends on the exact address and the business. Odelia, Placetta's AI agent, maps them for your address, fills the official forms from your documents, and files each one when you approve, in English or Chinese.`),
         `<h2>What it takes</h2>`, steps("en"), `<h2>What it costs</h2>`,
-        p(`${usd(P.license)} a license, charged when the agency approves it; ${usd(P.complex)} for a liquor license, building plan review or import permit; ${usd(P.store)} a store a month, billed yearly, to keep every license current. <a href="/pricing">See every price</a>.`),
+        p(`${usd(P.license)} a license, charged when the agency approves it; ${usd(P.complex)} for a liquor license, building plan review or import permit; ${usd(P.store)} a store a month, or ${usd(P.year)} a year, to keep every license current. <a href="/pricing">See every price</a>.`),
         p(`Guides by city: <a href="/guides/">license guides for every US city we cover</a>. Brand protection: <a href="/us-trademark-for-chinese-companies">the US trademark, for companies based abroad too</a>.`), START.en],
       zh: [p(`在美国开一家门店，需要在联邦、州、县、市四个层级办理手续，具体办哪些取决于门店地址和业态。快哉的 AI 代理 Odelia 按您的地址梳理清单，用您的资料填好官方表格，经您确认后逐项提交，中英文均可。`),
         `<h2>需要办什么</h2>`, steps("zh"), `<h2>费用</h2>`,
-        p(`每项执照 ${usdZh(P.license)}，机构批准后才收取；酒类执照、建筑图纸审查或进口许可每项 ${usdZh(P.complex)}；门店方案每家门店每月 ${usdZh(P.store)}，按年计费，保持每项执照有效。<a href="/zh/pricing">查看全部价格</a>。`),
+        p(`每项执照 ${usdZh(P.license)}，机构批准后才收取；酒类执照、建筑图纸审查或进口许可每项 ${usdZh(P.complex)}；门店方案每家门店每月 ${usdZh(P.store)}，或每年 ${usdZh(P.year)}，保持每项执照有效。<a href="/zh/pricing">查看全部价格</a>。`),
         p(`按城市查看：<a href="/guides/zh/">各城市开店执照指南</a>。保护品牌：<a href="/zh/us-trademark">美国商标注册</a>。外派员工：<a href="/visas/united-states">L1签证（免费指引）</a>。`), START.zh],
     } },
   { key: "trademark", en: "/us-trademark-for-chinese-companies", zh: "/zh/us-trademark", hant: "/zh-hant/us-trademark", service: "trademark",
