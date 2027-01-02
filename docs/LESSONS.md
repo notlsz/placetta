@@ -18527,3 +18527,18 @@ taken once, at the start; and `push -f` writes over whatever is there.
 at the branch again before it commits, and pushes there only with `--force-with-lease` against what it just fetched, and only
 over a commit that is on main, its own, or more than eight hours old (docs/FLOW-RUNS.md, "The fixing task").
 
+
+## 2027-01-02: "Open an AI lab in London", the line /ask types for itself, was read by the home page's box as a medical lab (live from 2026-12-30 at the latest, when /ask began to play the line; found while reading why a check that types it had stopped)
+
+**What happened.** The home page's box (`src/site/where.ts`) knew "lab" only as a medical lab, so "Open an AI lab in London" and
+"AI lab in San Francisco" were handed to the app as "Medical lab in London, United Kingdom": a plan for a clinical laboratory. /ask
+answers the same line as a company with an office (eight permissions in London, none a laboratory's), and plays it as its first example, which is the line somebody is likeliest to try in the
+other box. An old browser on /ask is sent to the home page with it, too.
+
+**Why it got through.** The reader's lines (`scripts/where-lines.txt`) had no lab of any kind in them, so no line said which lab
+a word may be taken for. And the check that typed this line every run (`npm run test:ask-page`, part 8) asked only that it
+reached the home page, not what the home page made of it.
+
+**Rule.** A line one page shows as its example is a line in every other box's test, with its answer. An AI lab is a tech office
+(`KINDS`, `src/site/whereWords.ts`); a lab named with nothing else is still a medical lab, and a research lab is not decided here.
+

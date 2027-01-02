@@ -500,6 +500,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2027-01-02, the fixing task (04:48 UTC): CI on 4ccebdb stopped at 05:15 UTC in part 8 of `test:ask-page` (an old
+  browser's line had eight seconds to reach the home page), and two sessions went to mend it again. This run said so on
+  `flow-fix/in-hand` at 05:35; the session that made 4ccebdb was watching its own push, mended it and wrote over that
+  word with `push -f` at 05:58 (7693f5f; the rule against it reached main at 06:06, in 1d601dd). Its mend holds what this
+  run's did, so this run's copy is dropped and 7693f5f is left at its gate. What this run measured for it: the old lines
+  with the page's thread held nine seconds from the last key give CI's words exactly ("0 asked", still at `/ask`, no
+  line after the `#`); with nothing held the line was at the home page 0.2 to 0.9 seconds after the key, 28 times of 28;
+  GitHub's own hold was not measured. What that branch does not hold, and this run made: the same short limits in
+  `test:ask-city` (8, 12 and 15 seconds, 45 now), and a wrong reading found on the way: the home page's box took "Open
+  an AI lab in London", the line /ask plays first, for a medical lab and sent it to the app as one. An AI lab is a tech
+  office now (`src/site/whereWords.ts`, four lines in `scripts/where-lines.txt`, lesson and row); "a lab" alone is still
+  a medical lab, and "a research lab" is read as one too, which is not decided here. The watch: no "Jurisdiction watch
+  failing" or "Nightly flow walk failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324
+  plans, baseline met); four schedules late (the heartbeat 2.4 hours, the hourly watch 3.9, the log export 3.9, the
+  sentinel 4.7), so the watch's two checks ran here. The walk held: types, sectors, agent (5,119), lessons (779
+  properties), home, smart, edges, invariants (26,174 cases), jurisdictions; both /ask walks here, 82 of 82 and 46 of
+  46. The sources were not read again: the 00:48 run read them four hours before. No widening: it was still January 1
+  where the task keeps its day, and the 08:48 run made that day's. Nothing of this run's went on `flow-fix/in-hand`,
+  which holds another run's commit. The branch `flow-fix/kept-0048` is this run's: it kept 1d601dd while that commit
+  was off the other branch, points at a commit that is on main, and this task's access can't delete a branch.
 - 2027-01-02, the fixing task (00:48 UTC): CI on main was red on eed7840 at part 7 of `test:ask-page` ("the address
   follows the line"), and the 16:48 run was already mending it: its commit (4ccebdb) came onto `flow-fix/in-hand` at
   01:16 UTC, 26 minutes after this run had looked there. This run made the same mend, and its `push -f` took 4ccebdb
