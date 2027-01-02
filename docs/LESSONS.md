@@ -18810,3 +18810,20 @@ Rules:
 - What a press brings about is drawn by the press, never left to a loop that may be resting.
 - A test scrolls to a place, and reads where it is, once it stands still.
 - A suite that fails in the run and passes alone is repeated beside other work, with what it sees written down, until it says why, before the run is started again.
+
+## 2027-01-02: the store's picture on Home put a licence's name where a walk read the workspace's, and the nightly walk went red on a product that was right (nothing wrong was live; found by the nightly walk ten hours after the push)
+
+**What happened.** The store's picture came to Home on January 2 (`src/road/HomeRoom.tsx`, 2924643), with the licences framed on
+its wall. On a phone and a tablet its words are the first on the page. The sign-ups abroad (`npm run test:abroad`) ask that a
+workspace is named for the business and not for the whole line typed ("在深圳开奶茶店"), and asked it of the first twelve lines of
+Home, whatever they were. Shenzhen's one-stop step is called "在深圳企业开办平台一网通办", which is "在", four characters and "开":
+six sign-ups in Shenzhen, Shanghai and Wuhan, in Chinese at 375 and 768, were reported as named for the line. Each workspace
+was named rightly ("深圳奶茶店"). At 1280 the menu comes first, so those passed, and Hong Kong's and Macau's licences have no such name.
+
+**Why it got through.** The check read a place on the page by counting lines from the top, so the next thing put at the top was
+read as the workspace's name. And the walk runs at night only: the push that moved Home was never walked abroad.
+
+**Rule.** A walk's check reads the thing it is about. Where it has to read the top of a page, it takes out by name what is not its
+business and says so on that line; the store's picture is read apart (`.dk-room`), and what was typed may be nowhere on Home, the
+picture's sign and papers included. After a change to what Home shows first, run `npm run test:abroad` before the push.
+
