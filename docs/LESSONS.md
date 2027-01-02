@@ -18778,3 +18778,13 @@ reached the home page, not what the home page made of it.
 **Rule.** A line one page shows as its example is a line in every other box's test, with its answer. An AI lab is a tech office
 (`KINDS`, `src/site/whereWords.ts`); a lab named with nothing else is still a medical lab, and a research lab is not decided here.
 
+## 2027-01-02: a yes on the home page said nothing when only part of the list was in sight (live since December; found by a test that failed twice in a push)
+
+The year on the home page draws only while a third of it is in sight. A press of "yes" above that line was taken, and nothing showed it. `test:does` met it by chance: on a busy machine what lies above the list got its height after the
+test had scrolled there, the list went 650 px down, and the press came with a fifth of it showing. Alone the test passed every time, so the first time it was taken for chance and an hour and a half of checks was started again. The finger on
+the year missed for the same reason: where the slider is was read while it moved.
+
+Rules:
+- What a press brings about is drawn by the press, never left to a loop that may be resting.
+- A test scrolls to a place, and reads where it is, once it stands still.
+- A suite that fails in the run and passes alone is repeated beside other work, with what it sees written down, until it says why, before the run is started again.
