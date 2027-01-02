@@ -170,13 +170,20 @@ export function ReplicateSheet({ onClose, onBack, source: first, places }: { onC
                   <span><b>{t.opening ? fmtDay(t.opening.date, lang) : (zh ? "待定" : "Not yet")}</b><small>{zh ? "许可齐全" : "licenses by"}</small>{t.opening && <em className="rep2-note">{b(daysSay(t))}</em>}</span>
                 </div>
                 <details className="rep2-more">
-                  <summary>{t.asksSeats ? (zh ? "地址、面积、座位数、开业日期和全部许可" : "Address, size, guests, opening day and every license") : (zh ? "地址、面积、开业日期和全部许可" : "Address, size, opening day and every license")}</summary>
+                  <summary>{moreSay(t, zh)}</summary>
                   <div className={"rep2-fields" + (t.asksSeats ? " seats" : "")}>
                     <input aria-label={zh ? "地址" : "Address"} placeholder={zh ? "街道地址" : "Street address"} value={all[t.place]?.address ?? ""} onChange={e => set(t.place, "address", e.target.value)} />
                     <input aria-label={zh ? "面积" : "Size"} placeholder={sqftSaid ? (zh ? `面积，原店 ${sqftSaid}` : `Size, the original is ${sqftSaid}`) : (zh ? "面积（平方英尺）" : "Square feet")} inputMode="numeric" value={facts[t.place]?.sqft ?? ""} onChange={e => set(t.place, "sqft", e.target.value)} />
                     {t.asksSeats && <input aria-label={zh ? "室内座位数" : "Guests seated"} placeholder={seatsSaid ? (zh ? `座位数，原店 ${seatsSaid}` : `Guests, the original holds ${seatsSaid}`) : (zh ? "室内座位数" : "Guests seated")} inputMode="numeric" value={facts[t.place]?.seats ?? ""} onChange={e => set(t.place, "seats", digits(e.target.value))} />}
                     <input aria-label={zh ? "开业日期" : "Opening date"} type="date" value={facts[t.place]?.opening ?? ""} onChange={e => set(t.place, "opening", e.target.value)} />
                   </div>
+                  {/* the store's phone and hours, where its own forms ask (item 125): typed here, no form is left after */}
+                  {t.asksContact.length > 0 && (
+                    <div className="rep2-fields rep2-contact">
+                      {t.asksContact.includes("phone") && <input aria-label={zh ? "门店电话" : "Store phone"} placeholder={zh ? "门店电话" : "Store phone"} inputMode="tel" autoComplete="off" value={facts[t.place]?.phone ?? ""} onChange={e => set(t.place, "phone", e.target.value)} />}
+                      {t.asksContact.includes("hours") && <input aria-label={zh ? "营业时间" : "Opening hours"} placeholder={zh ? "营业时间，如 周一至周五 8 至 18 点" : "Hours, like Mon to Fri 8 to 6"} autoComplete="off" value={facts[t.place]?.hours ?? ""} onChange={e => set(t.place, "hours", e.target.value)} />}
+                    </div>
+                  )}
                   <TargetDetail t={t} flat />
                 </details>
               </li>
@@ -187,6 +194,15 @@ export function ReplicateSheet({ onClose, onBack, source: first, places }: { onC
       </div>
     </SetSheet>
   );
+}
+
+/** What the copy sheet's details hold for one place, in its own words: only the boxes it shows. */
+function moreSay(t: TargetPlan, zh: boolean): string {
+  const phone = t.asksContact.includes("phone"), hours = t.asksContact.includes("hours");
+  const parts = zh
+    ? ["地址", "面积", ...(t.asksSeats ? ["座位数"] : []), ...(phone ? ["电话"] : []), ...(hours ? ["营业时间"] : []), "开业日期"]
+    : ["Address", "size", ...(t.asksSeats ? ["guests"] : []), ...(phone ? ["phone"] : []), ...(hours ? ["hours"] : []), "opening day"];
+  return zh ? `${parts.join("、")}和全部许可` : `${parts.join(", ")} and every license`;
 }
 
 const cleanFacts = (f?: LocationFacts): LocationFacts => {

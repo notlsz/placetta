@@ -14,6 +14,8 @@
    and its tint, the four numbers in the serif, where each license stands in plain colored words, not badges. */
 
 /* The paper's own palette: warm ivory, near-black ink, a serif for the title, the headings and the large numbers. */
+/* it is paper in the app's dark look too, so what its buttons take from the app is paper's: "Download PDF" was white on white there (2027-01-01) */
+.lr-root { --on-ink: #FFFFFF; --ink-hover: #30302E; --mist: #F0EEE6; --mist2: #E8E6DC; }
 .lr-root { --lr-desk: #EFEEE9; --lr-bg: #FAF9F5; --lr-card: #FFFFFF; --lr-fill: #F0EEE6; --lr-line: #E8E6DC; --lr-ink: #141413; --lr-ink2: #5E5D59; --lr-ink3: #87867F;
   --lr-ok-bg: #E4ECDB; --lr-ok: #3D5A27; --lr-mv-bg: #DCE7F3; --lr-mv: #2C5282; --lr-need-bg: #F7E1D6; --lr-need: #9C4221; --lr-td-bg: #EDEBE3; --lr-td: #5E5D59;
   --lr-head: "Newsreader", "Newsreader Georgia", "Newsreader Times", "Newsreader Noto", "Newsreader DejaVu", "Iowan Old Style", Georgia, "Noto Serif SC", "Songti SC", serif; --lr-head-w: 500; --lr-head-ls: -.02em;

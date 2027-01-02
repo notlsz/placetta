@@ -45,7 +45,7 @@ for (const f of JSON.parse(readFileSync(src, "utf8")).features) {
   (byCountry.get(cc) ?? byCountry.set(cc, []).get(cc)).push(f);
 }
 let files = 0, bytes = 0;
-const drawn = new Map(), OWN_FILE = 20_000;
+const drawn = new Map(), OWN_FILE = 30_000;   // 20,000 until 2027-01-01, when 25 of them went into their letters' files
 for (const [cc, feats] of byCountry) {
   // the country's span sets how fine its lines are: a province of China and a parish of Andorra both stay legible
   let x0 = 180, x1 = -180, y0 = 90, y1 = -90;

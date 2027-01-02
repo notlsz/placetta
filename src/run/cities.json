@@ -1,0 +1,266 @@
+[
+ {
+  "place": "San Diego, CA",
+  "name": {
+   "en": "San Diego, CA",
+   "zh": "圣地亚哥"
+  },
+  "keeps": 3,
+  "asks": 9,
+  "drops": 8,
+  "fees": {
+   "en": "8 to confirm with the agency",
+   "zh": "8 项待向机构确认"
+  },
+  "days": {
+   "en": "72 days",
+   "zh": "72 天"
+  },
+  "first": [
+   {
+    "en": "Seller's permit",
+    "zh": "销售许可证",
+    "fee": 0,
+    "cur": "USD"
+   },
+   {
+    "en": "Certified food protection manager",
+    "zh": "注册食品保护经理",
+    "fee": null,
+    "cur": "USD"
+   },
+   {
+    "en": "Food handler cards for staff",
+    "zh": "员工食品处理员卡",
+    "fee": null,
+    "cur": "USD"
+   },
+   {
+    "en": "City of San Diego Business Tax Certificate",
+    "zh": "圣地亚哥市营业税证书",
+    "fee": null,
+    "cur": "USD"
+   }
+  ]
+ },
+ {
+  "place": "Las Vegas, NV",
+  "name": {
+   "en": "Las Vegas, NV",
+   "zh": "拉斯维加斯"
+  },
+  "keeps": 2,
+  "asks": 11,
+  "drops": 9,
+  "fees": {
+   "en": "$110 + 8 not published",
+   "zh": "$110 + 8 项未公布"
+  },
+  "days": {
+   "en": "About 74 days, no published times",
+   "zh": "约 74 天，机构未公布时限"
+  },
+  "first": [
+   {
+    "en": "Registration of an out-of-state company to do business in the state",
+    "zh": "外州公司在本州经营登记",
+    "fee": 75,
+    "cur": "USD"
+   },
+   {
+    "en": "Nevada state business license",
+    "zh": "内华达州营业执照",
+    "fee": null,
+    "cur": "USD"
+   },
+   {
+    "en": "Nevada sales tax permit",
+    "zh": "内华达州销售税许可证",
+    "fee": 15,
+    "cur": "USD"
+   },
+   {
+    "en": "Certified food safety manager",
+    "zh": "注册食品安全经理",
+    "fee": null,
+    "cur": "USD"
+   }
+  ]
+ },
+ {
+  "place": "Dallas, TX",
+  "name": {
+   "en": "Dallas, TX",
+   "zh": "达拉斯"
+  },
+  "keeps": 2,
+  "asks": 13,
+  "drops": 9,
+  "fees": {
+   "en": "$2,017 + 4 not published",
+   "zh": "$2,017 + 4 项未公布"
+  },
+  "days": {
+   "en": "65 days",
+   "zh": "65 天"
+  },
+  "first": [
+   {
+    "en": "Application for Registration of a Foreign LLC",
+    "zh": "外州/外国 LLC 注册申请",
+    "fee": 750,
+    "cur": "USD"
+   },
+   {
+    "en": "Assumed Name Certificate",
+    "zh": "假定名称证书",
+    "fee": 25,
+    "cur": "USD"
+   },
+   {
+    "en": "Texas Sales and Use Tax Permit Application",
+    "zh": "德州销售与使用税许可证申请",
+    "fee": 0,
+    "cur": "USD"
+   },
+   {
+    "en": "Certified food manager",
+    "zh": "注册食品经理",
+    "fee": null,
+    "cur": "USD"
+   }
+  ]
+ },
+ {
+  "place": "New York, NY",
+  "name": {
+   "en": "New York, NY",
+   "zh": "纽约（纽约州）"
+  },
+  "keeps": 2,
+  "asks": 9,
+  "drops": 9,
+  "fees": {
+   "en": "$555 + 4 not published",
+   "zh": "$555 + 4 项未公布"
+  },
+  "days": {
+   "en": "About 37 days, no published times",
+   "zh": "约 37 天，机构未公布时限"
+  },
+  "first": [
+   {
+    "en": "Registration of an out-of-state LLC",
+    "zh": "外州 LLC 在纽约州注册",
+    "fee": 250,
+    "cur": "USD"
+   },
+   {
+    "en": "Certificate of Occupancy for the use",
+    "zh": "符合用途的占用证",
+    "fee": null,
+    "cur": "USD"
+   },
+   {
+    "en": "Application for Registration as a Sales Tax Vendor",
+    "zh": "销售税经营者登记申请",
+    "fee": 0,
+    "cur": "USD"
+   },
+   {
+    "en": "Building permit for the build-out",
+    "zh": "装修建筑许可证",
+    "fee": null,
+    "cur": "USD"
+   }
+  ]
+ },
+ {
+  "place": "Miami, FL",
+  "name": {
+   "en": "Miami, FL",
+   "zh": "迈阿密"
+  },
+  "keeps": 2,
+  "asks": 10,
+  "drops": 9,
+  "fees": {
+   "en": "$125 + 8 not published",
+   "zh": "$125 + 8 项未公布"
+  },
+  "days": {
+   "en": "About 86 days, no published times",
+   "zh": "约 86 天，机构未公布时限"
+  },
+  "first": [
+   {
+    "en": "Registration of an out-of-state LLC",
+    "zh": "外州 LLC 在佛罗里达州注册",
+    "fee": 125,
+    "cur": "USD"
+   },
+   {
+    "en": "Florida sales tax and reemployment tax registration",
+    "zh": "佛罗里达州销售税与再就业税登记",
+    "fee": null,
+    "cur": "USD"
+   },
+   {
+    "en": "Certified food protection manager",
+    "zh": "注册食品保护经理",
+    "fee": null,
+    "cur": "USD"
+   },
+   {
+    "en": "Food service plan review",
+    "zh": "餐饮服务图纸审查",
+    "fee": 0,
+    "cur": "USD"
+   }
+  ]
+ },
+ {
+  "place": "Toronto, Canada",
+  "name": {
+   "en": "Toronto, Canada",
+   "zh": "多伦多（加拿大）"
+  },
+  "keeps": 1,
+  "asks": 7,
+  "drops": 10,
+  "fees": {
+   "en": "536.64 CAD + 4 not published",
+   "zh": "536.64 CAD + 4 项未公布"
+  },
+  "days": {
+   "en": "About 37 days, no published times",
+   "zh": "约 37 天，机构未公布时限"
+  },
+  "first": [
+   {
+    "en": "Registration in Ontario of a corporation formed elsewhere",
+    "zh": "外省",
+    "fee": null,
+    "cur": "CAD"
+   },
+   {
+    "en": "Business number and tax accounts with the Canada Revenue Agency",
+    "zh": "向加拿大税务局",
+    "fee": 0,
+    "cur": "CAD"
+   },
+   {
+    "en": "GST/HST registration",
+    "zh": "商品及服务税/统一销售税",
+    "fee": 0,
+    "cur": "CAD"
+   },
+   {
+    "en": "A certified food handler on site",
+    "zh": "店内须有持证食品从业人员",
+    "fee": null,
+    "cur": "CAD"
+   }
+  ]
+ }
+]

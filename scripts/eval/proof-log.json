@@ -345,7 +345,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "432d47316b64553b",
+  "sha256": "c9fa13397d15eafb",
   "context": " payroll taxes 6. file tax returns and wage reports 7. provide required notices you must register as an employer within 15 days if you: own a business and: hire employees, and pay more than $100 in wages in a calend"
  },
  {
@@ -414,7 +414,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "bd84de13cf00c9c5",
+  "sha256": "4056fb776490fad4",
   "context": "ay be submitted via email to the best unit at planning dsc best unit. reminder: in addition to a cub or rbp authorization, applicants must obtain a license from the california department of alcohol and beverage control in order to sell alcoholic beverages. online submissions for administrative rev"
  },
  {
@@ -474,7 +474,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "e5eda2c029528de3",
+  "sha256": "9991897cd4cd539f",
   "context": "e owner, partner, officer or director and do not have a social security number. you will need to apply using form ap-201, texas application (pdf). email the application to sales.applications@cpa.texas.gov or fax the applicatio"
  },
  {
@@ -484,7 +484,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "dea186ac289d8bdc",
+  "sha256": "a58be295ad93b478",
   "context": "ed. learn more about the change in r&:d credits. close ⊠ what is franchise tax? the texas franchise tax is a privilege tax imposed on each taxable entity formed or organized in texas or doing business in texas. for general information, see the franchise tax overview. file and pay franchise"
  },
  {
@@ -879,10 +879,10 @@
   "id": "eu-gpsr",
   "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R0988",
   "quote": "A product covered by this Regulation shall not be placed on the market unless there is an economic operator",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "note": "HTTP 202 on 2027-01-01; last seen 2026-12-31"
+  "note": "HTTP 202 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "eu-ppwr",
@@ -891,7 +891,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "6f857ab33864a0cd",
+  "sha256": "5110eb449d555319",
   "context": "nised set of rules that apply in all member states. what's included in the law? the ppwr establishes a new set of requirements in line with europe's waste rules that cover the entire packaging life cycle – from product design to waste handling, including: restrictions on certain sin"
  },
  {
@@ -1058,10 +1058,10 @@
   "id": "de-gmbh",
   "read": "https://service.berlin.de/dienstleistung/327425/",
   "quote": "Wenn Sie eine Gesellschaft mit beschränkter Haftung (GmbH) errichten wollen, müssen Sie diese zur Eintragung in das Handelsregister anmelden.",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "note": "HTTP 403 on 2027-01-01; last seen 2026-12-31"
+  "note": "HTTP 403 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "de-steuer",
@@ -1070,7 +1070,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "15716f731f8605b2",
+  "sha256": "3fceb8ce053c89a1",
   "context": " elektronisch mit einem fragebogen zur steuerlichen erfassung beantragt werden. der fragebogen muss innerhalb eines monats nach aufnahme ihrer tätigkeit unaufgefordert an ihr zuständiges finanzamt übermittelt werden. wo und wie bekomme ich jetzt die steuernummer für mein unternehmen? füllen sie "
  },
  {
@@ -1106,10 +1106,10 @@
   "id": "de-gewerbe-ber",
   "read": "https://service.berlin.de/dienstleistung/121921/",
   "quote": "Die Gewerbeanmeldung ist gleichzeitig mit dem Beginn des Betriebs vorzunehmen.",
-  "checked": "2026-12-25",
+  "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "note": "HTTP 403 on 2027-01-01; last seen 2026-12-25"
+  "note": "HTTP 403 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "de-ber-food",
@@ -1118,7 +1118,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "0ea3a0372c097662",
+  "sha256": "a20d201183f5f995",
   "context": "ansprechpartner / zuständigkeiten lebensmittelüberwachung verbraucherbeschwerde meldung eines lebensmittelbetriebes nach artikel 6 der verordnung (eg) nr. 852/2004 über lebensmittelhygiene antrag auf registrierung jäger als lebensmittelunternehmer zulassungen von betr"
  },
  {
@@ -1173,7 +1173,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "6ef4f1cca42fadc2",
+  "sha256": "99f249a48a88f249",
   "context": "t, gewinn zu erzielen und nicht die tatsächliche erwirtschaftung eines gewinns. reichen sie ihre gewerbeanmeldung rechtzeitig vor oder spätestens mit aufnahme der tätigkeit ein. so funktioniert die online-anmeldung: anmeldung starten mit bundid oder bayerni"
  },
  {
@@ -1560,7 +1560,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "981d357d12d18037",
+  "sha256": "a447af8da1d6fe7e",
   "context": "ragen und antworten zur steuerpflicht grundsätzliches zur mehrwertsteuerpflicht ein unternehmen mit sitz im inland ist grundsätzlich steuerpflichtig, wenn es: selbstständig einer beruflichen oder gewerblichen tätigkeit nachgeht, unter eig"
  },
  {
@@ -1887,7 +1887,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "bcaad9284bbfd5a0",
+  "sha256": "037912d5400783cb",
   "context": "egal an electronic service provided on the balady platform that allows users to start conducting business by obtaining a commercial activity license, together with a safety permit issued by the general directorate of civil defense, for all commercial activities approved by the ministry of municipalities and h"
  },
  {
@@ -1917,7 +1917,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "bcaad9284bbfd5a0",
+  "sha256": "037912d5400783cb",
   "context": " users to start conducting business by obtaining a commercial activity license, together with a safety permit issued by the general directorate of civil defense, for all commercial activities approved by the ministry of municipalities and housing. the service is availabl"
  },
  {
@@ -1946,7 +1946,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b955f5e227da3567",
+  "sha256": "d7560e9fdda95d5e",
   "context": "rs service center 4 steps for kdipa investment licensing procedures 1. proposal submit the application request form on kdipa's investor service portal by selecting the type of the investment entity identify the economic activity f"
  },
  {
@@ -2025,7 +2025,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "70297944e840d382",
+  "sha256": "b0c0e85bfc005720",
   "context": "05.0201 formation of limited liability company; articles of organization. — (1) one or more persons may act as authorized representatives to form a limited liability company by signing and delivering articles of organization to the department for filing. (2) the articles of organization must state the f"
  },
  {
@@ -2398,7 +2398,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "fb6415a5d4bcb0d3",
+  "sha256": "a8b3cf38f14fd15e",
   "context": "tion new business tax receipt application this business tax application form is the first step in applying for a business tax receipt for a new business operating in the city of tampa. a possible on-site inspection may be required. if you need assistance completin"
  },
  {
@@ -2408,7 +2408,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "3ac87166f010d841",
+  "sha256": "87f628e04022998d",
   "context": " fire protection, street maintenance, libraries, parks and other city services. all businesses operating in the city of san diego are required to obtain a business tax certificate. this includes home-based businesses, self-employed persons and independent cont"
  },
  {
@@ -2418,7 +2418,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "623c9b594c26ea38",
+  "sha256": "78488b84a3750f74",
   "context": " approving that use or occupancy. i. when is a certificate of occupancy issued? a certificate of occupancy is issued upon final approval of all inspections for work authorized under a building permit and associated permits. the permit holder may elect to have a copy of their certificate of occupancy de"
  },
  {
@@ -2458,7 +2458,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f207baf986decc42",
+  "sha256": "5dc05294a9416c4c",
   "context": "ps will serve as a guide throughout the process subsequent to plan approval. 1. plan approval: congratulations on the approval of your submitted plans, which allows you to initiate construction. it is the responsibility of the submitter to provide evidence of this approval "
  },
  {
@@ -2478,7 +2478,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "8acafcbe14b6a7ba",
+  "sha256": "6e5a232a0333d640",
   "context": "nd appreciate your patience. are you opening a business in the city of orlando? you must pay a tax to operate any business within city limits. a business tax receipt is proof of payment and it is required before a business"
  },
  {
@@ -2628,7 +2628,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "c3e41eee24a5f922",
+  "sha256": "657a90cbbee0fd11",
   "context": "c record that registers your business name and address with the city of boston. massachusetts law requires most businesses operating under a trade name to file with the city clerk's office. you must renew every four years. contact city clerk 617-635-4601 cityclerk@bost"
  },
  {
@@ -2638,7 +2638,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a077cf47f339aa98",
+  "sha256": "c8411271844b80a1",
   "context": "twice each year. we add businesses to our online database as we do inspections. depending on your situation, you may also need a plan review before we can issue your permit. the food service permit is issued by the inspectional services department. cont"
  },
  {
@@ -2678,7 +2678,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "59415b5373bcaa64",
+  "sha256": "0bbcdc6d212e7fae",
   "context": "usiness in boston. if you plan to serve alcohol you'll need a separate license. you must have this license before you can apply for a food service health permit from the inspectional services department health division (isd). if you also plan to serve alcohol, or let guests bring their own, you'll need a"
  },
  {
@@ -2688,7 +2688,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a077cf47f339aa98",
+  "sha256": "c8411271844b80a1",
   "context": " or sell food to the public in boston. some businesses also need a plan review. before you can serve food to the public, you need to apply for a food service permit and pass a health inspection. we inspect food service businesses at least once a year, but usually twice each"
  },
  {
@@ -2754,7 +2754,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "3a6e3d411a693a91",
+  "sha256": "b0734ad47d3a596c",
   "context": " firms to manufacture products not specifically covered by another fdb license. pfr certificates are also required for general food warehouses. warehouses storing molluscan shellfish and organic food products must also obta"
  },
  {
@@ -3004,7 +3004,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "3a4f8054c2799914",
+  "sha256": "802eec309bb53257",
   "context": "ness training faq. how to get a cdph foodservice sanitation manager certificate to obtain a cdph foodservice sanitation manager certificate you must attend and pass an approved course. a list of approved training providers is available at the following link: food "
  },
  {
@@ -3333,7 +3333,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "e0c76d54830bb397",
+  "sha256": "5c66a237dff42df4",
   "context": "overnment news room hotels and restaurants – food service manager certification florida law requires food managers to complete training and pass a certification exam within 30 days of employment. private entities provide the training and testing. food manager certification m"
  },
  {
@@ -3343,7 +3343,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "762f8e532f02ba4b",
+  "sha256": "f367bf256359d95e",
   "context": "ojects all others plan review (food service only) florida law and rule requires operators of public food service establishments to submit properly prepared facility plans and specifications to the division for review and approval if the establishment is: newly constructed, remodeled, converted from another u"
  },
  {
@@ -3353,7 +3353,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "762f8e532f02ba4b",
+  "sha256": "f367bf256359d95e",
   "context": "d service or lodging establishments, and new owners of existing establishments, to obtain a license from the division before commencing operation. general information regarding the licensing process is available below and on o"
  },
  {
@@ -3393,7 +3393,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "2e92c654a8a13073",
+  "sha256": "d59777a5bea2d547",
   "context": "our business maintains a physical location in colorado and makes taxable sales, you must apply for a colorado sales tax license. your business can use mybizcolorado to apply for a sales tax license and a wage"
  },
  {
@@ -3403,7 +3403,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f1ba7ea9625c565e",
+  "sha256": "5fe3441132c4ae16",
   "context": "uired to pay unemployment insurance premiums if you meet specific requirements. to receive an unemployment account number, you may register your business online through mybizcolorado. register your business for an unemployment account register online register onl"
  },
  {
@@ -3722,7 +3722,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "8a7aedefd81cd644",
+  "sha256": "5feb4818ddd35ac3",
   "context": "rson who registers a fictitious name with the division. (3) registration. — (a) a person may not engage in business under a fictitious name unless the person first registers the name with the division by filing a registration listing: 1. the name to be registered. 2. the mailing "
  },
  {
@@ -4220,7 +4220,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "3200345c97ab3c9e",
+  "sha256": "4878152abe81c4f3",
   "context": "lcoholic beverages section 2. no person shall manufacture, with intent to sell, sell or expose or keep for sale, store, transport, import or export alcoholic beverages or alcohol, except as authorized by this chapter; but the provisions of this chapter shall not apply to sales, storage or transp"
  },
  {
@@ -4240,7 +4240,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "20bd95db1510666e",
+  "sha256": "ffb17d07c14ecfa0",
   "context": "f alcoholic beverages & tobacco the division of alcoholic beverages and tobacco issues licenses or permits that are required for any business or person to manufacture, import, export, store, distribute or sell alcoholic beverages and products containing tobacco or nicotine. the division conducts audits to en"
  },
  {
@@ -4895,7 +4895,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "808c2cfad206dd1c",
+  "sha256": "c8240e23608111ce",
   "context": " provides medical and lost wage benefits to workers who are injured on the job. all businesses with employees operating in colorado are required to have workers' compensation insurance, regardless of the number of employees, whether the employees only work part-time, or if they are members of the same f"
  },
  {
@@ -5015,7 +5015,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "9ca9c9977732164a",
+  "sha256": "3af8c12ab585b941",
   "context": "0000000 0605.0902 0902 605.0902 application for certificate of authority. — (1) a foreign limited liability company may not transact business in this state until it obtains a certificate of authority from the department. a foreign limited liability company may apply for a certificate of authority to"
  },
  {
@@ -5305,6 +5305,16 @@
   "note": "HTTP 000 on 2027-01-01; last seen 2026-12-24"
  },
  {
+  "id": "th-vat",
+  "read": "https://www.rd.go.th/english/6043.html",
+  "quote": "regularly supplies goods or provides services in Thailand and has an annual turnover exceeding 1.8 million baht is subject to VAT",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9e69223366bc7d87",
+  "context": "tage of production and distribution. 1. taxable person any person or entity who regularly supplies goods or provides services in thailand and has an annual turnover exceeding 1.8 million baht is subject to vat in thailand. service is deemed to be provided in thailand if the service is per"
+ },
+ {
   "id": "id-nib",
   "read": "https://oss.go.id/",
   "quote": "Nomor Induk Berusaha (NIB) adalah identitas resmi untuk memulai atau menjalankan usaha di Indonesia.",
@@ -5532,7 +5542,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "4f96b5cd4ea253b3",
+  "sha256": "623697a3e323ff80",
   "context": "öförvaltningen. vissa verksamheter ska i stället anmälas till livsmedelsverket. du får inte starta verksamheten innan du anmält den. vem ska anmäla sin verksamhet? du ska anmäla verksamheten om du till exempel dr"
  },
  {
@@ -5542,7 +5552,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "43d83674131e6f2e",
+  "sha256": "42001583ae47eda9",
   "context": "r/ansoka-om-bygglov-eller-gora-en-bygganmalan/ kopiera länk länken är kopierad. ska du bygga nytt, bygga till, riva eller göra en ändring av din lokal? då kan du behöva söka bygglov eller göra en anmälan. viktig information om ny plan- och bygglag en ny plan- och bygglag gäller från "
  },
  {
@@ -5552,7 +5562,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "0ea1f5a5a4b4f929",
+  "sha256": "382b485fc5e5be7f",
   "context": "l-och-fastigheter/ansoka-om-bygglov-for-skylt/ kopiera länk länken är kopierad. du behöver oftast bygglov för att sätta upp, flytta eller ändra en skylt. reglerna beror på var skylten sitter och hur den är utformad. det kan vara olik"
  },
  {
@@ -5562,7 +5572,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "ea775cee4de3e177",
+  "sha256": "a209dece86b5207e",
   "context": "eller bara vid enstaka tillfällen. tillstånd för servering av alkohol året runt ska du servera alkohol året runt behöver du ett stadigvarande tillstånd för allmänheten eller slutet sällskap. tillstånd vid catering ska du servera alkohol vid catering behöver du stadigvar"
  },
  {
@@ -5572,7 +5582,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7b26dbf144b4c940",
+  "sha256": "35d5d0751daa22ea",
   "context": "lats/anvanda-offentlig-plats-for-uteservering/ kopiera länk länken är kopierad. vill du ha en uteservering utanför din butik, restaurang, ett kafé eller på en parkeringsyta måste du söka polistillstånd. i vissa fall behöver du även bygglov. aktuellt för att förenkla reglerna för di"
  },
  {
@@ -5895,7 +5905,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "834725901075e0ca",
+  "sha256": "9d0c3c730746e4bd",
   "context": " referat für stadtplanung und bauordnung baugenehmigung baugenehmigung vorlesen in der regel benötigen sie für baumaßnahmen wie neubau, erweiterung oder umbau sowie für nutzungsänderungen eine baugenehmigung durch die untere bauaufsichtsbehörde. kontakt seiteninhalt beschreibung benötigte unterlagen dauer und kosten links u"
  },
  {
@@ -5905,7 +5915,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5f56c99ca0e2f4c7",
+  "sha256": "eae2da4a7a5175f1",
   "context": "nen gaststättenerlaubnis gaststätten und kantinen gaststättenerlaubnis vorlesen schank- und speisewirtschaften sowie beherbergungsbetriebe benötigen eine gaststättenerlaubnis, wenn alkoholische getränke ausgeschenkt werden. zuständige stelle seiteninhalt beschreibung voraussetzungen benötigte unterlage"
  },
  {
@@ -6187,13 +6197,23 @@
   "context": "sumer and worker protection (dcwp) offers a license for tobacco retail dealers. you need this license to sell cigarettes or tobacco products to people. \"> the new york city department of consumer and worker protection (dcwp) offers"
  },
  {
+  "id": "nyc-outdoor-dining",
+  "read": "https://nyc-business.nyc.gov/nycbusiness/business-services/initiatives/outdoor-dining",
+  "quote": "Eligible food service establishments may apply for outdoor dining in the roadway, sidewalk, or both.",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "513cdc0426534c6b",
+  "context": "program is managed by the new york city department of transportation (nyc dot). eligible food service establishments may apply for outdoor dining in the roadway, sidewalk, or both. the requirements for how sidewalk and roadway cafes are designed, built, and op"
+ },
+ {
   "id": "chi-sidewalk-cafe",
   "read": "https://www.chicago.gov/city/en/depts/bacp/supp_info/sidewalkcafe.html",
   "quote": "Applications for sidewalk cafes must be made through the permitting web portal .",
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f38c2580173fc482",
+  "sha256": "20c7957176107f74",
   "context": "nfo sidewalk cafe sidewalk cafe sidewalk café renewal applications are now open applications for sidewalk cafes must be made through the permitting web portal. overview: the bacp-issued sidewalk café permit allows brick-and-mortar retail f"
  },
  {
@@ -6292,7 +6312,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "bffdb203c8f41d13",
+  "sha256": "cc2787c8a94dad6a",
   "context": "tte, cigar and/or tobacco products retailer permit who must apply for a permit? retailers who intend to sell, store, or make a delivery sale of cigarettes, cigars and/or tobacco products to consumers in texas must apply for a retailer permit online through the webfi"
  },
  {
@@ -6302,7 +6322,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "1ce7007228783ef9",
+  "sha256": "09fdabb41d759256",
   "context": "nt letters and notices related to sb 2024. close ⊠ who must apply for a permit? retailers who intend to sell, store, or make a delivery sale of e-cigarette products to consumers in texas must apply for an e-cigarette retailer permit online through the webfile system or by subm"
  },
  {
@@ -6352,7 +6372,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a36e6675ae25e854",
+  "sha256": "fd353484f41fbe83",
   "context": "ealer permits; application; qualifications; fees; renewal; duplicates. — (1)(a) each person, firm, association, or corporation that seeks to deal, at retail, in tobacco products within this state, or to allow a tobacco products vending machine to be located on its premises i"
  },
  {
@@ -6362,7 +6382,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a36e6675ae25e854",
+  "sha256": "fd353484f41fbe83",
   "context": "ucts dealer permits; application; qualifications; renewal; duplicates. — (1)(a) each person, firm, association, or corporation that seeks to deal, at retail, in nicotine products within the state, or to allow a nicotine products vending machine to be located on its premises "
  },
  {
@@ -6422,7 +6442,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f7bba8281a43e025",
+  "sha256": "47765df9a5ac9d31",
   "context": " service, or mobile unit that offers cosmetology services. who needs a license? anyone who operates a salon shop, personal service, or mobile unit in washington where cosmetology, barbering, manicuring, hair design, esthetics, or master est"
  },
  {
@@ -6929,7 +6949,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b6a43fa6d3662bcb",
+  "sha256": "344ec7b5a36508ac",
   "context": "ion procedures. after signing the documents required for company incorporation, ipim will immediately forward the documents to the commerce and movable property registry to register the company, and to the financial services bureau to declare the opening of the business. u"
  },
  {
@@ -6939,7 +6959,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "ff5aa68c9aded486",
+  "sha256": "aef312158925ae9d",
   "context": "rocessing please refer to the fsb's performance pledge. remark / guidance notes business shall only be started running after the settlement and payment of the business tax; the registration and payment of the business tax will not exempt the requiremen"
  },
  {
@@ -6949,7 +6969,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7fecfcfdc63bfbd8",
+  "sha256": "f6b8565ac1304a0a",
   "context": "ge establishment: an establishment that, regardless of the name, form and size, provides the public with the services of food and beverages to be consumed on site for direct or indirect remuneration. target group of service: individuals that "
  },
  {
@@ -6959,8 +6979,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "0b184e7d37da8e44",
-  "context": "oyees expand all close all 60-day enrolment deadline except for exempt persons, employers are required to enrol both their full-time and part-time employees aged 18 to 64 who have been employed for a continuous period of 60 days or more"
+  "note": "a bot wall or an empty page on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "hk-ec-insurance",
@@ -6979,7 +6998,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "91b701f76db97da3",
+  "sha256": "6f738fab1945b008",
   "context": "nrolled in the retirement and survivors' pensions scheme. employer registration all employers who establish an employment relationship with another person must register with the social security fund within the contribution month immediately followi"
  },
  {
@@ -7955,7 +7974,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "09617330d10b9923",
+  "sha256": "6620da0048b63e68",
   "context": "andum and articles of association 6. payment of the industrial tax (form m 7) ＊ ipim's investor's one stop service may assist investors to accomplish the above procedures. commerce and investment promotion institute mission of ipim procurement informa"
  },
  {
@@ -8035,7 +8054,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "91b701f76db97da3",
+  "sha256": "6f738fab1945b008",
   "context": "butions from the employee's wages. payment of contributions long-term employee: contributions shall be payable quarterly, in january, april, july and october, covering the preceding quarter. employees under fixed term labour contracts: contributions shall be payable wit"
  },
  {
@@ -8045,7 +8064,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b32c9aadaeebb74c",
+  "sha256": "481aee60fd24f724",
   "context": "ps-1400 application for employment of non-specialized non-resident workers – importation – macao sar government portal skip navigation you are using an ou"
  },
  {
@@ -8065,7 +8084,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "859cccda423e2fad",
+  "sha256": "69bd40f5714fc704",
   "context": "r's card can be made by any one of the following persons or entities: employer; licensed employment agency designated by the employer; legal agent of the person mentioned in point 1. documents to be presented unles"
  },
  {
@@ -8075,7 +8094,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "17caa300420b2119",
+  "sha256": "567cbd640dc01a0f",
   "context": "aw for the employment of non-resident workers came into force on 26 april 2010. employers are required to pay an employment fee for each non-resident worker they effectively hired. amount of employment fee an employment fee of 200 patacas per month for each no"
  },
  {
@@ -8085,7 +8104,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "0ef6e7929a0f1885",
+  "sha256": "9e9ec319d3f6ded6",
   "context": "t of the signatory if signed by a designated third party. processing time limit the registration must be completed prior to the importation or exportation of controlled goods, or goods subject to special regimes, sanitary quarantine or for which applicat"
  },
  {
@@ -8095,7 +8114,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b1a9088baa125bec",
+  "sha256": "8add066d39c836ad",
   "context": "5, 3/f, taipa office hours: monday to friday, 9:00 – 18:00 (no lunch break) fee free of charge, but a fee of mop70 is charged for each copy of the relevant cites certificate. processing time within 2 working days notes: under normal circumstances, the pe"
  },
  {
@@ -8105,7 +8124,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "cfbae1b84063b6f5",
+  "sha256": "e7f59013881c5867",
   "context": "the procedure is required to be processed at the municipal affairs bureau (iam) at least one working day before the import of goods. cost application fee: 1. exemption of application fee. 2. to carry out sanitar"
  },
  {
@@ -8125,7 +8144,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b984c6669f1f7da9",
+  "sha256": "1d096e9f222380eb",
   "context": "inistrative regulation no. 1/2024, retail establishments of fresh and live food is only allowed to be open to the public after being granted the registration certificate; issued registration certificates are non-transferrable; the formalities can on"
  },
  {
@@ -8135,7 +8154,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "6b1677ce11248ea2",
+  "sha256": "23a0d8299f2a2ecc",
   "context": "週一至週四，上午9时至下午5时45分 週五，上午9时至下午5时30分 星期六、日及公众假期休息 费用 免任何税项。审批所需时间 约10个工作日 备注／申请须知 应在预计开始施工日提前十个工作天递交「非家居更改、保养及维修工程预先通知」（以下简称为「通知」）；\"通知\"经盖有本局专用印章后，须张贴于工程地点的单位入口当眼处，才可开展有关的工程；本\"通知\"适用于实用面积不超过120平方米的非住宅用"
  },
  {
@@ -8145,7 +8164,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "2b7d7d5845cf480d",
+  "sha256": "24cc9661869a2850",
   "context": "往土地工务局办理 倘属于市政署/药物监督管理局/旅游局/教育及青年发展局一站式发牌场所则前往市政署/药物监督管理局/旅游局/教育及青年发展局办理 网上申请 – 商社通\"更改工程发给准照/工程预先通知\"服务 透过『澳门公共服务一户通』登入土地工务局网站www.dsscu.gov.mo办理（只适用于已在2026年6月30日或之前于\"更改工程发给准照业务电子平台\"提交"
  },
  {
@@ -8155,7 +8174,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "1e155e03e02b5513",
+  "sha256": "3ffa04d16ab4a721",
   "context": "enciamento como fazer 1. licenciamento em regime de agência única destinatário: os bares a instalar em prédio urbano construído destinado a fins de actividade hoteleira ou em estabelecimento da indústria hoteleira licenciado que se instala em prédi"
  },
  {
@@ -8165,7 +8184,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "cae58763a3b68079",
+  "sha256": "d87ca7e3d2e7ecd8",
   "context": "以及持續開展面向業界和公眾的法律宣傳工作，促進新法有序落實，進一步優化行政程序，便利業界依法開展廣告宣傳活動。廣告物安裝須遵守《廣告物安裝指引》 隨着新法落實，廣告物安裝將由\"准照\"制度改為\"許可\"及\"登記\"制度，並由經濟及科技發展局（下稱\"經科局\"）負責處理廣告物安裝的許可申請及登記。為協助業界及公眾掌握新制度的要求，經科局已發佈《廣告物安裝指引》，就廣告物的安裝訂定具體規範。根據《廣告物安裝指引》，廣告物安裝須訂定安裝規則，並要求特定情況的"
  },
  {
@@ -8185,7 +8204,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "4abebcfaf528d980",
+  "sha256": "3d8930c81119eda7",
   "context": "duction according to article 18 of decree-law no. 58/90/m dated 19th september, anyone who intends to open a pharmacy must file an application to and obtain prior authorization from pharmaceutical administration bureau. servi"
  },
  {
@@ -8195,7 +8214,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "6e206879fe3e3097",
+  "sha256": "6f0115f23df6975c",
   "context": "衝區內，須向旅遊局多遞交1 份副本，用於向文化體育局徵詢意見；倘場所的員工人數超過 30 名，需向旅遊局多遞交 1 份副本，用於向勞工事務局徵詢意見。申請須知 在最終的檢查獲批准並在繳付費用後，方簽發准照。檢查 1.首次檢查申請 申請所須文件：申請人填妥的旅遊局專用表格 【hi格式805】 (表格可於旅遊局網站下載，或親臨旅遊局索取)；倘申請人為公司，須由公司合法"
  },
  {
@@ -8205,7 +8224,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "193ced9f6d819f91",
+  "sha256": "fd31a4a07daa12a9",
   "context": "全措施 服務簡介 設於屬酒店用途的都市房地產內以及非屬酒店用途的都市房地產內且已獲發准照的酒店業場所內的餐廳，受第8/2021號法律《酒店業場所業務法》所規範。有意開設餐廳的人士須向本局辦理首次申請准照的手續，有關准照一經發出，除按時續期外，倘日後出現任何變更，包括：修改已獲批計劃、更改級別、變更營業時間、更改場所名稱、補發准照、中止業務、註銷准照、解除封印/終止保"
  },
  {
@@ -8215,7 +8234,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f621b8979a7ccdd2",
+  "sha256": "0c28d31b52aec4b0",
   "context": "飲及相關場所業務法》的相關規定，原設於非酒店內及非屬酒店用途的都市房地產內、且已按四月一日第16/96/m號法令獲旅遊局發出准照的舞廳的主管實體將繼續為旅遊局。有意開設舞廳的人士須向本局辦理首次申請准照的手續。有關准照一經發出，場所除須按時續期外，倘日後出現任何變更，包括：修改經營方案、更改場所名稱、更改營業時間、更改准照持有人/經營權轉移、暫停營業、補發准照、註銷准"
  },
  {
@@ -8225,7 +8244,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "44663cde0b53ed10",
+  "sha256": "f97ec5c1dc05c16a",
   "context": "種；支票及銀行本票標示金額應與須支付之費用金額相符；支票簽發日期不得早於支付日期三日；支付金額等同或超過50,000 澳門元，其必須為保付支票。備註/申請須知 准照有效期﹕1年。請注意：1. 申請人須自本局通知其申請獲批准起計6個月內申請檢查。2. 按此下載 申請檢查表格【la格式201】。3. 申請檢查時須遞交 3.1. 工程准照。3.2. n1 – 工程峻工通知及收據副本，或合法化計劃的核准公函副"
  },
  {
@@ -8235,7 +8254,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "3de9be04b3b14290",
+  "sha256": "d1a50cd841c3c639",
   "context": "汽浴和按摩場所行政准照 手續概覽 首次申請 續期 更改設施 更改營業時間 更新場所地址 更改場所名稱 所有權/經營權之移轉 補發 暫停營業 關閉場所 服務簡介 有意開設蒸氣浴室及按摩院﹝包括：足底按摩﹞人士辦理首次申請的手續，有關行政准照一經發出，除按時續期外，倘日後出現任何變更，包括：更改設施、更改營業時間、場所名稱和場所地圵、所有權/經營權之移轉、補發准照、暫停營業及關閉場所等"
  },
  {
@@ -8245,7 +8264,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "26dfb0fd47c0b1c0",
+  "sha256": "a12361eaf309dab8",
   "context": "動）健康俱樂部行政准照 手續概覽 首次申請 續期 更改設施 更改營業時間 更新場所地址 更改場所名稱 所有權/經營權之移轉 補發 暫停營業 關閉場所 服務簡介 有意開設健康俱樂部人士辦理首次申請的手續，有關行政准照一經發出，除按時續期外，倘日後出現任何變更，包括：更改設施、更改營業時間、場所名稱和場所地圵、所有權/經營權之移轉、補發准照、暫停營業及關閉場所等，均有需要向旅遊局作出申請。相關規範"
  },
  {
@@ -8255,7 +8274,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "2315ca45585b3581",
+  "sha256": "1385af25672a4374",
   "context": "錄翌日起計12個工作日內完成。(服務承諾) 備注/申請須知 准照有效期：1年。已領有准照的旅行社列表 相關規範或要求 申請公司 屬住所設於澳門特別行政區的公司。公司資本不少於1,500,000.00澳門元，並已全數繳付。公司所營事業僅限經營旅行社業務。技術主管 旅行社須至少有一名技術主管。擔任技術主管職位者須為澳門特別行政區居民，且須符合下列任一要件：具兩種語言的書寫和口語能力，其中一種為澳門特別行政區的正式"
  },
  {
@@ -8265,7 +8284,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "3f960789d57b3e8f",
+  "sha256": "7847751bd42e99ad",
   "context": "blishment facilities alteration of others service introduction service details: issue of administrative license to individuals or entities intending to operate laundries service recipients and application qualifications target group of service: indi"
  },
  {
@@ -8275,7 +8294,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b77d5bd5b7c93382",
+  "sha256": "9fbf97222796e29e",
   "context": "ber of game machines alteration of others service introduction service details: issue of administrative license to individuals or entities intending to operate amusement game centres service recipients and application qualifications target group of service: indi"
  },
  {
@@ -8285,7 +8304,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "9043d0986212f59c",
+  "sha256": "931a84754946f6fb",
   "context": " number of computers alteration of others service introduction service details: issue of administrative license to individuals or entities intending to operate cyber cafes service recipients and application qualifications target group of service: indi"
  },
  {
@@ -8295,7 +8314,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "15c06e75a4985d94",
+  "sha256": "6eca29964e5978da",
   "context": "ist of service items alteration of others service introduction service details: issue of administrative permit to individuals or entities intending to operate hair salons and barber shops service recipients and application qualifications target group of service: indi"
  },
  {
@@ -8305,7 +8324,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "52476ba43d2d423a",
+  "sha256": "51737d92e710a51f",
   "context": "ist of service items alteration of others service introduction service details: issue of administrative permit to individuals or entities intending to operate beauty parlours service recipients and application qualifications target group of service: indi"
  },
  {
@@ -8325,7 +8344,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5601ecf79d66a1b6",
+  "sha256": "4991a4615943ae93",
   "context": "blishment facilities alteration of others service introduction service details: issue of administrative permit to individuals or entities intending to operate entertainment activities held in entertainment establishments or centres open to public service recipients and application qualifications target group of service: indi"
  },
  {
@@ -8335,7 +8354,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "590c040c8b867ea6",
+  "sha256": "d44fbe914ee1e329",
   "context": "rative permit holder alteration of others service introduction service details: issue of administrative permit to individuals or entities intending to hold auctions service recipients and application qualifications target group of service: indi"
  },
  {
@@ -8345,7 +8364,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "02c986e7747d6dc3",
+  "sha256": "7989583307661e86",
   "context": "eplacement cancellation change of content service introduction service details: issue of license to operators of establishments that have the need to occupy and use the public area in front of their establishments service recipients and application qualifications target group of service: oper"
  },
  {
@@ -8355,7 +8374,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "0ac10d36282aaa6c",
+  "sha256": "1931f1dd42073d86",
   "context": "license holder refund of security deposit service introduction service details: issue of license to legal persons or individuals that have to temporarily remove urban facilities or occupy and use public areas for work owing to affairs, activities, construction works or events oriented to personal inter"
  },
  {
@@ -8365,7 +8384,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "3c96a7824107cefc",
+  "sha256": "1702db6038a98b15",
   "context": "tion how to handle the formalities processing procedure and required documents: (to facilitate the implementation of law no. 7/2026 \"advertising law\", the relevant service has to be suspended.) 1. application form ( mod.012/dhal); 2. photos showing the location of the plac"
  },
  {
@@ -8375,7 +8394,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "fff1205eacc823e5",
+  "sha256": "5ab701f969010851",
   "context": "lags how to handle the formalities processing procedure and required documents: (to facilitate the implementation of law no. 7/2026 \"advertising law\", the relevant service has to be suspended.) 1. application form (format mod. 013/dhal) or letter; 2. a sample of the conten"
  },
  {
@@ -8395,7 +8414,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "ee871797120e8b4e",
+  "sha256": "0969383e54f0f7ec",
   "context": "ers of organs change of establishment name service introduction service details those that intend to operate an establishment of commercial activity of animals, such as breeding, sale or boarding, are required to apply for a valid license for the establishment from the municipal affairs bureau for"
  },
  {
@@ -8405,7 +8424,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "db7258e02484aca2",
+  "sha256": "96c94bad686acdd3",
   "context": "verview application extension cancellation service introduction service details an import license is required for import of live animals and the animals must undergo health inspection by iam. result of service the applicant completes the application for license for impor"
  },
  {
@@ -8415,7 +8434,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "d971b3c1a6cc92c8",
+  "sha256": "875e2587bf891f11",
   "context": "formalities can only be carried out after submission of all required documents; the import registration is valid from the date of issue to 31 december of the calendar year; no fee is applicable for import registration. however, application and review are still required for applicants to be qualifi"
  },
  {
@@ -8425,7 +8444,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "640a89368627bb26",
+  "sha256": "23ab992bfd4ff97a",
   "context": "時間 備註/申請須知 查詢進度及領取服務結果 如何辦理 辦理時限 根據3月22日 第11/99/m號法令規定，在工業場所開展12月9日 第55/97/m號法令 核准之澳門行分類第一修訂版所列出之加工製造業業務之事宜就需要取得工業准照。辦理手續及所需文件 申請人不須親身辦理有關手續，但須遞交下列文件：1. 已填妥的 格式a (有關表格可向經濟及科技發展局免費索取或於經濟及科技發展局網頁 htt"
  },
  {
@@ -8435,7 +8454,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "15ca696e72529248",
+  "sha256": "4bb64781a1100d72",
   "context": "iry on progress and collection of results how to apply deadline for formalities companies intending to carry out transshipment activity must apply for a transshipment activity license to the dsedt formalities and documents required for application an applicant is not required"
  },
  {
@@ -8455,7 +8474,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "0658480e404e6da9",
+  "sha256": "05ef7294efcc99de",
   "context": " consumption tax regulation, as approved by law no. 4/99/m of 13 december 1999, alcoholic beverages (group ii) and tobacco (group iii) are subject to consumption tax upon being manufactured or entry into the territory service locations and hours apply through internet please visit the \" administr"
  },
  {
@@ -8475,7 +8494,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "581f16348678c0b1",
+  "sha256": "7c18d6039cbd970e",
   "context": "eir goods or services to distinguish them from the goods or services of others. trademark is one of the essential components in the field of intellectual property. registration of trademark is not compulsory in macao sar. service recipients and application qualifications service target and eligibilit"
  },
  {
@@ -8485,7 +8504,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "2d65ad6607024373",
+  "sha256": "46742ab5b66598bb",
   "context": "s）規範的物種 暫時出口准照 暫時出口准照有效期之延長 暫時出口准照制度之轉換 出口須獲預先許可之貨物 出口准照 -《金伯利進程證書制度》 服務簡介 服務內容 為達動植物保護、公共安全等目的，澳門特別行政區透過准照對相關貨物的出口實施預先許可制度的管理。服務對象及申請資格 服務對象 出口/再出口屬《瀕危野生動植物種國際貿易公約》（cites）所規範物種之標本的申請人。出口須獲預先許可之貨物的申請人。暫時出口受管"
  },
  {
@@ -8495,7 +8514,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "4c8b5ec3a63ab80c",
+  "sha256": "cd9206801b01bf19",
   "context": "管 電子報關服務平台帳戶 進出口監管 電子報關服務平台帳戶 手續概覽 電子報關服務平台 – 新用戶申請 電子報關服務平台 – 更新資料申請 服務簡介 服務內容 在澳門特別行政區使用電子方式報關的對外貿易經營人須作申請。服務對象 1. 公司 2. 個人企業主 申請資格 根據經第3/2016號法律修改第7/2003號法律《對外貿易法》的規定，在澳門特別行政區證明其已履行稅務義務，"
  },
  {
@@ -8505,7 +8524,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "9f639ef1297f9610",
+  "sha256": "2b8b7b7b5ef59c51",
   "context": "2號、第110/2023號 行政長官批示附件二表b及其他特別制度的規定之貨物，須向有關之權限實體申請進口准照，並於提貨當日，連同所需文件交予海關站辦理清關手續。凡進口表b及其他特別制度以外的貨物，只須於提貨當日提交已填妥之進口申報單，連同所需文件交予海關站辦理清關手續。屬於受衛生檢疫及植物檢疫約束之貨物，須接受市政署作出之檢疫。當事人可親臨，或可透過一名代理人連同所需文件辦理有關手續。2."
  },
  {
@@ -8515,7 +8534,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a72d0ebaba6c028f",
+  "sha256": "c5f44ab33a9082b6",
   "context": " applicant who holds identity document without signature shall apply in person. time needed：within 15 days after the occurrence of the relevant facts. service location and office hours application location：the \"finanças\" building－"
  },
  {
@@ -8535,7 +8554,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "00e43cc181d39d4d",
+  "sha256": "5da20967dd6ad641",
   "context": " applicant who holds identity document without signature shall apply in person. time needed: within 15 days after the tenancy agreement has been signed. service location and office hours application location: the\"finanças\" building－"
  },
  {
@@ -8545,7 +8564,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "e410d4395bd6b75e",
+  "sha256": "ace24bb2399e1490",
   "context": "ho holds identity document without signature shall apply in person. time needed：taxpaying entities are required to declare their tax domicile; for subsequent changes in tax domicile, a declaration should be made within 15 days of the change. service locations and office hours application location：the \"fin"
  },
  {
@@ -8555,7 +8574,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "27215986afe1f21d",
+  "sha256": "c1bdfd28bee4785e",
   "context": "ectronic services. required document：tourism tax – form m/7 – tax payment slip. time needed：till the last day of the following month of which the goods and services were rendered. service location and office hours application location：the \"finanças\" building "
  },
  {
@@ -8585,7 +8604,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "d3a2d7422c9d2788",
+  "sha256": "66af382ab7d5dd80",
   "context": "istrative region and the beneficiary entity shall be the labour affairs bureau. validity of licence: the licence is valid for 2 consecutive calendar years from the issue date of the licence until december 31 of the following year. the result of completing the service/amount methods of s"
  },
  {
@@ -8595,7 +8614,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "df975f8bd288cefe",
+  "sha256": "c0cc8bda0b401925",
   "context": "地點領取）服務簡介 服務內容 向擬經營私人保安業務的自然人或法人（公司）發給或取消私人保安業務執照。根據 第4/2007號法律《私人保安業務法》第六條 的規定，任何人士擬經營私人保安業務，必須向行政長官提出申請及獲得許可。服務對象 申請及取消: 擬經營私人保安業務的自然人或法人（公司) 申請資格 申請 根據 第4/2007號法律《私人保安業務法》第八條 的規定，經營私人保安業務的"
  },
  {
@@ -8605,7 +8624,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5869b00915e6f368",
+  "sha256": "aebc4d00cfd6c050",
   "context": "m-1:00pm, 2:30pm-5:30pm (closed on saturdays, sundays and public holidays) fees the fee for the operation licence of a private healthcare unit is mop4,400 (stamp duty included). the fee for the permit of the establishment is mop5,500 (stamp duty included). "
  },
  {
@@ -8625,7 +8644,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "8305712b926a45c4",
+  "sha256": "522b6b93fda56fb3",
   "context": "期限延長申請 藥行准照及登記表資料變更申請 續期 服務簡介 向擬經營藥行的個人或法人(公司)發出給藥行准照。根據九月十九日第58/90/m號法令第十八條的規定，任何人士擬開設藥行，必須向藥物監督管理局提出申請及獲得預先許可。服務對象：擬開設藥行的人士或法人(公司)。申請資格：根據九月十九日第58/90/m 號法令第六十七條的規定，藥行准照之發給視乎是否具備下列要件：申請人居住或設址"
  },
  {
@@ -8645,7 +8664,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "d7ad4374503f872c",
+  "sha256": "3c51d25389648171",
   "context": "0/95/m號法令，擬在澳門發佈藥品、醫療器械、保健產品或奶粉廣告的人士，須依法向藥物監督管理局申請廣告預先許可或作出廣告報備，具體如下：藥品廣告預先許可申請：藥品廣告須事先獲得藥物監督管理局的預先許可方可發佈，但依法適用廣告報備程序的情況除外。預先許可的有效期為五年。醫療器械、保健產品及奶粉廣告報備：須於擬發佈廣告日期前至少五個工作日，向藥物監督管理局作出廣告報備。展銷、展覽會及學術會議藥品廣告報備："
  },
  {
@@ -8655,7 +8674,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "3f2d0db96db237b1",
+  "sha256": "cd5b7641ae8bcf00",
   "context": " 服務簡介 根據第17/2022號法律《非高等教育私立補充教學輔助中心業務法》，以及第12/2023號行政法規《非高等教育私立補充教學輔助中心業務法施行細則》，訂定非高等教育私立補充教學輔助中心的發牌及監察制度。服務對象﹕ 凡符合法規所定要件之自然人、法人（公司、社團或財團）均可申請中心准照。服務結果 經文件審查及實地審查確認申請符合《業務法》的規定，且申請人繳付費用及"
  },
  {
@@ -8665,7 +8684,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "df702433c10f8ec7",
+  "sha256": "9e859e879e041c95",
   "context": "務設施准照服務 牌照／准照（場所及活動）社會服務設施准照服務 手續概覽 申請准照 更換持牌人 更改准照內容 服務簡介 服務內容 按照第90/88/m號法令規定，有意開設社會服務設施的人士或機構社團（包括受資助或非受資助設施），均須向社會工作局申請准照，例如：托兒所、兒童及青少年院舍、長者院舍、長者日間中心、耆康中心、社區中心、康復中心、康復院舍等。服務內容亦包括准照之更改、續期及補發等。服務對象及申請資格 "
  },
  {
@@ -8675,7 +8694,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f6c9416890dbbfff",
+  "sha256": "89a67dfa2dfc6d99",
   "context": " 審批保險中介人牌照申請 手續概覽 保險代理人 保險推銷員 保險經紀人 服務簡介 服務內容 按照第 15/2024 號法律《保險中介業務法》第三條第一款規定, 僅根據本法律的規定獲澳門金融管理局簽發保險中介人准照的實體，方可於澳門特別行政區從事保險中介業務。服務結果 澳門金融管理局給予符合從業要件的申請者簽發保險中介人准照。服務對象及申請資格 保險代理人 服務對象：欲以一家或多家保險人的名義，從事保險中介業務的自然"
  },
  {
@@ -8695,7 +8714,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "74e56b61ca41fbdb",
+  "sha256": "75b6a73714e7b1b9",
   "context": "年8月16日公佈，並將於公佈後滿一年起生效。新法律制度的出台，進一步優化和完善了防火安全，提高消防局對樓宇及場地防火安全執法效能，為本澳提供堅實有效的法律保障。新法律規定因應樓宇的不同用途及高度級別，決定是否要強制配備一名經接受消防局適當培訓的防火安全負責人提供服務。經了解，由於目前本澳從事物業管理的人員約有一萬多人，考慮到業界人員的需求及依據本澳的實際情況，為了讓業界有充足的時間做好準備及履行相關規定，於本年10月28日起"
  },
  {
@@ -8705,7 +8724,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "3df867bab47fc3a9",
+  "sha256": "938d8137d51da391",
   "context": " personal data processing: processing of personal data by automatic means: e.g. merchants documenting customer data through computer, or merchants installing surveillance camera system in shop interior and exterior. processing sensitive data but data subjects are unable to provide their consen"
  },
  {
@@ -8715,7 +8734,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "edb2ad61ad1960ef",
+  "sha256": "987e318cc801d9c5",
   "context": "業及營商 牌照／准照（場所及活動）銷售牌照（無線電通訊設備）牌照／准照（場所及活動）銷售牌照（無線電通訊設備）手續概覽 首次申請 續期 服務簡介 根據現行法例，在本澳銷售無線電通訊設備的商號（符合相關規定獲豁免之設備除外），須向郵電局申領銷售牌照。服務結果 郵電局向具備法定要件的申請人發給銷售牌照。服務對象及申請資格 1. 首次申請 1.1. 在商業及動產登記局註冊的個人企業主或公司；1.2. 個人企業主"
  },
  {
@@ -8725,7 +8744,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "36655cb9bb771fe1",
+  "sha256": "6cdd74e0d71fabfa",
   "context": "平台作出之申請，具體所需時間按牌照服務種類有所不同。備註／申請須知 適用於第16/2025號行政法規修改第35/2011號行政法規《電力裝置使用准照的發出程序》規定必須具備使用准照的電力裝置，包括新安裝、更改、轉名及增減電功率等。就所需文件中之工程准照副本，倘於申請表內已同意本局獲取相關資料則無須提交。在土地工務局或市政署轄下的市民服務中心及分站提交申請時須出示申請人的身份證明文件正本對"
  },
  {
@@ -8735,7 +8754,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "97439b422a72485c",
+  "sha256": "b0790b1d0cf743a3",
   "context": "對外貿易活動規章》、以及經第188/2022號行政長官批示修改的第209/2021號行政長官批示，該批示組成部份附件二進口表b組別g及出口表a組別g所述之貨物，簽發其進口准照及出口准照的職權屬環境保護局。服務結果 環境保護局向申請人簽發進口准照或出口准照 服務對象及申請資格 公司經營人或法人：必須先於經濟及科技發展局辦理「受管制外貿活動登記」並成為外貿經營人 自"
  },
  {
@@ -9005,7 +9024,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a88095ccf5a81b2a",
+  "sha256": "6c01d254fb0892ab",
   "context": " new building permit an electronic service provided on the balady platform that enables beneficiaries to start construction works lawfully after the required engineering plans and documents have been completed and approved by accredited engineering offices and relevant entities, without the need to vi"
  },
  {
@@ -9015,7 +9034,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "4bffe1de751dc291",
+  "sha256": "bffaff5d291c9004",
   "context": " checkup facilities an electronic service available on the balady platform that enables the issuance of health certificates for workers in food and public health establishments, such as restaurants, barbershops, and laundries, without the need to visit the authority. once the m"
  },
  {
@@ -9065,7 +9084,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "08fbffcb9ba07f52",
+  "sha256": "5ac13aa7379e0a30",
   "context": "ום אגרת השילוט כחוק, זאת לרבות בכל מקרה של שינוי, החלפה או חידוש של שילוט קיים. אין להציב שילוט טרם קבלת רישיון להצבתו. מסמכים נדרשים ​טופס בקשה​​ ​ ​הכולל את פרטי מבקש השלט ואת פרטי השלט המבוקש, סוג"
  },
  {
@@ -9085,7 +9104,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "93ae1d9872fca9ce",
+  "sha256": "8a212ffae41a5e20",
   "context": " restaurants – guide to mobile food establishments mobile food service licenses there are three categories of mobile food vehicles licensed by the division: hot dog carts (htdg, mobile food dispensing vehicles (mfdv) and temporary comm"
  },
  {
@@ -9305,7 +9324,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7c0bfffa88d04817",
+  "sha256": "140ef07068c61aea",
   "context": "ssued to foreigners by vietnamese immigration department via electronic system. vietnam e-visa is valid for maximum of 90 days, single or multiple entry. outside vietnam foreigners who want to enter vietnam can personally apply for e"
  },
  {
@@ -9514,8 +9533,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "55e38b651913b07d",
-  "context": " (+257) 22 45 12 78 support technique +257 79 12 81 28 accueil rendez-vous visa demande de rendez-vous de visa infos sur le visa suivi de votre demande de visa --> demande de visa reporter l"
+  "note": "HTTP 000 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa-tt-evisa",
@@ -9566,6 +9584,16 @@
   "found": true,
   "sha256": "d3ed31d5a6944089",
   "context": "ing permit for employment landing permit for student contact login visitor visa before filling out this application, gather and be prepared to upload a scanned version of the following documents to facilitate the smooth processing of your visa application: passport biodata "
+ },
+ {
+  "id": "visa-td-evisa",
+  "read": "https://www.evisa.td/legal-notice",
+  "quote": "Le suivi éditorial, graphique et technique est assuré par le Ministère des Affaires Etrangères",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "420574fd17d43cb8",
+  "context": " comment ça marche faq contact se connecter mentions légales information légale le suivi éditorial, graphique et technique est assuré par le ministère des affaires etrangères, de l'intégration africaine, de la coopération internationale et de la diaspora"
  },
  {
   "id": "visa-md-evisa",
@@ -10269,7 +10297,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "020cb293d84656e7",
+  "sha256": "aac6f5f080899160",
   "context": " frequently asked questions how do i obtain a food handler license application? if you would like to operate as a wholesale food handler or manufacturer, you will need a food handler license. first, you must complete an applicant form. contact the mda licensing liaison o"
  },
  {
@@ -10358,7 +10386,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "858da50a36447a9f",
+  "sha256": "741319d174d293c2",
   "context": "ner of administration under the provisions of section three b of chapter seven. no person shall carry on the business of a food processor or food distributor unless such person holds a valid license from the department. any person who violates the provisions of this section shall be punished by a f"
  },
  {
@@ -10983,7 +11011,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f50888736abf26cc",
+  "sha256": "904b7891f16a3e59",
   "context": "ure and sell stuffed toys, bedding, upholstered furniture, and related products you must have a license from the division of food protection (dfp) to manufacture and sell stuffed toys, bedding, upholstered furniture, and related products in massachusetts. please allow 6 – 8 weeks for processing."
  },
  {
@@ -11191,7 +11219,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "c1ed1e3d4e7c79c9",
+  "sha256": "162a46aada6f12bc",
   "context": "view the pesticide program web page or contact their staff at the number below. pesticide distributors must register all pesticide products that they sell. you need this registration if you offer, expose, or distribute pesticides for s"
  },
  {
@@ -11301,7 +11329,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "35d3e538582ded94",
+  "sha256": "5678bc612d57cfc9",
   "context": "tribute pesticides must obtain a pesticide dealer license. product registration both agricultural pesticides and non-agricultural pesticides must be registered with the mda before they can be sold or distributed in the state. product registrations expire december 31 of each year. renewal applications mus"
  },
  {
@@ -14068,7 +14096,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "fb178ae7b8fc6888",
+  "sha256": "6a3814e313a7b827",
   "context": "etroactively for up to three (3) years with a late fee applicable to each year. the annual fee for the business tax certificate is based on the number of employees: $34.00 for a business with twelve (12) employees or fewer. $125.00 plus $5.00 p"
  },
  {
@@ -14152,6 +14180,16 @@
   "context": "es cannot engage in sales or otherwise handle alcohol products. license renewal your license is valid for two years from the date its issued. you're responsible for renewing your license or permit before it expires. you c"
  },
  {
+  "id": "renews:va-abc",
+  "read": "https://law.lis.virginia.gov/vacode/title4.1/chapter2/section4.1-203/",
+  "quote": "shall continue until the last day of the twelfth month next ensuing or the last day of the designated month and year of expiration",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "27d6eec4f7410938",
+  "context": "ept for temporary licenses, banquet and mixed beverage special events licenses, shall continue until the last day of the twelfth month next ensuing or the last day of the designated month and year of expiration, except the license may be sooner terminated for any cause for which the board "
+ },
+ {
   "id": "renews:wa-lcb",
   "read": "https://lcb.wa.gov/licensing/renew-your-license",
   "quote": "You must pay your annual license fee before or on your expiration date to avoid late renewal penalties",
@@ -14227,7 +14265,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "22d8cba9e521d7e2",
+  "sha256": "4f4fd8558e1ef9f6",
   "context": "icle 10 of law no. 5/2026 and chief executive writ of instruction no. 152/2026, the valid period of the license and registration certificate is two years from the date of issue, and renewal can be made every two years subsequently. t ime required for appro"
  },
  {
@@ -14397,7 +14435,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "39bf09b8ae32f9cf",
+  "sha256": "5f3a8a27f368f32e",
   "context": "准照而產生的刊登特區政府公報費用餘款：在獲發出新准照和齊備必須文件的情況下，於特區政府公報刊登准照摘錄翌日起計12個工作日內完成。(服務承諾) 備註/申請須知 准照有效期：自簽發日起至翌年的十二月三十一日為止。完成服務的結果物/金額 親臨領取 經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)；智取易 (智能文件櫃)。服務辦理地點及時間-線下 1.旅遊局總部 "
  },
  {
@@ -14407,7 +14445,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "6e206879fe3e3097",
+  "sha256": "6f0115f23df6975c",
   "context": "准照而產生的刊登特區政府公報費用餘款：在獲發出新准照和齊備必須文件的情況下，於特區政府公報刊登准照摘錄翌日起計12個工作日內完成。(服務承諾) 備註/申請須知 准照有效期：自簽發日起至翌年的十二月三十一日為止。完成服務的結果物/金額 親臨領取；經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)。智取易 (智能文件櫃) 服務辦理地點及時間-線下 1.旅遊局總部 "
  },
  {
@@ -14417,7 +14455,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a2dabb9231b9f14e",
+  "sha256": "766676b06b0f6f33",
   "context": "准照而產生的刊登特區政府公報費用餘款：在獲發出新准照和齊備必須文件的情況下，於特區政府公報刊登准照摘錄翌日起計12個工作日內完成。(服務承諾) 備註/申請須知 准照有效期：自簽發日起至翌年的十二月三十一日為止。完成服務的結果物/金額 親臨領取；經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)；智取易 (智能文件櫃)。服務辦理地點及時間-線下 1.旅遊局總部 "
  },
  {
@@ -14427,7 +14465,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b2723d53bb3e8bcb",
+  "sha256": "aa52040e4eb11bda",
   "context": "用 首次檢查及發出准照：澳門元6,000元 (另加10%印花稅)；每一次補充檢查：澳門元1,000元。繳費地點：透過 一戶通 / 商社通 辦理 備註/申請須知 准照有效期：自簽發日起為期兩年。網上預約 澳門公共服務一戶通 / 商社通 領取服務結果 領取服務結果的方式：經網上平台自行下載及列印准照 (適用於已開通商社通的用戶)；列印本頁 資料提供：旅遊"
  },
  {
@@ -14437,7 +14475,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "d971b3c1a6cc92c8",
+  "sha256": "875e2587bf891f11",
   "context": "formalities can only be carried out after submission of all required documents; the import registration is valid from the date of issue to 31 december of the calendar year; no fee is applicable for import registration. however, application and review "
  },
  {
@@ -14447,7 +14485,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "d3a2d7422c9d2788",
+  "sha256": "66af382ab7d5dd80",
   "context": "the beneficiary entity shall be the labour affairs bureau. validity of licence: the licence is valid for 2 consecutive calendar years from the issue date of the licence until december 31 of the following year. the result of completing the service/amount methods of service result collectio"
  },
  {
@@ -14623,7 +14661,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "cc9ba6bfb87b25d1",
+  "sha256": "3f06b9157bda4b46",
   "context": "iling requirements. the pir is due on the annual franchise tax report due date. the report must be completed and signed by an officer, director or other authorized person. pir information officer and director information on the comptroller's website i"
  },
  {
@@ -14633,7 +14671,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "cc9ba6bfb87b25d1",
+  "sha256": "3f06b9157bda4b46",
   "context": "itution that is organized in texas or has nexus in texas must file form 05-102, texas franchise tax public information report (pir) annually to satisfy their filing requirements. the pir is due on the annual franchise tax report due date. the report must be "
  },
  {
@@ -14783,7 +14821,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "68ab70ff4bfa94dd",
+  "sha256": "b4c77dd8726b9c14",
   "context": "eir children. show all reporting requirements if you are a california employer, you must report all new or rehired employees who work in california to the ner within 20 calendar days of their start-of-work date, which is the first day the employee performed services for pay. you must repor"
  },
  {
@@ -14803,7 +14841,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f0fdab4d1c7a4952",
+  "sha256": "567142ce53c9b7f1",
   "context": "lay a critical role in the child support mission. responsibilities of employers federal and state law requires employers to report new hires and rehires within 20 calendar days from the date the employee starts earning wages. all newly hired or rehired employees who live or work in any state must be repo"
  },
  {
@@ -15103,7 +15141,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "dea186ac289d8bdc",
+  "sha256": "a58be295ad93b478",
   "context": "xtension report common owner information due dates annual franchise tax reports the annual franchise tax report is due may 15. if may 15 falls on a weekend or holiday, the due date will be the next business"
  },
  {
@@ -15163,7 +15201,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "dea186ac289d8bdc",
+  "sha256": "a58be295ad93b478",
   "context": "xtension report common owner information due dates annual franchise tax reports the annual franchise tax report is due may 15. if may 15 falls on a weekend or holiday, the due date will be the next business"
  },
  {
@@ -15271,7 +15309,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "fae596927869de0e",
+  "sha256": "9a18d5441124d4c0",
   "context": "ch shall be kept the records required by section nine to be maintained; and (2) a resident agent for service of process on the limited liability company, which agent must be an individual resident of the commonwealth, a domestic corporation, or a foreign corporation authorized to do business in t"
  },
  {
@@ -15291,7 +15329,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "ddf587f614869d15",
+  "sha256": "08c75e2dbfe9a106",
   "context": "— (1) each limited liability company and each foreign limited liability company that has a certificate of authority under s. 605.0902 shall designate and continuously maintain in this state: (a) a registered office, which may be the same as its place of business in this"
  },
  {
@@ -15991,7 +16029,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "ddf587f614869d15",
+  "sha256": "08c75e2dbfe9a106",
   "context": "— (1) each limited liability company and each foreign limited liability company that has a certificate of authority under s. 605.0902 shall designate and continuously maintain in this state: (a) a registered office, which may be the same as its place of business in this"
  },
  {
@@ -16959,7 +16997,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "dea186ac289d8bdc",
+  "sha256": "a58be295ad93b478",
   "context": "xtension report common owner information due dates annual franchise tax reports the annual franchise tax report is due may 15. if may 15 falls on a weekend or holiday, the due date will be the next business"
  },
  {
@@ -17009,7 +17047,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "dea186ac289d8bdc",
+  "sha256": "a58be295ad93b478",
   "context": "xtension report common owner information due dates annual franchise tax reports the annual franchise tax report is due may 15. if may 15 falls on a weekend or holiday, the due date will be the next business"
  },
  {
@@ -17019,7 +17057,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "fa2f1b590aa19e5f",
+  "sha256": "6188c598c96fc757",
   "context": "0000000 i 0607.0501 0501 607.0501 registered office and registered agent. — (1) each corporation shall designate and continuously maintain in this state: (a) a registered office, which may be the same as its place of business in this"
  },
  {
@@ -17039,7 +17077,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "fa2f1b590aa19e5f",
+  "sha256": "6188c598c96fc757",
   "context": "0000000 i 0607.0501 0501 607.0501 registered office and registered agent. — (1) each corporation shall designate and continuously maintain in this state: (a) a registered office, which may be the same as its place of business in this"
  },
  {
@@ -17409,7 +17447,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "e1c1df947fcfad69",
+  "sha256": "a54729964ef7caa0",
   "context": "e that may, but need not be, the same as any of its places of business; and (2) a registered agent who may be any of the following individuals or entities whose business office is also the registered office of the corporation: (i) an individual, including the secretary or another officer of the corporatio"
  },
  {
@@ -19831,7 +19869,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f50888736abf26cc",
+  "sha256": "904b7891f16a3e59",
   "context": "ure and sell stuffed toys, bedding, upholstered furniture, and related products you must have a license from the division of food protection (dfp) to manufacture and sell stuffed toys, bedding, upholstered furniture, and related products in massachusetts. please allow 6 – 8 weeks for processing."
  },
  {
@@ -19848,10 +19886,10 @@
   "id": "kind:eu-gpsr-operator",
   "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32023R0988",
   "quote": "A product covered by this Regulation shall not be placed on the market unless there is an economic operator",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "note": "HTTP 202 on 2027-01-01; last seen 2026-12-31"
+  "note": "HTTP 202 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "kind:eu-eudr",
@@ -20126,7 +20164,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "2c654bc9d858dfa8",
+  "sha256": "86fed26ba21336fb",
   "context": "mobile units that serve hot dogs and/or full food service bars that serve food. fdacs licenses bakeries, grocery stores, and convenience stores. doh licenses bars that do not serve food, civic and fraternal organizations, an"
  },
  {
@@ -20184,7 +20222,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "54e10d0320c6d77f",
+  "sha256": "302314b7d8a42a2b",
   "context": "uel retail food retailers retailers the georgia department of agriculture (gda) regulates and monitors food retailers: grocery stores, convenience stores, bakeries, seafood operations, salvage food operations, mobile meat trucks, and rolling stores. jump to highlights section license types section laws & regulations section con"
  },
  {
@@ -20393,7 +20431,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "68ab70ff4bfa94dd",
+  "sha256": "b4c77dd8726b9c14",
   "context": "l security number (ssn). home address. start-of-work date. how to report online use e-services for business to submit a report of new employee(s) (de 34). it's fast, easy, and secure. you may also report a large number of employees wi"
  },
  {
@@ -20663,7 +20701,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f7878d6ab232387e",
+  "sha256": "fddacf2a8ef1dcb1",
   "context": " radio or television catalogs or flyers use tax the law provides a safe harbor: remote sellers with total texas revenue of less than $500,000 in the preceding twelve calendar months are not required to obtain a tax permit or collect, report and remit state and local use tax. your total texas revenue "
  },
  {
@@ -20693,7 +20731,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "f7878d6ab232387e",
+  "sha256": "fddacf2a8ef1dcb1",
   "context": "ecting use tax. you must keep records of your sales into texas. a remote seller who only sells through a marketplace provider that certifies they are collecting and reporting sales and use tax on the remote seller's behalf is not required to hold a texas tax permit. however, all sellers must keep requ"
  },
  {
@@ -21111,8 +21149,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "386a46f97c00d896",
-  "context": " at www.make-it-germany.com. competent authorities validity of the eu blue card the eu blue card is a temporary residence permit that is issued for a period of four years as a matter of principle. if the duration of the employment contract is shorter than four years, the eu b"
+  "note": "HTTP 000 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa:de-blue-card:more1",
@@ -21121,8 +21158,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "386a46f97c00d896",
-  "context": "issued for the duration of the employment contract, plus three months. however, an employment contract or binding offer of employment for a period of at least six months is required in all cases. if the conditions are met, it can be extended. the competent foreign office ca"
+  "note": "HTTP 000 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa:fr-talent",
@@ -21131,7 +21167,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b7ce124a7611feba",
+  "sha256": "0d13ab669ee6dcc3",
   "context": "nt titre de séjour (vl-ts) mention talent suffit. tout déplier salarié qualifié la carte de séjour «talent-salarié qualifié» vous autorise à séjourner en france et vous autorise à exercer une activité professionnelle salariée. votre employeur n'a pas à demander d'autorisation de travail et est exonéré du "
  },
  {
@@ -21141,7 +21177,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b7ce124a7611feba",
+  "sha256": "0d13ab669ee6dcc3",
   "context": "ner en france et vous autorise à exercer une activité professionnelle salariée. votre employeur n'a pas à demander d'autorisation de travail et est exonéré du paiement de la taxe pour l'emploi d'un ressortissant étranger"
  },
  {
@@ -21299,8 +21335,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5647ca1491955ad0",
-  "context": "as siguientes subcategorías: a) trabajador migrante: quien ingrese al país para dedicarse al ejercicio de alguna actividad lícita, remunerada, con autorización para permanecer en el país por un máximo de tres (3) años, prorrogables, con entradas y salidas múltiples, con permiso para trabajar bajo"
+  "note": "the whole site answered HTTP 404, its home page too, on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa:ar-migrant-worker:more1",
@@ -21309,8 +21344,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5647ca1491955ad0",
-  "context": "tres (3) años, prorrogables, con entradas y salidas múltiples, con permiso para trabajar bajo relación de dependencia; b) rentista: quien solvente su estadía en el país con recursos propios traídos"
+  "note": "the whole site answered HTTP 404, its home page too, on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa:cl-temporary-residence",
@@ -21419,7 +21453,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "834ec164f2dcb27b",
+  "sha256": "4b4f164db9395683",
   "context": "ment with ngo's, for those coming to execute projects in power & steel sectors. the applicant should be highly skilled and/or qualified professional, who is being engaged or appointed by a company/ organization/ industry/ undertaking in india on contract or employment basis. applicant must submit proof of his/her employment or contract or engagement by "
  },
  {
@@ -21429,7 +21463,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "834ec164f2dcb27b",
+  "sha256": "4b4f164db9395683",
   "context": "mentary proof of his/her educational qualifications and professional expertise. applicant should draw a gross salary in excess of rs. 16.25 lakhs per annum. pio and spouse/children of an indian citizen/pio/oci cardholder (other than tho"
  },
  {
@@ -21648,8 +21682,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5647ca1491955ad0",
-  "context": "iculo 24. — los extranjeros que ingresen al país como \"residentes transitorios\" podrán ser admitidos en algunas de las siguientes subcategorías: a) turistas; b) pasajeros en tránsito; c) tránsito vecinal fronterizo; d) trip"
+  "note": "the whole site answered HTTP 404, its home page too, on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa:cl-transitory-stay",
@@ -21806,7 +21839,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "612a038e43ed67c0",
+  "sha256": "264a0db97556e77f",
   "context": "workers applications overview importation renewal transfer service introduction employment permit application for importation, renewal or transfer of specialized non-resident workers: individuals with tertiary education or highly skilled or with professional exp"
  },
  {
@@ -21816,7 +21849,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "612a038e43ed67c0",
+  "sha256": "264a0db97556e77f",
   "context": "res high degree of expertise. service recipients and application qualifications employers unsuccessful in hiring suitable or sufficient local employees. inquiry channels entity and subunit in charge: labour affairs bureau – non-resi"
  },
  {
@@ -21846,7 +21879,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "22e335066b6395d7",
+  "sha256": "bc93b11665ce5b18",
   "context": "ho intend to stay for more than twenty-one days should have at least mop20,000; visitors who are not exempted from a visa and entry permit are required to: apply for an \"entry permit\" (aka \"visa-upon-arrival\") at any of the border chec"
  },
  {
@@ -21876,7 +21909,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "be9edf12c34f896f",
+  "sha256": "db928369f0afe3f8",
   "context": "y exempted in this act, employing a foreign worker within the republic of china is contingent upon obtaining an employment permit through the required application process. article 44 it is prohibited to facilitate or allow foreign workers to stay and"
  },
  {
@@ -21886,8 +21919,8 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "19e3d6f6667b55f9",
-  "context": "วันที่นำเข้าข้อมูล 27 ก.พ. 2567 วันที่ปรับปรุงข้อมูล 27 ก.พ. 2567 | 12,247 view from 1 march 2024, holders of passports for public affairs or ordinary passports of the people's republic of china will be exempted from visa requirement for entry into, exit from, or transit through the kingdom of thailand for each single stay not exceeding thirty (30) days and for a cumulative period of stays not exceeding ninety (90) days in any one "
+  "sha256": "7d36fde0dfb0afd5",
+  "context": "วันที่นำเข้าข้อมูล 27 ก.พ. 2567 วันที่ปรับปรุงข้อมูล 27 ก.พ. 2567 | 12,281 view from 1 march 2024, holders of passports for public affairs or ordinary passports of the people's republic of china will be exempted from visa requirement for entry into, exit from, or transit through the kingdom of thailand for each single stay not exceeding thirty (30) days and for a cumulative period of stays not exceeding ninety (90) days in any one "
  },
  {
   "id": "visa:my-cn-visa-free",
@@ -21954,7 +21987,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7c0bfffa88d04817",
+  "sha256": "140ef07068c61aea",
   "context": "ssued to foreigners by vietnamese immigration department via electronic system. vietnam e-visa is valid for maximum of 90 days, single or multiple entry. outside vietnam foreigners who want to enter vietnam can personally apply for e"
  },
  {
@@ -22044,7 +22077,7 @@
   "checked": "2026-12-30",
   "method": "curl",
   "found": true,
-  "note": "HTTP 403 on 2027-01-01; last seen 2026-12-30"
+  "note": "HTTP 000 on 2027-01-01; last seen 2026-12-30"
  },
  {
   "id": "visa:tr-cn-visa-free",
@@ -22298,7 +22331,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "2cb28fac52ef531c",
+  "sha256": "dfa645a98294899b",
   "context": "nationals who do not require visa – zambia department of immigration skip to main content +260 211 255282 pro@zam"
  },
  {
@@ -22308,7 +22341,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "2cb28fac52ef531c",
+  "sha256": "dfa645a98294899b",
   "context": "yman islands 88 madagascar 144 spain 33 channel islands 89 madeira 145 suriname 34 china 90 malawi 146 svalbard and jan mayen islands 35 christmas island 91 malaysia 14"
  },
  {
@@ -22714,7 +22747,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a965c312731d93e9",
+  "sha256": "554106cb3d636940",
   "context": "t entry type visa-exempt entry foreign nationals eligible for visa-exempt entry nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 90 days: albania, andorra, australia, austria, belgium, bulgaria, canada, chile, croatia"
  },
  {
@@ -22724,7 +22757,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a965c312731d93e9",
+  "sha256": "554106cb3d636940",
   "context": ", romania, san marino, slovakia, slovenia, spain, sweden, switzerland, tuvalu*, united kingdom*, and united states of america*. nationals of the following countries are eligible for the visa-exemption progr"
  },
  {
@@ -22734,7 +22767,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a965c312731d93e9",
+  "sha256": "554106cb3d636940",
   "context": " guatemala, holy see, hungary, iceland, ireland, israel, italy, japan*, kosovo, republic of korea, latvia, liechtenstein, lithuania, luxembourg, malta, marshall islands*, monaco, nether"
  },
  {
@@ -22744,7 +22777,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a965c312731d93e9",
+  "sha256": "554106cb3d636940",
   "context": ", sweden, switzerland, tuvalu*, united kingdom*, and united states of america*. nationals of the following countries are eligible for the visa-exemption program, with a duration of stay of up to 30 days: belize*, malaysia, saint kitts and nevis*, saint lucia*, saint vincent and the grenadines, and singapore. nationals of honduras*, except those holding diplomatic or official/service pas"
  },
  {
@@ -22754,7 +22787,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a965c312731d93e9",
+  "sha256": "554106cb3d636940",
   "context": "gible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of the kingdom of thailand (effective until july 31, 2027), except those holding diplomatic or official/service passports, are eligible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of brunei (effective until july 31, 2027), except those holding diplo"
  },
  {
@@ -22764,7 +22797,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "a965c312731d93e9",
+  "sha256": "554106cb3d636940",
   "context": "gible for the visa-exemption program, with a duration of stay of up to 30 days. nationals of oman are eligible for the visa-exemption program, with a duration of stay of up to 14 days. nationals of the kingdom of thailand (effective until july 31, 2027), except th"
  },
  {
@@ -22774,7 +22807,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "6571493c5b586881",
+  "sha256": "4c3263184033a6cc",
   "context": "n - ukraine - uruguay - u.s.a - uzbekistan-venezuela. the formalities required: a cost-free visa of one month extendable to 3 months is granted for citizens from the above countries. the interested party should communicate his current address to the directorate "
  },
  {
@@ -22784,7 +22817,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "6571493c5b586881",
+  "sha256": "4c3263184033a6cc",
   "context": "- bahamas - barbados - belarus - belgium - belize - bhutan -brazil - bulgaria - canada-chile-china peoples republic) – costa rica - croatia - cyprus - czech republic - denmark- estonia - finland -"
  },
  {
@@ -22794,7 +22827,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "6571493c5b586881",
+  "sha256": "4c3263184033a6cc",
   "context": "ania - russia - samoa - san marino - serbia - singapore - slovakia - slovenia - s.korea - spain- st.kitts & nevis - sweden - switzerland - tajikistan -turkmenistan - ukraine - uruguay - u.s.a -"
  },
  {
@@ -22804,7 +22837,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7b8035d4ead0f8de",
+  "sha256": "0b7ffaac52f85e20",
   "context": "etnam czech india malaysia switzerland ukraine cyprus indonesia malta singapore passport holder from the following countries are eligible to apply visa on arrival for tourist visa: china italy australia germany india spain switzerland russia passport holders from the following countries will eligible to apply visa on ar"
  },
  {
@@ -22814,7 +22847,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7b8035d4ead0f8de",
+  "sha256": "0b7ffaac52f85e20",
   "context": " airport types of visas, fees and duration: type of visas duration of stay fees business visa 70 days 50 usd workshop/ seminar/ meeting/ research visa 28 days 40 usd transit visa 24 hours "
  },
  {
@@ -22824,7 +22857,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7b8035d4ead0f8de",
+  "sha256": "0b7ffaac52f85e20",
   "context": " slovakia brunei france korea philippines slovenia bulgaria finland laos poland thailand china germany latvia portugal usa canada greece lithuania romania uk cambodia hungary luxembourg rus"
  },
  {
@@ -22834,7 +22867,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7b8035d4ead0f8de",
+  "sha256": "0b7ffaac52f85e20",
   "context": "ival port of entry the visitors are required to enter from the following ports: yangon international airport mandalay international airport nay pyi taw international airport types of visas, fees and duration: type of visas duration of stay fees business"
  },
  {
@@ -22844,7 +22877,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7b8035d4ead0f8de",
+  "sha256": "0b7ffaac52f85e20",
   "context": "earch visa 28 days 40 usd transit visa 24 hours 20 usd crew visa 28 days 40 usd tourist visa 30 days 50 usd permitted list of countries passport holder from the following countries and ch"
  },
  {
@@ -23104,7 +23137,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "84dd30cebca6c761",
+  "sha256": "739e6eff9c414aae",
   "context": "m tipos de visas visa de turismo simple (ts) ò turismo mùltiple (tm) requisitos visa de turismo simple (ts) por 60 días una entrada o turismo múltiple (tm) por 60 días con dos entradas formulario de visa. una (1) fotografía 2¨x 2¨ plgs. de frente y fondo blanco. p"
  },
  {
@@ -23114,7 +23147,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "84dd30cebca6c761",
+  "sha256": "739e6eff9c414aae",
   "context": "les vigente en estados unidos, unión europea (schengen), canadá o gran bretaña. pueden ingresar solo con pasaporte válido y una tarjeta de turismo para fines turísticos. unidad de atención dirección de servicios consulares – división de visas. proce"
  },
  {
@@ -23124,7 +23157,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "84dd30cebca6c761",
+  "sha256": "739e6eff9c414aae",
   "context": "s para la solicitud ver tipos de visas. costo del servicio ver tasas consulares tiempo de respuesta 10 a 20 días laborables. contacto avenida independencia no. 752, estancia san gerónimo, santo domingo, r"
  },
  {
@@ -23134,7 +23167,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "84dd30cebca6c761",
+  "sha256": "739e6eff9c414aae",
   "context": "es (3) meses). visa de negocios simple (ns) o negocios múltiple (nm) requisitos visa de negocios simple (ns) 60 días una entrada o negocios múltiple (nm) por un año varias entradas formulario de visa. una (1) fotografía 2¨x 2¨ plgs. de frente y fondo blanco. p"
  },
  {
@@ -23324,8 +23357,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "55e38b651913b07d",
-  "context": "ficat de demande de visa en cliquant sur le lien envoyé à votre adresse e-mail. à votre arrivée au cgm, vous présenterez votre certificat de demande de visa au point d'entrée. types de visa octroyés visa d'établissement visa d'établissement ordinaire docu"
+  "note": "HTTP 000 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa:bi-entry-visa:more1",
@@ -23334,8 +23366,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "55e38b651913b07d",
-  "context": "cription --> plainte mon compte demande de visa en 3 étapes formulaire en ligne remplir le formulaire de demande de visa de séjour en fournissant toutes les informations requises. paiement des frais effectuez le paiement en ligne des frais de visa. après avoi"
+  "note": "HTTP 000 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa:bi-entry-visa:more2",
@@ -23344,8 +23375,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "55e38b651913b07d",
-  "context": "a de séjour en fournissant toutes les informations requises. paiement des frais effectuez le paiement en ligne des frais de visa. après avoir effectué le paiement, vous recevrez une notification de confirmatio"
+  "note": "HTTP 000 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa:bi-entry-visa:fee",
@@ -23354,8 +23384,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "55e38b651913b07d",
-  "context": "anisation et le gouvernement du burundi ou autre document faire une demande --> tarif: 90 usd pour 1 mois tarif: 180 usd pour 2 mois tarif: 270 usd pour 3 mois validité: 1 à 3 mois visa d'entrée eac documents exigés: pour les citoyens des "
+  "note": "HTTP 000 on 2027-01-01; last seen 2027-01-01"
  },
  {
   "id": "visa:jm-cn-waiver",
@@ -23678,6 +23707,126 @@
   "context": "r a landing permit new → contact us have questions? reach out to us! contact us © immigration support services | ministry of home affairs ndma -->"
  },
  {
+  "id": "visa:td-evisa",
+  "read": "https://www.evisa.td/",
+  "quote": "Ce site permet à tout étranger non exempté de visa et désireux de visiter la République du Tchad de soumettre sa demande d’e-Visa en ligne.",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9c6e36760402e5e5",
+  "context": "vitons à prendre le temps de bien les lire. 1. qui doit demander un e-visa? ​ ​ ce site permet à tout étranger non exempté de visa et désireux de visiter la république du tchad de soumettre sa demande d'e-visa en ligne. ​ 2. quand dois-je faire ma demande de e-visa? ​ ​ nous vous recommandons de fa"
+ },
+ {
+  "id": "visa:td-evisa:more1",
+  "read": "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad",
+  "quote": "toutes les demandes de visa se font désormais exclusivement en ligne via plateforme officielle evisa.td",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "81437b046c6f2132",
+  "context": "pr/pm/mfbepci/mspi/2026 relatif aux catégories de visas et à leur tarification, toutes les demandes de visa se font désormais exclusivement en ligne via plateforme officielle evisa.td. la plateforme est pleinement opérationnelle et couvre toutes les catégories de"
+ },
+ {
+  "id": "visa:td-evisa:more2",
+  "read": "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad",
+  "quote": "tout visa délivré en dehors de cette plateforme sera considéré comme invalide et ne permettra pas l'entrée sur le territoire national",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "81437b046c6f2132",
+  "context": "irement être soumise via la plateforme en ligne evisa.td. passé le 21 mai 2026: tout visa délivré en dehors de cette plateforme sera considéré comme invalide et ne permettra pas l'entrée sur le territoire national. les visas régulièrement délivrés avant cette date restent valables jusqu'à leu"
+ },
+ {
+  "id": "visa:td-evisa:more3",
+  "read": "https://www.evisa.td/",
+  "quote": "Non, il n’est pas possible de se faire rembourser.",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9c6e36760402e5e5",
+  "context": "lire le formulaire avant de le soumettre. ​ ​ 4. puis-je me faire rembourser? ​ non, il n'est pas possible de se faire rembourser. nous vous conseillons d'être sûr des renseignements avant de finaliser. ​ 5. qu"
+ },
+ {
+  "id": "visa:td-evisa:more4",
+  "read": "https://www.evisa.td/legal-notice",
+  "quote": "Directeur de publication : Directeur de l’immigration.",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "420574fd17d43cb8",
+  "context": "e et de la diaspora à travers la direction de l'émigration et de l'immigration. directeur de publication: directeur de l'immigration. l'hébergement est assuré par le le ministère des affaires etrangères, de l'inté"
+ },
+ {
+  "id": "visa:td-visa-free",
+  "read": "https://www.evisa.td/",
+  "quote": "Si vous êtes un ressortissant d'un des pays figurant dans la liste ci-contre, vous êtes exempté de visa pour entrer en République du Tchad.",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9c6e36760402e5e5",
+  "context": "vérifier votre visa plateforme officielle de demande de visa d'entrée au tchad. si vous êtes un ressortissant d'un des pays figurant dans la liste ci-contre, vous êtes exempté de visa pour entrer en république du tchad. les pays exemptés de visa: afrique du sud algérie angola barbade bénin bermudes"
+ },
+ {
+  "id": "visa:td-visa-free:more1",
+  "read": "https://www.evisa.td/",
+  "quote": "Niger Nigéria République centrafricaine",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9c6e36760402e5e5",
+  "context": "ria libye madagascar malawi mali maroc mauritanie micronésie mozambique namibie niger nigéria république centrafricaine rwanda saint-vincent-et-les-grenadines sénégal sierra leone somalie soudan soud"
+ },
+ {
+  "id": "visa:td-visa-free:list1",
+  "read": "https://www.evisa.td/",
+  "quote": "Les pays exemptés de visa : Afrique du Sud Algérie Angola Barbade Bénin Bermudes Botswana Burkina Faso Burundi Cameroun Cap Vert Congo Congo (Rép. dém.)",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9c6e36760402e5e5",
+  "context": " liste ci-contre, vous êtes exempté de visa pour entrer en république du tchad. les pays exemptés de visa: afrique du sud algérie angola barbade bénin bermudes botswana burkina faso burundi cameroun cap vert congo congo (rép. dém.) côte d'ivoire djibouti dominique égypte érythrée éthiopie gabon gambie ghana gu"
+ },
+ {
+  "id": "visa:td-visa-free:list2",
+  "read": "https://www.evisa.td/",
+  "quote": "Congo (Rép. dém.) Côte d'Ivoire Djibouti Dominique Égypte Érythrée Éthiopie Gabon Gambie Ghana Guinée Guinée-Bissau Guinée-Équatoriale Îles Cook Kenya",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9c6e36760402e5e5",
+  "context": "la barbade bénin bermudes botswana burkina faso burundi cameroun cap vert congo congo (rép. dém.) côte d'ivoire djibouti dominique égypte érythrée éthiopie gabon gambie ghana guinée guinée-bissau guinée-équatoriale îles cook kenya koweït lesotho liberia libye madagascar malawi mali maroc mauritanie micronésie"
+ },
+ {
+  "id": "visa:td-visa-free:list3",
+  "read": "https://www.evisa.td/",
+  "quote": "Kenya Koweït Lesotho Liberia Libye Madagascar Malawi Mali Maroc Mauritanie Micronésie Mozambique Namibie Niger",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9c6e36760402e5e5",
+  "context": "e éthiopie gabon gambie ghana guinée guinée-bissau guinée-équatoriale îles cook kenya koweït lesotho liberia libye madagascar malawi mali maroc mauritanie micronésie mozambique namibie niger nigéria république centrafricaine rwanda saint-vincent-et-les-grenadines sénéga"
+ },
+ {
+  "id": "visa:td-visa-free:list4",
+  "read": "https://www.evisa.td/",
+  "quote": "Niger Nigéria République centrafricaine Rwanda Saint-Vincent-et-les-Grenadines Sénégal Sierra Leone Somalie Soudan Soudan du Sud",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9c6e36760402e5e5",
+  "context": "ria libye madagascar malawi mali maroc mauritanie micronésie mozambique namibie niger nigéria république centrafricaine rwanda saint-vincent-et-les-grenadines sénégal sierra leone somalie soudan soudan du sud surinam tanzanie tchad togo tunisie uganda zambie zimbabwe fermer"
+ },
+ {
+  "id": "visa:td-visa-free:list5",
+  "read": "https://www.evisa.td/",
+  "quote": "Soudan du Sud Surinam Tanzanie Tchad Togo Tunisie Uganda Zambie Zimbabwe",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "9c6e36760402e5e5",
+  "context": "aine rwanda saint-vincent-et-les-grenadines sénégal sierra leone somalie soudan soudan du sud surinam tanzanie tchad togo tunisie uganda zambie zimbabwe fermer"
+ },
+ {
   "id": "visa:md-evisa",
   "read": "https://mfa.gov.md/ro/content/regimul-de-vize",
   "quote": "Republica Populară Chineză2",
@@ -23854,7 +24003,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5897b078762ebc20",
+  "sha256": "4f66ac3da15f3b47",
   "context": "form is filled in electronically. iii. tariffs of consular fees of turkmenistan for registration and issuance of visas, the legislation of turkmenistan provides for the following consular fees: 1) for single entry visas: - up to 10 days - 20 us dollars; - up to 20 days - "
  },
  {
@@ -23864,7 +24013,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5897b078762ebc20",
+  "sha256": "4f66ac3da15f3b47",
   "context": "ngle up to 5 days - 20 us dollars; - double up to 5 days each time - 40 usd. 4) for the issuance of visas at the international airport of ashgabat, an additional charge is 50 us dollars. when issuing visas, a fee is also charged to reimburse the actual costs associa"
  },
  {
@@ -23874,7 +24023,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5897b078762ebc20",
+  "sha256": "4f66ac3da15f3b47",
   "context": " place where visas are issued (regardless of the nationality of the applicant). consular actions are carried out within 10 calendar days from the moment the documents are received by the institution that performs them. for urgent consular activities within 3 working days, as well as for consular a"
  },
  {
@@ -23884,7 +24033,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "5897b078762ebc20",
+  "sha256": "4f66ac3da15f3b47",
   "context": "ingle entry visas: - up to 10 days - 20 us dollars; - up to 20 days - 30 usd; - up to 1 month - 40 usd; - for each subsequent month - 30 us dollars. 2) for multiple entry visas: - up"
  },
  {
@@ -24193,10 +24342,11 @@
   "id": "visa:kr-k-eta:more2",
   "read": "https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&tmpltNm=notice&locale=EN",
   "quote": "The exemption will remain in effect until December 31, 2027 (KST).",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "note": "HTTP 000 on 2027-01-01; last seen 2026-12-31"
+  "sha256": "31c90a8146ff88e9",
+  "context": "porary exemption period for an additional year to promote the tourism industry. the exemption will remain in effect until december 31, 2027 (kst). ○ extension period: from january 1, 2027 (fri) to december 31, 2027 (fri) (kst)"
  },
  {
   "id": "visa:il-eta",
@@ -24225,7 +24375,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "1a4dd590f07b0a06",
+  "sha256": "d7e91c394785d620",
   "context": "from 1 january 2027, and to all remaining border checkpoints from 1 march 2027. possession of the electronic authorization will become mandatory from 1 july 2027. from that date, failure to obtain the authorization may constitute grounds for "
  },
  {
@@ -24235,7 +24385,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "15722f5782eb735f",
+  "sha256": "66678af5e95d2c4c",
   "context": "pdate: 04 november 2026 number of views: 103 persons subject to the requirement the electronic prior entry permit to the republic of kazakhstan applies to foreign citizens from countries with a visa-free entry regime to kazakhstan (85 countries). stage of launching from 1 november 2026 – aktau international airport and the r"
  },
  {
@@ -24646,7 +24796,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "28ccb743df4bed7b",
+  "sha256": "11f942c6301e5dce",
   "context": "d and the uk and therefore maintains the same standard of immigration controls. if you have a uk visit visa, then this will also allow you to visit the bailiwick of guernsey and the other crown dependencies (jersey and the isle of man). you do not need a separate visa*. please check this guidance on any visa requir"
  },
  {
@@ -24668,6 +24818,16 @@
   "found": true,
   "sha256": "ca4322c88676d507",
   "context": " schengen visa, and when deemed necessary, about the visa obtaining procedures. when the schengen visa is required, third-country nationals shall apply for a double-entry or a multiple entry schengen visa depending on how many times you will enter the schengen area from andorra. travelling with children travelling with animals information about the entry of"
+ },
+ {
+  "id": "visa:gi-schengen",
+  "read": "https://www.gibraltar.gov.gi/press-releases/technical-notice-reminder-concerning-visa-arrangements-5582026-12201",
+  "quote": "Gibraltar will recognise, as valid for entry into Gibraltar, Schengen short-stay visas issued by any of the Schengen States.",
+  "checked": "2027-01-01",
+  "method": "curl",
+  "found": true,
+  "sha256": "88e607caa7d547e4",
+  "context": "erate any other exemption that is not consistent with schengen policy on visas. gibraltar will recognise, as valid for entry into gibraltar, schengen short-stay visas issued by any of the schengen states. the schengen states will no longer require a schengen short-stay visa from any "
  },
  {
   "id": "visa:tc-visitor-visa",
@@ -24763,10 +24923,11 @@
   "id": "visa:mh-visa",
   "read": "https://www.rmiembassyus.org/consular",
   "quote": "Citizens from ALL OTHER countries not listed in A or B above must apply for visa PRIOR TO traveling to the Republic.",
-  "checked": "2026-12-31",
+  "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "note": "HTTP 429 on 2027-01-01; last seen 2026-12-31"
+  "sha256": "8dfd0f6932af99f0",
+  "context": "iver or visa on arrival (c) citizens who must apply for visas prior to arrival: citizens from all other countries not listed in a or b above must apply for visa prior to traveling to the republic. visitors visa (v-1) requires a non-refundable application processing fee of $10"
  },
  {
   "id": "visa:mr-evisa",
@@ -24785,7 +24946,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "1adb4544dd7b04d0",
+  "sha256": "e4f66eb183db067d",
   "context": "à condition qu'ils ne sortent pas des limites de l'aéroport durant les escales. en principe la demande de visa se fait à partir du lieu de résidence du demandeur, auprès de la représentation diplomatique ou consulaire du niger. cependant, à titre exceptionnel, un visa peut être accordé au point d'entrée su"
  },
  {
@@ -24795,7 +24956,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "43f1a49e95469361",
+  "sha256": "85a167569b8ede9f",
   "context": "el documentation and other required information to the division of immigration. if you are a foreign national you must hold a valid visa or work permit when entering palau, except those nationals from the fsm, rmi and usa. passengers must submit the palau entry form at most 72 hours before departure a"
  },
  {
@@ -24825,7 +24986,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "702625c618bd951e",
+  "sha256": "154b59043c7b6904",
   "context": "ss-approved visa category \"b-a\" and investment and business visa category \"ib\". holder of this type of visa wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000"
  },
  {
@@ -24845,7 +25006,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "702625c618bd951e",
+  "sha256": "154b59043c7b6904",
   "context": "wishing to work in thailand must be granted a work permit before starting work. the visa fee is 2,000 baht for single-entry with three-month validity and 5,000 baht for multiple entries with one-year validity. 1.2 nationals of certain countries are required to apply for a visa only at the"
  },
  {
@@ -24905,7 +25066,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "e8e07e0ba4596bcc",
+  "sha256": "a45f565213fd0ee4",
   "context": "ore than 10 employees. to obtain permits for the employment of foreign workers, the employer shall submit an application to the local executive body at the place of employment of foreign workers through the web portal of the \"e-government\" www.egov.kz, www.elicense ( the do"
  },
  {
@@ -24955,7 +25116,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "684c6a6acdc03e6e",
+  "sha256": "93e5662087f6b6d2",
   "context": " services visa application visa application service link sector business sector through the qiwa platform, you can electronically and efficiently issue permanent visas, temporary visas, and temporary work visas for hajj and umrah services. youll also have access to important visa-related information, such as visa fees"
  },
  {
@@ -24965,7 +25126,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "684c6a6acdc03e6e",
+  "sha256": "93e5662087f6b6d2",
   "context": "g in to your business account on qiwa. go to the \"services\" tab in the sidebar. select instant work visas under the \"employee recruitment\" section. you can choose between a permanent work visa, a temporary work visa, or a tempo"
  },
  {
@@ -25222,7 +25383,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "4c22965fde08a7ca",
+  "sha256": "9cb89d35fa10c372",
   "context": "nformation breadcrumb money services businesses money services businesses image a money services business that conducts currency exchange or money transmission activities as defined by chapter 152 of the texas finance code must be licensed by the department. however, a licensed money service business (msb) may appoint authorized delegat"
  },
  {
@@ -25371,7 +25532,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b6a43fa6d3662bcb",
+  "sha256": "344ec7b5a36508ac",
   "context": "ion procedures. after signing the documents required for company incorporation, ipim will immediately forward the documents to the commerce and movable property registry to register the company, and to the financial services bureau to declare the opening of the business. upon completion of the relevant procedures, ipim will give feedback to the inve"
  },
  {
@@ -25381,7 +25542,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "b6a43fa6d3662bcb",
+  "sha256": "344ec7b5a36508ac",
   "context": "erally does not restrict access to investment and business operations. however, for some specific commercial activities (such as factories, financial companies, restaurants, clinics), the company must first obtain the corresponding authorisation/permits/licences by the competent authority before they can officially be put into operation. in addition, the import and export activities of goods are subject to prior aut"
  },
  {
@@ -25391,7 +25552,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "ff5aa68c9aded486",
+  "sha256": "aef312158925ae9d",
   "context": "ho holds identity document without signature shall apply in person. time needed：30 days before the expected date of business commencement. service location and office hours application location：the \"finanças\" building－"
  },
  {
@@ -25401,7 +25562,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "ff5aa68c9aded486",
+  "sha256": "aef312158925ae9d",
   "context": "tax – m/1 – \"new registration/amendment form\" (must be submitted in duplicate); either a copy of company contract, article of association or the business registration; a copy of the identity document of all shareholders or legal representatives, o"
  },
  {
@@ -25411,7 +25572,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "ff5aa68c9aded486",
+  "sha256": "aef312158925ae9d",
   "context": "aff or inspectors of any public sectors, administrative authorities. penalties: in case of failure to declare prior to the commencement of the business, a fine of mop200 to mop100,000 will be incurred; in the case of any remaining unpaid taxes accompany with the commencement of th"
  },
  {
@@ -25421,7 +25582,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "ff5aa68c9aded486",
+  "sha256": "aef312158925ae9d",
   "context": "l only be started running after the settlement and payment of the business tax; the registration and payment of the business tax will not exempt the requirement of administrative license issued from relevant government body; certificate of the payment of business tax is required to be presented when the"
  },
  {
@@ -25431,7 +25592,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "9ed0df829aafb9fc",
+  "sha256": "066e3d07b6bf4eff",
   "context": "eds forms download macao sar government portal about government public services license and registration certificate of food and beverage establishments first-time application (applicable to license system) license and registration certificate of food and beverage establishments first-"
  },
  {
@@ -25441,7 +25602,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "9ed0df829aafb9fc",
+  "sha256": "066e3d07b6bf4eff",
   "context": "tion\" for download. application by mail: not applicable fees online application fee for first inspection and issue of license (license system): mop 6,000 stamp duty (license system):10% of the fee for inspection and issue of license "
  },
  {
@@ -25451,7 +25612,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "9ed0df829aafb9fc",
+  "sha256": "066e3d07b6bf4eff",
   "context": "all the required documents that meet the standards within the specified period, the statutory time for approval is 35 working days excluding the construction period. remarks / important notes on application 1. applications are subject to the reg"
  },
  {
@@ -25461,7 +25622,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "9ed0df829aafb9fc",
+  "sha256": "066e3d07b6bf4eff",
   "context": "e change; 6. in accordance with the stipulation of article 4 of law no. 5/2026, food and beverage establishments can only be open to the public after issue of the license or registration certificate. relevant standards or requirements not applicable progress enquiry and collecti"
  },
  {
@@ -25551,7 +25712,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "9c5bb39f6eba0f51",
+  "sha256": "d708d969f797e4c0",
   "context": "> × 电动自行车：电动自行车目录管理 | 电动自行车目录管理结果公示 | 动产抵押登记 --> 更多>> 广告发布登记 | --> × 广告发布登记 --> 北京市企业服务e窗通平台 北京市市场监管局网上政务服务平台 强制检定计量器具公共服务系统 北京市经营主体登记档案查询服务平台 北京市地方标准信息查询 北京市市场监管局网上监管服务平台 "
  },
  {
@@ -25870,7 +26031,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "8e6cf9ba6ea4d602",
+  "sha256": "075536205fad924a",
   "context": "pplication may be made on behalf of an individual or a body corporate. however, if the applicant (individual or body corporate) is not a macao sar resident or establishment, the form should be signed by an appointed agent; after signing the form, recognized signature can be made at the service locati"
  },
  {
@@ -25880,7 +26041,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "8e6cf9ba6ea4d602",
+  "sha256": "075536205fad924a",
   "context": "y regulation\"). do you support agency services do you support dropshipping cost application for registration: 1 000 patacas opposition: 800 patacas declaration of forfeiture: 800 patacas rectification: 1"
  },
  {
@@ -25890,7 +26051,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "8e6cf9ba6ea4d602",
+  "sha256": "075536205fad924a",
   "context": "ception center of the economic and technological development bureau (2nd floor) within 8 working days upon the application. payment methods can be found on the \" administrative services – payment method"
  },
  {
@@ -26302,7 +26463,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "93ae1d9872fca9ce",
+  "sha256": "8a212ffae41a5e20",
   "context": " restaurants – guide to mobile food establishments mobile food service licenses there are three categories of mobile food vehicles licensed by the division: hot dog carts (htdg, mobile food dispensing vehicles (mfdv) and temporary comm"
  },
  {
@@ -26312,7 +26473,7 @@
   "checked": "2027-01-01",
   "method": "curl",
   "found": true,
-  "sha256": "7693d11527815a62",
+  "sha256": "5e928e251f5831eb",
   "context": "ice establishment or vendor is a participant at a temporary food service event. temporary event licenses are food service licenses issued by the division to the participants for the duration of the event. what should a sponsor of a temporary event do? sponsors of a temporary food ser"
  },
  {
@@ -26354,175 +26515,5 @@
   "found": true,
   "sha256": "d027abc478a83309",
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
- },
- {
-  "id": "nyc-outdoor-dining",
-  "read": "https://nyc-business.nyc.gov/nycbusiness/business-services/initiatives/outdoor-dining",
-  "quote": "Eligible food service establishments may apply for outdoor dining in the roadway, sidewalk, or both.",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "513cdc0426534c6b",
-  "context": "program is managed by the new york city department of transportation (nyc dot). eligible food service establishments may apply for outdoor dining in the roadway, sidewalk, or both. the requirements for how sidewalk and roadway cafes are designed, built, and op"
- },
- {
-  "id": "visa-td-evisa",
-  "read": "https://www.evisa.td/legal-notice",
-  "quote": "Le suivi éditorial, graphique et technique est assuré par le Ministère des Affaires Etrangères",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "420574fd17d43cb8",
-  "context": " comment ça marche faq contact se connecter mentions légales information légale le suivi éditorial, graphique et technique est assuré par le ministère des affaires etrangères, de l'intégration africaine, de la coopération internationale et de la diaspora"
- },
- {
-  "id": "renews:va-abc",
-  "read": "https://law.lis.virginia.gov/vacode/title4.1/chapter2/section4.1-203/",
-  "quote": "shall continue until the last day of the twelfth month next ensuing or the last day of the designated month and year of expiration",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "4ccf66e020316df4",
-  "context": "ept for temporary licenses, banquet and mixed beverage special events licenses, shall continue until the last day of the twelfth month next ensuing or the last day of the designated month and year of expiration, except the license may be sooner terminated for any cause for which the board "
- },
- {
-  "id": "visa:td-evisa",
-  "read": "https://www.evisa.td/",
-  "quote": "Ce site permet à tout étranger non exempté de visa et désireux de visiter la République du Tchad de soumettre sa demande d’e-Visa en ligne.",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9c6e36760402e5e5",
-  "context": "vitons à prendre le temps de bien les lire. 1. qui doit demander un e-visa? ​ ​ ce site permet à tout étranger non exempté de visa et désireux de visiter la république du tchad de soumettre sa demande d'e-visa en ligne. ​ 2. quand dois-je faire ma demande de e-visa? ​ ​ nous vous recommandons de fa"
- },
- {
-  "id": "visa:td-evisa:more1",
-  "read": "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad",
-  "quote": "toutes les demandes de visa se font désormais exclusivement en ligne via plateforme officielle evisa.td",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "81437b046c6f2132",
-  "context": "pr/pm/mfbepci/mspi/2026 relatif aux catégories de visas et à leur tarification, toutes les demandes de visa se font désormais exclusivement en ligne via plateforme officielle evisa.td. la plateforme est pleinement opérationnelle et couvre toutes les catégories de"
- },
- {
-  "id": "visa:td-evisa:more2",
-  "read": "https://www.evisa.td/articles/8/nouvelles-tarifications-des-visas-en-republique-du-tchad",
-  "quote": "tout visa délivré en dehors de cette plateforme sera considéré comme invalide et ne permettra pas l'entrée sur le territoire national",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "81437b046c6f2132",
-  "context": "irement être soumise via la plateforme en ligne evisa.td. passé le 21 mai 2026: tout visa délivré en dehors de cette plateforme sera considéré comme invalide et ne permettra pas l'entrée sur le territoire national. les visas régulièrement délivrés avant cette date restent valables jusqu'à leu"
- },
- {
-  "id": "visa:td-evisa:more3",
-  "read": "https://www.evisa.td/",
-  "quote": "Non, il n’est pas possible de se faire rembourser.",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9c6e36760402e5e5",
-  "context": "lire le formulaire avant de le soumettre. ​ ​ 4. puis-je me faire rembourser? ​ non, il n'est pas possible de se faire rembourser. nous vous conseillons d'être sûr des renseignements avant de finaliser. ​ 5. qu"
- },
- {
-  "id": "visa:td-evisa:more4",
-  "read": "https://www.evisa.td/legal-notice",
-  "quote": "Directeur de publication : Directeur de l’immigration.",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "420574fd17d43cb8",
-  "context": "e et de la diaspora à travers la direction de l'émigration et de l'immigration. directeur de publication: directeur de l'immigration. l'hébergement est assuré par le le ministère des affaires etrangères, de l'inté"
- },
- {
-  "id": "visa:td-visa-free",
-  "read": "https://www.evisa.td/",
-  "quote": "Si vous êtes un ressortissant d'un des pays figurant dans la liste ci-contre, vous êtes exempté de visa pour entrer en République du Tchad.",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9c6e36760402e5e5",
-  "context": "vérifier votre visa plateforme officielle de demande de visa d'entrée au tchad. si vous êtes un ressortissant d'un des pays figurant dans la liste ci-contre, vous êtes exempté de visa pour entrer en république du tchad. les pays exemptés de visa: afrique du sud algérie angola barbade bénin bermudes"
- },
- {
-  "id": "visa:td-visa-free:more1",
-  "read": "https://www.evisa.td/",
-  "quote": "Niger Nigéria République centrafricaine",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9c6e36760402e5e5",
-  "context": "ria libye madagascar malawi mali maroc mauritanie micronésie mozambique namibie niger nigéria république centrafricaine rwanda saint-vincent-et-les-grenadines sénégal sierra leone somalie soudan soud"
- },
- {
-  "id": "visa:td-visa-free:list1",
-  "read": "https://www.evisa.td/",
-  "quote": "Les pays exemptés de visa : Afrique du Sud Algérie Angola Barbade Bénin Bermudes Botswana Burkina Faso Burundi Cameroun Cap Vert Congo Congo (Rép. dém.)",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9c6e36760402e5e5",
-  "context": " liste ci-contre, vous êtes exempté de visa pour entrer en république du tchad. les pays exemptés de visa: afrique du sud algérie angola barbade bénin bermudes botswana burkina faso burundi cameroun cap vert congo congo (rép. dém.) côte d'ivoire djibouti dominique égypte érythrée éthiopie gabon gambie ghana gu"
- },
- {
-  "id": "visa:td-visa-free:list2",
-  "read": "https://www.evisa.td/",
-  "quote": "Congo (Rép. dém.) Côte d'Ivoire Djibouti Dominique Égypte Érythrée Éthiopie Gabon Gambie Ghana Guinée Guinée-Bissau Guinée-Équatoriale Îles Cook Kenya",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9c6e36760402e5e5",
-  "context": "la barbade bénin bermudes botswana burkina faso burundi cameroun cap vert congo congo (rép. dém.) côte d'ivoire djibouti dominique égypte érythrée éthiopie gabon gambie ghana guinée guinée-bissau guinée-équatoriale îles cook kenya koweït lesotho liberia libye madagascar malawi mali maroc mauritanie micronésie"
- },
- {
-  "id": "visa:td-visa-free:list3",
-  "read": "https://www.evisa.td/",
-  "quote": "Kenya Koweït Lesotho Liberia Libye Madagascar Malawi Mali Maroc Mauritanie Micronésie Mozambique Namibie Niger",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9c6e36760402e5e5",
-  "context": "e éthiopie gabon gambie ghana guinée guinée-bissau guinée-équatoriale îles cook kenya koweït lesotho liberia libye madagascar malawi mali maroc mauritanie micronésie mozambique namibie niger nigéria république centrafricaine rwanda saint-vincent-et-les-grenadines sénéga"
- },
- {
-  "id": "visa:td-visa-free:list4",
-  "read": "https://www.evisa.td/",
-  "quote": "Niger Nigéria République centrafricaine Rwanda Saint-Vincent-et-les-Grenadines Sénégal Sierra Leone Somalie Soudan Soudan du Sud",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9c6e36760402e5e5",
-  "context": "ria libye madagascar malawi mali maroc mauritanie micronésie mozambique namibie niger nigéria république centrafricaine rwanda saint-vincent-et-les-grenadines sénégal sierra leone somalie soudan soudan du sud surinam tanzanie tchad togo tunisie uganda zambie zimbabwe fermer"
- },
- {
-  "id": "visa:td-visa-free:list5",
-  "read": "https://www.evisa.td/",
-  "quote": "Soudan du Sud Surinam Tanzanie Tchad Togo Tunisie Uganda Zambie Zimbabwe",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9c6e36760402e5e5",
-  "context": "aine rwanda saint-vincent-et-les-grenadines sénégal sierra leone somalie soudan soudan du sud surinam tanzanie tchad togo tunisie uganda zambie zimbabwe fermer"
- },
- {
-  "id": "visa:gi-schengen",
-  "read": "https://www.gibraltar.gov.gi/press-releases/technical-notice-reminder-concerning-visa-arrangements-5582026-12201",
-  "quote": "Gibraltar will recognise, as valid for entry into Gibraltar, Schengen short-stay visas issued by any of the Schengen States.",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "7b285ee2947a97ff",
-  "context": "erate any other exemption that is not consistent with schengen policy on visas. gibraltar will recognise, as valid for entry into gibraltar, schengen short-stay visas issued by any of the schengen states. the schengen states will no longer require a schengen short-stay visa from any "
- },
- {
-  "id": "th-vat",
-  "read": "https://www.rd.go.th/english/6043.html",
-  "quote": "regularly supplies goods or provides services in Thailand and has an annual turnover exceeding 1.8 million baht is subject to VAT",
-  "checked": "2027-01-01",
-  "method": "curl",
-  "found": true,
-  "sha256": "9e69223366bc7d87",
-  "context": "tage of production and distribution. 1. taxable person any person or entity who regularly supplies goods or provides services in thailand and has an annual turnover exceeding 1.8 million baht is subject to vat in thailand. service is deemed to be provided in thailand if the service is per"
  }
 ]

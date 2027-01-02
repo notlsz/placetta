@@ -332,7 +332,7 @@ ${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : o.ctx?.renewals ?
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
   <p>${l === "zh" ? "快哉为进入新市场的企业办理执照、许可和登记，并保持有效。" : "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current."}</p>
   <nav><a href="/">${UI.home[l]}</a><a href="${base(l)}/">${UI.guides[l]}</a>${moneyLinks(l)}<a href="/about">${l === "zh" ? "关于快哉" : "About Placetta"}</a><a href="/help/">${l === "zh" ? "帮助中心" : "Help Center"}</a><a href="/privacy">${UI.privacy[l]}</a><a href="/terms">${UI.terms[l]}</a></nav>
-  <small>Placetta © 2016–2026</small>
+  <small>Placetta © 2016–2027</small>
 </div></footer>
 </body>
 </html>
@@ -1889,7 +1889,7 @@ ${w ? "" : `<label><span>${esc(ui.where)}</span><input name="address" autocomple
   <p>${esc(ui.foot)}</p>
   <nav class="langs" aria-label="${esc(ui.otherLangs)}">${o.langs.map(([code, name, href]) => `<a href="${href}" hreflang="${code}" lang="${code}">${esc(name)}</a>`).join("")}</nav>
   <nav class="site"><a href="/">${esc(ui.home)}</a><a href="/pricing" hreflang="en">Pricing</a><a href="/about">${esc(ui.about)}</a><a href="/privacy">${esc(ui.privacy)}</a><a href="/terms">${esc(ui.terms)}</a></nav>
-  <small>Placetta © 2016–2026</small>
+  <small>Placetta © 2016–2027</small>
 </div></footer>
 </body>
 </html>

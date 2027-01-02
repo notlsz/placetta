@@ -261,7 +261,7 @@ html.hv body main>.cy{margin-top:0!important;padding:clamp(72px,9vw,128px) 0 cla
 @media (min-width:1500px){.cy-l{max-width:1680px;margin-inline:auto}}
 @media (max-width:759px){
  .cy.js .cy-b{display:block;aspect-ratio:6/5;margin-top:28px}.cy.js .cy-l{margin-top:3px;gap:3px;background:none}.cy.js .cy-l li{aspect-ratio:1}.cy.js .cy-l .cy-t,.cy.js .cy-l a::after{display:none}
- .cy.js .cy-l .now{background:#fff}.cy.js .cy-l .now a{inset:3px}
+ .cy.js .cy-l .now{background:var(--bg)}.cy.js .cy-l .now a{inset:3px}
  .cy:not(.js) .cy-l{grid-template-columns:repeat(2,minmax(0,1fr))}.cy:not(.js) .cy-l li{aspect-ratio:1}
  .cy-b .cy-t{left:20px;right:20px;bottom:18px}.cy-b .cy-t b{font-size:30px}.cy-b .cy-t span{font-size:15.5px}
  .cy-f .btn{flex:1 1 40%}

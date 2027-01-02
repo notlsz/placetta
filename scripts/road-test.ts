@@ -1,11 +1,15 @@
 /* The store as it will open (src/road): what it says comes from the workspace, every license has its place in the
    photographs, a photograph never shows an edge, and the browser does nothing while you look. npm run test:road */
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { roadOf, firstRoad, type Road } from "../src/road/road.ts";
 import { FRAMES, P, brief, kindOf, layoutOf, type View } from "../src/road/parts.ts";
 import { GLASS, H, TRACE, W, aim, back, behind, closer, css, faces, hang, lookAt, onto, tagOf, type About, type Box, type Frame, type Quad } from "../src/road/look.ts";
 import { hasStreet, placeOf, streetOf, whereFrom } from "../src/road/where.ts";
-import { pictured } from "../src/road/ahead.ts";
+import { pictured } from "../src/road/kinds.ts";
+import { against, ganzhi, goodDays, holiday, lunar, lunarSay, officer, quiet, rokuyo } from "../src/road/days.ts";
+import { isDark, sunTimes, untilTurn } from "../src/road/hour.ts";
+import { lines, strips } from "../src/road/poster.ts";
+import { before, homeStore, likeTheRoom, newlyReal, opensOn } from "../src/road/room.ts";
 import { shopOf } from "./store-photo/shop.ts";
 import views from "./store-photo/views.json";
 import { SAMPLE_WS } from "../src/sample.ts";
@@ -65,11 +69,12 @@ const marks = Object.fromEntries(VIEWS.map(v => [v, JSON.parse(readFileSync(`${P
   const now = shopOf().kit.mark(); let all = 0;
   for (const v of VIEWS) {
     const m = marks[v], c = (views as unknown as Record<string, { eye: number[]; look: number[]; fov: number }>)[v]; eq(m.of, now, `${v}: photographed in the store as it is now (after a change to a shape, run scripts/store-photo/make.sh)`); eq(m.cam, [...c.eye, ...c.look, c.fov], `${v}: and marked from where it was taken`);
-    for (const f of [v, `${v}-m`, ...(v === "open" ? [] : [`${v}-bare`, `${v}-bare-m`])]) { const p = `${PHOTOS}/${f}.avif`, n = existsSync(p) ? statSync(p).size : 0; all += n; ok(n > 1000 && n < (f.endsWith("-m") ? 110_000 : 230_000), `${f}: there, and no larger than a page can afford`, n); }
+    // a place's finished and bare photographs are one file (scripts/store-photo/two.mjs): its length first, then the two as they are
+    for (const t of ["", "-night"]) for (const m of ["", "-m"]) { const p = `${PHOTOS}/${v}${t}${m}.${v === "open" ? "avif" : "two"}`, b = existsSync(p) ? readFileSync(p) : Buffer.alloc(8), k = v === "open" ? b.length : b.readUInt32BE(0), both = v === "open" ? [b] : [b.subarray(4, 4 + k), b.subarray(4 + k)]; both.forEach((x, i) => { all += x.length; ok(x.toString("latin1", 4, 12) === "ftypavif" && x.length < (m ? 110_000 : 230_000), `${v}${t}${i ? "-bare" : ""}${m}: there, and no larger than a page can afford`, x.length); }); }
     const paths = [...Object.values(m.parts).flatMap(p => [p.out, ...(p.pen ? [p.pen] : [])]), ...(m.clear ? [m.clear] : [])]; ok(paths.length > 0 && paths.every(d => /^(M-?\d+[ -]-?\d*l[-\d ]+z?)+$/.test(d)), `${v}: outlines and drawings are numbers and nothing else`);
     ok(m.grid.length === 54 && m.grid.every(r => r.length === 82 && /^[0-9A-Za-f]+$/.test(r)), `${v}: every bit of wall and floor knows what stands nearest`, [m.grid.length, m.grid[0]?.length]); ok(Object.values(m.parts).every(p => p.box.slice(0, 4).every(x => x >= 0 && x <= 1) && p.box[0] <= p.box[2] && p.box[1] <= p.box[3]), `${v}: every part's box is in the picture`);
   }
-  ok(all < 2_600_000, "all of the photographs together, both sizes", all); ok(readdirSync(PHOTOS).every(f => VIEWS.some(v => f.startsWith(v))), "and nothing left over", readdirSync(PHOTOS));
+  ok(all < 3_700_000, "all of the photographs together, both sizes, by day and after dark", all); ok(readdirSync(PHOTOS).every(f => VIEWS.some(v => f.startsWith(v))), "and nothing left over", readdirSync(PHOTOS));
   // every license there is can be seen in the photograph it is shown in
   const every = ["Sign permit", "Building permit", "Plan check", "Health permit", "Fire inspection", "Food handler cards", "Payroll account", "Certificate of occupancy", "Seller's permit", ...Array.from({ length: FRAMES }, (_, i) => `Paper ${i}`)], l = layoutOf({ kind: "opening", gates: every.map((n, i) => ({ id: `${i}`, name: B(n), line: B("x"), state: "you" as const, days: 3 })) });
   l.places.forEach((p, i) => { const b = marks[p.view].parts[p.part]?.box; ok(b && b[4] > (p.view === "wall" ? 9000 : 5000), `${every[i]} is there to see in "${p.view}"`, b); ok(tagOf(p, marks[p.view]), `${every[i]} has a point for its name`); const z = lookAt(p, marks[p.view], [0, 0, 1, 1]); ok(z.every(Number.isFinite) && z[0] < z[2] && z[1] < z[3], `${every[i]} has a piece of the picture to look at`, z); });
@@ -91,6 +96,31 @@ const marks = Object.fromEntries(VIEWS.map(v => [v, JSON.parse(readFileSync(`${P
 {
   let bad = 0; const r = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(); for (let k = 0; k < 400; k++) { const w = 320 + r() * 1200, h = 360 + r() * 180, n = 1 + Math.floor(r() * 14), at = Array.from({ length: n }, () => (r() < .1 ? null : [r() * w, r() * h] as const)), size = at.map(() => 60 + r() * 170), out = hang(at, size, w, h, 0); out.forEach((p, i) => { if (!p) return; if (p[0] - size[i] / 2 < 7 || p[0] + size[i] / 2 > w - 7 || p[1] > h - 60 || p[1] - 32 < 50) bad++; out.forEach((q, j) => { if (q && j > i && Math.abs(q[0] - p[0]) < (size[i] + size[j]) / 2 && Math.abs(q[1] - p[1]) < 32) bad++; }); }); if (at[0] && !out[0]) bad++; } eq(bad, 0, "four hundred crowded stores, and every name shown can be read; the next license's always is");
 }
+// ---- Home is the store: which one, what came in since, and the day it opens
+{
+  const S = SAMPLE_WS as Workspace, h = homeStore(S, undefined, T); ok(h && likeTheRoom(S, h.store) && h.road.gates.length > 0, "a tea shop stands in its store"); for (const [n, yes] of [["Tea Rose Nails", false], ["Juniper Hair Salon", false], ["茶语美甲", false], ["Tea Rose Nails & Cafe", true], ["Corner Bakery", true], ["三里咖啡", true]] as const) ok(likeTheRoom({ ...ws([], []), business: B(n, n) } as Workspace, store({ name: B("Main St", "主街") })) === yes, `${n} ${yes ? "stands in the store" : "doesn't stand in somebody else's shop"}`); ok(!likeTheRoom({ ...ws([], []), firstPlan: { what: "Food truck" } } as unknown as Workspace, store({})), "nor a food truck");
+  const road = { kind: "opening", end: "2027-04-10", gates: [{ id: "a", state: "done" }, { id: "b", state: "done" }, { id: "c", state: "you" }] } as unknown as Road; eq(newlyReal(road, null), [], "a first visit has no news"); eq(newlyReal(road, ["a"]), ["b"], "what came in since is what wasn't there"); eq(before(road, ["b"]).gates.map(g => g.state), ["done", "agency", "you"], "and a moment before it was still the agency's");
+  eq(opensOn({}, road), "2027-04-10", "it opens when the permits are due in"); eq(opensOn({ openDay: "2027-04-17" }, road), "2027-04-17", "or on the day its owner picked"); eq(opensOn({ openDay: "2027-04-03" }, road), "2027-04-10", "unless the permits can't be in by then"); eq(opensOn({ openDay: "2027-04-03" }, { end: null }), "2027-04-03", "with no date of its own, theirs");
+}
+// ---- night falls when it does outside
+{
+  const at = (m: number, d: number, hh: number, mm = 0) => new Date(2026, m - 1, d, hh, mm); for (const [m, d, hh, dark] of [[12, 31, 12, false], [12, 31, 20, true], [12, 31, 5, true], [6, 21, 19, false], [6, 21, 22, true], [3, 20, 12, false], [9, 22, 21, true]] as const) ok(isDark(at(m, d, hh)) === dark, `${m}/${d} at ${hh}:00 is ${dark ? "dark" : "light"}`);
+  for (let day = 1; day <= 365; day += 13) for (const hh of [0, 6, 11, 17, 23]) { const d = new Date(2026, 0, day, hh, 20), w = untilTurn(d), then = new Date(+d + w + 24e4); ok(w >= 1000 && w <= 864e5 && isDark(then) !== isDark(d), `day ${day}, ${hh}:20: it is looked at again when it has changed`, [w / 36e5]); }
+  for (let day = 1; day <= 365; day += 9) for (const lat of [0, 25, 37, 48, 64]) { const { up, down } = sunTimes(new Date(2026, 0, day), lat); ok(Number.isFinite(up) && Number.isFinite(down) && down >= up && up > -120 && down < 1560, `the sun rises and sets on day ${day} at ${lat} degrees`, [up, down]); }
+}
+// ---- the days a calendar on a wall would say: the old date, the twelve days, the six days, the quiet ones
+{
+  for (const [d, m, day, leap] of [["2026-02-17", 1, 1], ["2027-02-06", 1, 1], ["2028-01-26", 1, 1], ["2025-01-29", 1, 1], ["2026-09-25", 8, 15], ["2026-06-19", 5, 5], ["2025-07-25", 6, 1, true], ["2026-12-31", 11, 23]] as [string, number, number, boolean?][]) { const l = lunar(d); ok(l && l.month === m && l.day === day && l.leap === !!leap, `${d} is ${leap ? "leap " : ""}${m}/${day}`, l); }
+  eq(lunarSay("2026-12-31"), "农历冬月廿三", "said as it is on a calendar"); eq(lunarSay("2027-02-06"), "农历正月初一", "New Year 2027 is the 6th of February in Beijing, four minutes before midnight"); eq([ganzhi("2000-01-01"), ganzhi("2026-12-31"), ganzhi("2024-02-10")], ["戊午", "己卯", "甲辰"], "each day of the sixty");
+  const week = Array.from({ length: 800 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i, 12)).toISOString().slice(0, 10)); ok(week.every(d => "建除满平定执破危成收开闭".includes(officer(d)) && "鼠牛虎兔龙蛇马羊猴鸡狗猪".includes(against(d)) && ["大安", "赤口", "先勝", "友引", "先負", "仏滅"].includes(rokuyo(d))), "every day is one of each"); ok(week.filter(quiet).length > 120 && week.filter(quiet).length < 200, "one day in five has no spirits about", week.filter(quiet).length);
+  ok(holiday("2026-11-26") && holiday("2026-12-25") && holiday("2026-07-04") && !holiday("2026-11-19"), "the days the country spends at home");
+  for (const l of ["en", "zh", "zh-Hant", "ja", "ko", "es"]) { const g = goodDays("2027-04-10", l); ok(g.length === 3 && g.every((x, i) => x.day > "2027-04-10" && [0, 6].includes(new Date(x.day + "T12:00:00Z").getUTCDay()) && !holiday(x.day) && (!i || x.day > g[i - 1].day)), `${l}: three weekends, all after the permits are in, soonest first`, g); ok(l.startsWith("zh") ? g.every(x => /^[开成满]日$/.test(x.say) && x.old) : l === "ja" ? g.some(x => x.say === "大安") && g.every(x => x.say && x.say !== "仏滅") : l === "ko" ? g.every(x => x.say === "손 없는 날") : g.every(x => !x.say), `${l}: and what its own calendar says of them`, g); }
+}
+// ---- the picture of opening day: the name lies on its sign, and a long one is broken where a word ends
+{
+  const q = [[100, 200], [900, 120], [900, 220], [100, 320]] as unknown as Quad, s = strips(600, q); ok(s.length > 20 && s.every(r => [r.sx, r.x, r.y, r.w, r.h, r.skew].every(Number.isFinite) && r.w > 0 && r.h > 0), "a name lies on a sign that is seen from the side", s[0]); ok(s[0].x <= s[s.length - 1].x, "from its left to its right");
+  const wide = (t: string) => t.length * 10; eq(lines("Moonleaf Tea", wide, 200, 2), ["Moonleaf Tea"], "a short name is one line"); ok(lines("The Very Long Name Of A Very Small Tea House In San Jose", wide, 200, 2).length <= 2, "a long one is two at most"); ok(lines("The Very Long Name", wide, 100, 3).every(l => !/^\s|\s$/.test(l)), "and no line begins or ends with a space");
+}
 // ---- where a store's street comes from, and who took it
 {
   const shot = { src: "https://thumb.wikimedia.org/x/1280px-Main_St.jpg", w: 1280, h: 853, by: "Somebody", license: "CC BY-SA 4.0", link: "https://commons.wikimedia.org/wiki/File:Main_St.jpg", eye: .57 }; let asked: string[] = []; const ask = (a: string) => { asked.push(a); return Promise.resolve(a.startsWith("1 ") ? { v: 3, shots: [shot, { ...shot, by: "" }, { ...shot, src: "javascript:alert(1)" }, { ...shot, look: "left" }], air: null } : a.startsWith("2 ") ? { junk: true } : null); };
@@ -110,7 +140,7 @@ const marks = Object.fromEntries(VIEWS.map(v => [v, JSON.parse(readFileSync(`${P
 // ---- free to run, private, and still: the browser asks nobody but for the pictures it shows, and does nothing between two of them
 {
   const files = readdirSync("src/road").filter(f => /\.tsx?$/.test(f)); ok(files.length >= 6, "the view's files are where this looks", files); const src = (f: string) => readFileSync(`src/road/${f}`, "utf8").replace(/\/\*[\s\S]*?\*\/|(?<![:"'`])\/\/.*$/gm, "");
-  for (const f of files) { const s = src(f), hosts = [...s.matchAll(/https?:\/\/([\w.-]+)/g)].map(m => m[1]).filter(h => !(f === "where.ts" ? ["commons.wikimedia.org", "www.usgs.gov"] : ["www.w3.org"]).includes(h)); eq([hosts, /(?<!\p{L})(fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/u.test(s)], [[], false], `${f}: asks no one`); ok(!/requestAnimationFrame|setInterval|webgl|getImageData/i.test(s), `${f}: nothing runs while you look, and nothing is drawn by a graphics card`); }
+  for (const f of files) { const s = src(f), hosts = [...s.matchAll(/https?:\/\/([\w.-]+)/g)].map(m => m[1]).filter(h => !(f === "where.ts" ? ["commons.wikimedia.org", "www.usgs.gov"] : ["www.w3.org"]).includes(h)); /* but for a place's two photographs, which are one file of ours (stage.ts, apart) */ eq([hosts, [...s.matchAll(/(?<!\p{L})(?:fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\([^)]*/gu)].map(m => m[0])], [[], f === "stage.ts" ? ["fetch(u"] : []], `${f}: asks no one`); ok(!/requestAnimationFrame|setInterval|webgl|getImageData/i.test(s), `${f}: nothing runs while you look, and nothing is drawn by a graphics card`); }
   const csp = JSON.parse(readFileSync("vercel.json", "utf8")).headers.find((h: { source: string }) => h.source === "/app/(.*)").headers.find((h: { key: string }) => h.key === "Content-Security-Policy").value as string, img = /img-src ([^;]+)/.exec(csp)![1]; for (const h of ["https://upload.wikimedia.org", "https://thumb.wikimedia.org", "https://imagery.nationalmap.gov"]) ok(img.includes(h), `the page may show a picture from ${h}`);
 }
 const shown: Road["kind"][] = ["opening", "year"]; ok(shown.length === 2, "two kinds of road");

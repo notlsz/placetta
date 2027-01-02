@@ -631,6 +631,38 @@ import { askKey, docArea, docSeats, markAsked, planSqft } from "../src/plan/seat
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.
+import { wordsUndone } from "../src/plan/seatsStep";
+// The first store's words the same way (docs/AUTONOMY.md item 123): "120-seat restaurant" put the place of assembly
+// permit in the first plan; the store's own count, or the one store's Seats fact, under the city's takes it back
+{
+  const T = "2026-12-14";
+  const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state}`, now: new Date("2026-12-14T12:00:00Z") }).state;
+  const seat = (w: ReturnType<typeof start>, v: string) => ({ ...w, facts: [...w.facts.filter(f => !/^seats$/i.test(f.label.en)), { id: "f-seats", group: "operations" as const, label: B("Seats", "座位"), value: B(v, v), source: B("From floor-plan.pdf", "来自 floor-plan.pdf") }] });
+  const paco = (w: Workspace, form = "nyc-paco") => w.apps.filter(a => a.official === form && (w.stores![0].apps ?? []).includes(a.id));
+  const ny = start("120-seat restaurant", "New York", "NY"), sid = ny.stores![0].id, p0 = paco(ny)[0];
+  eq([!!p0, p0?.seatsWords], [true, 120], "the first plan of a 120-seat restaurant in New York City: the certificate is a step, marked as the words'");
+  eq(paco(start("Restaurant", "New York", "NY")).length, 0, "a restaurant whose words say no seats: no step, nothing marked");
+  eq(previewPlan("120-seat restaurant", "New York, NY", undefined, { seats: 120 }).apps.filter(a => a.official === "nyc-paco").map(a => a.seatsWords), [undefined], "seats the owner answered: the step isn't the words'");
+  const low = wordsUndone(seat(ny, "40"), sid), lowE = low.ws.audit.find(e => e.action.en === "Taken out of the plan");
+  eq([paco(low.ws).length, low.ws.apps.some(a => a.id === p0.id), low.removed.map(r => [r.form, r.seats, r.at, r.words])], [0, false, [["nyc-paco", 40, 75, 120]]],
+    "the one store's Seats fact says 40, under New York City's 75: the step is taken back, from the plan and the store");
+  eq([/Seats on file \(from floor-plan\.pdf\) says 40, and NYC Department of Buildings asks for this at 75 or more/.test(lowE?.detail?.en ?? ""), /only because the business's words say 120 seats/.test(lowE?.detail?.en ?? ""), /移出/.test(lowE?.detail?.zh ?? "")],
+    [true, true, true], "the audit trail says why, in both languages: the floor plan's count, the city's and the words that had put it there");
+  const hi = wordsUndone(seat(ny, "90"), sid), h = paco(hi.ws)[0];
+  eq([!!h, h?.seatsWords, /Seats on file \(from floor-plan\.pdf\) says 90/.test(h?.next?.en ?? ""), hi.removed.length], [true, undefined, true, 0], "90 on file is over: the step stays, now the floor plan's count");
+  eq(paco(wordsUndone(seat(hi.ws, "40"), sid).ws).length, 1, "and once a count holds it, a lower one never takes it out");
+  const typed = seatsSet(ny, sid, 40, T);
+  eq([paco(typed.ws).length, typed.removed.length], [0, 1], "the store's own 40 typed on its page: taken back the same way");
+  eq(paco(seatsSet(typed.ws, sid, 90, T).ws).length, 1, "a higher count later puts it back by itself");
+  eq(wordsUndone(ny, sid).ws === ny, true, "no count on file: nothing changes");
+  const started = { ...ny, apps: ny.apps.map(a => (a.id === p0.id ? { ...a, status: "ready" as const } : a)) };
+  eq(paco(wordsUndone(seat(started, "40"), sid).ws).length, 1, "a step waiting for approval is never taken back");
+  const two = { ...seat(ny, "40"), locations: [...ny.locations, { id: "la", name: B("Los Angeles", "洛杉矶"), county: B("Los Angeles", "洛杉矶"), state: "active" as const }],
+    stores: [...ny.stores!, { ...ny.stores![0], id: "la", name: B("Los Angeles", "洛杉矶"), address: "1 Main St, Los Angeles, CA", apps: [] }] };
+  eq(paco(wordsUndone(two, sid).ws).length, 1, "with two stores the Seats fact says no store's count: the step stays");
+  const sf = start("60-seat restaurant", "San Francisco", "CA"), sfa = paco(sf, "sf-fire-assembly");
+  eq([sfa.map(a => a.seatsWords), paco(wordsUndone(seat(sf, "30"), sf.stores![0].id).ws, "sf-fire-assembly").length], [[60], 0], "San Francisco: 60 in the words put it in, 30 on file (under its 50) takes it back");
+}
 import { showsApplied, showsSteps } from "../src/plan/showsStep";
 import { placesOnto } from "../src/placesOnConnect";
 import { factLines, placeFacts } from "../src/connectorFacts";

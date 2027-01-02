@@ -1,53 +1,53 @@
 {
-  "home": "94b6cd5545c07ca2",
+  "home": "c8849ec2689ec94f",
   "size": {
     "home-en.webp": [
-      1280,
-      1202
+      1357,
+      1072
     ],
     "home-next-en.webp": [
-      1280,
-      2404
+      1357,
+      2144
     ],
     "home-en-m.webp": [
       960,
-      1625
+      1660
     ],
     "home-next-en-m.webp": [
       960,
-      3250
+      3320
     ],
     "home-zh.webp": [
-      1280,
-      1200
+      1357,
+      1072
     ],
     "home-next-zh.webp": [
-      1280,
-      2400
+      1357,
+      2144
     ],
     "home-zh-m.webp": [
       960,
-      1620
+      1660
     ],
     "home-next-zh-m.webp": [
       960,
-      3240
+      3320
     ],
     "home-hant.webp": [
-      1280,
-      1200
+      1357,
+      1072
     ],
     "home-next-hant.webp": [
-      1280,
-      2400
+      1357,
+      2144
     ],
     "home-hant-m.webp": [
       960,
-      1620
+      1660
     ],
     "home-next-hant-m.webp": [
       960,
-      3240
+      3320
     ]
   }
 }

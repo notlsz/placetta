@@ -1174,6 +1174,11 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       : r.a.when === WHEN.ship ? 1 : r.a.when === WHEN.sale ? 2 : r.a.when === WHEN.store ? 3 : r.order < 30 ? 0 : r.order < 45 ? 1 : r.order < 60 ? 2 : 3; };
     rows.sort((x, y) => rank(x) - rank(y));
   }
+  // a place of assembly permit only the business's words put in ("120-seat restaurant", no count asked or answered) is
+  // marked as the words', so the store's own count later holds it to that room (src/plan/seatsStep.ts wordsUndone), as a
+  // copy's is (src/replicate.ts; docs/AUTONOMY.md item 123)
+  const said = o.seats === undefined ? seatsSaid(what) : undefined;
+  if (said !== undefined && needs.assembly) for (const r of rows) if (r.f?.needs?.assembly) r.a = { ...r.a, seatsWords: said };
   const apps = rows.map(r => r.a);
   const byRole = new Map<Role, Application>();
   for (const r of rows) { const role = roleOf(r.f, r.a); if (!byRole.has(role)) byRole.set(role, r.a); }

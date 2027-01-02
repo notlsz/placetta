@@ -66,7 +66,7 @@ if (!arg("--only")) {
   ok(!typed.length, "no logo file sets its name in live type", typed.join(", "));
 
   /* 2. the wordmark ---------------------------------------------------- */
-  const bar = "M43 51L252 51", mark = readFileSync("src/Logo.tsx", "utf8"), part = n => (mark.match(new RegExp(`const ${n} = "([^"]+)"`)) || [])[1] || "";
+  const bar = "M43 51L252 51", mark = readFileSync("src/lockup.ts", "utf8"), part = n => (mark.match(new RegExp(`const ${n} = "([^"]+)"`)) || [])[1] || "";
   const full = { en: part("MARK_EN") + part("WORD_EN"), zh: part("MARK_EN") + part("WORD_ZH") };
   const ink = await p.evaluate(full => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); document.body.append(s); const o = {}; for (const [k, d] of Object.entries(full)) { const e = document.createElementNS(s.namespaceURI, "path"); e.setAttribute("d", d); s.append(e); const g = e.getBBox(); o[k] = [g.x, g.y, g.x + g.width, g.y + g.height]; } s.remove(); return o; }, full);
   ok(ink.en[2] - ink.en[0] > 2400 && ink.zh[2] - ink.zh[0] > 1500, "the wordmark is measured from the app's own Logo", JSON.stringify(ink));
@@ -86,7 +86,7 @@ if (!arg("--only")) {
   }
   ok(windows.size >= 4 && !bad.length, `the wordmark is whole in every window onto it (${[...windows.values()].reduce((n, x) => n + x.length, 0).toLocaleString("en-US")} on ${pages.length.toLocaleString("en-US")} pages)`, bad.join("\n        "));
   // the app draws it past its window on purpose (the brush strokes of 快哉), so it must be allowed to show there
-  ok(/viewBox=\{`43 51 \$\{w\} 406`\}[^>]*overflow: "visible"/s.test(mark) && mark.includes(bar), "the app's Logo shows what reaches past its window");
+  const logo = readFileSync("src/Logo.tsx", "utf8"); ok(/viewBox=\{`43 51 \$\{w\} 406`\}[^>]*overflow: "visible"/s.test(logo) && logo.includes("d={zh ? MARK_ZH + WORD_ZH : MARK_EN + WORD_EN}") && mark.includes(bar), "the app's Logo shows what reaches past its window");
   await p.close();
 }
 

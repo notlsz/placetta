@@ -24,6 +24,7 @@ dist-ssr
 *.sln
 *.sw?
 site/beam.js
+site/run.js
 # built on every deploy and by CI, never committed: the guide pages (npm run guides:build, 17 seconds, the same bytes
 # on every build; scripts/guides-dates.json keeps their dates), the stores check bundle and the one-file preview build.
 # The copy in the repo does nothing for search: the deploy builds the pages people and crawlers read.
@@ -38,6 +39,9 @@ site/plan.js
 site/door.js
 site/door-maker.js
 site/where.js
+site/line.js
+site/card.js
+site/shift.js
 site/sign.js
 site/where.txt
 site/flag.js
@@ -88,3 +92,4 @@ supabase/functions/i18n/catalog.json
 dist-extension/
 forms-fresh.json
 forms-links.json
+.card-test/

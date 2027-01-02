@@ -1,5 +1,6 @@
 import type { Mark } from "./versions";
 import type { SheetBox, SheetGeo } from "../sheet";
+import { Beside } from "./charMaps";
 
 /* The filled form's pages as pictures, drawn here with pdf.js: the app's pages may not embed a PDF (its security
    policy allows no frames), and a phone's browser often can't show one inline anyway. pdf.js, its worker and its
@@ -24,7 +25,7 @@ const BASE = (import.meta.env?.MODE === "single" ? "" : (import.meta.env?.BASE_U
  *  WPS exports, many government forms). Without them pdf.js reads such a file as having no words at all, and a
  *  Chinese letter dropped on Business facts was called "a scan or a photo" (2026-12-03). When the folder can't be
  *  reached (the one-file build, offline) a PDF still opens, minus those characters, as before. */
-const OPEN = { isEvalSupported: false, wasmUrl: BASE + "wasm/", standardFontDataUrl: BASE + "standard_fonts/", cMapUrl: BASE + "cmaps/", cMapPacked: true };
+const OPEN = { isEvalSupported: false, wasmUrl: BASE + "wasm/", standardFontDataUrl: BASE + "standard_fonts/", cMapUrl: BASE + "cmaps/", cMapPacked: true, BinaryDataFactory: Beside, useWorkerFetch: false };
 
 /** The words on the first pages of a PDF, for reading business facts out of a document dropped at sign-up
  *  (src/intakeParse.ts). Nothing leaves the browser. */

@@ -14,7 +14,10 @@ or two and moves them.
 | `photo.py` | takes a photograph: what everything is made of, the sun, the sky, the lamps, the lens |
 | `marks.py`, `marks.c` | what goes with each photograph: the outline of every part, its drawing with the hidden lines left out, which part is nearest to every bit of wall and floor, the corners words are laid on |
 | `pack.py` | AVIF, two sizes, into `src/road/photos/` |
+| `two.mjs` | a place's finished and bare photographs in one file (`front.two`), as they are; `--open` takes them apart |
 | `plan.sh` | the five photographs of the free plan's page, into `site/media/plan/` (below) |
+| `night.sh`, `night-pack.py` | every view once more after dark, and the two sizes of each beside the day's (`-night`). Home shows the one it would be if its owner walked in now (`src/road/hour.ts`) |
+| `line.py` | the ten animals that wait outside before a store opens (docs/LINE.md): modeled here, photographed in the light of `shop-shut`, one sheet into `site/media/plan/line.webp` |
 | `icons.py` | the small clay things on that page's first question, into `site/img/kinds/`: `python3 icons.py <folder> [name ...]`, then WebP |
 
 Each place is photographed twice, finished and bare (`-bare`). The page lays one over the other (`src/road/stage.ts`):
